@@ -36,7 +36,7 @@ Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zus�
 - **Rückschläge:** Koliken, frühe Todesfälle, Pferde, die nur noch als Beisteller leben können, und Schäden an den Anlagen. Versicherung, Reparaturen, Kredit und Rückbau helfen.
 - **Anlagen** bauen aufeinander auf, manche brauchen zuerst eine andere.
 - **Weiden:** Land kaufen und verkaufen, Parzellen ruhen lassen, nachsäen. Benachbarte offene Parzellen werden zu einer großen Weide, mit einem Zaun dazwischen bleiben es getrennte Weiden. Jedes Pferd kann einer Weide zugeteilt werden, zum Beispiel Hengste und Stuten getrennt. Jede Weide wird für sich abgegrast. Gutes Gras spart Futter und hilft bei der Erholung.
-- **Geräusche:** Hufe klappern im Takt der Gangart, der Hund bellt freundlich, die Katze schnurrt, dazu gelegentlich Vögel, Wind, Regen oder ein fernes Wiehern. Ton und Hintergrund lassen sich im Spielmenü getrennt ausschalten.
+- **Geräusche:** Hufe klappern im Takt der Gangart, der Hund bellt freundlich, die Katze schnurrt, dazu gelegentlich Vögel, Wind, Regen oder ein fernes Wiehern. Im Spielmenü gibt es getrennte Regler für Effekte und Hintergrund.
 - **Kraft:** Sie wächst mit Wohnhaus, Stallstiefeln, Hofquad, Hoflader, Erfahrung und Freunden. Ein Tipp auf den Blitz zeigt, woher sie kommt und was noch möglich ist.
 - **Nachbarn:** Freundschaften wachsen durch Besuche, Geschenke, Hilfe und das jährliche Hoffest und lassen nach, wenn man sich nicht kümmert. Freunde geben Rabatt, packen mit an und leihen Zuchtpferde umsonst. Mit genau einem engen Freund kann man eine Zuchtgemeinschaft gründen.
 - **Jungpferde:** Unter drei Jahren gibt es keinen Reiter, sondern Bodenarbeit, ab zwei Jahren auch Freispringen und Freilaufen.
@@ -68,9 +68,34 @@ Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zus�
 | `js/horse3d.js` | Pferdemodell, Fell und Bewegungen |
 | `js/pets.js` | Hunde und Katzen: Körper, Fell, Bewegungen |
 | `js/bilder.js` | Vorschaubilder für Ausrüstung und Hofausstattung |
-| `js/klang.js` | Geräusche: Hufe, Hund, Katze, Pferde, Wetter und Hintergrund |
+| `js/klang.js`, `js/toene.js` | Geräusche und die verpackten Aufnahmen |
 | `js/world.js` | Hof, Gebäude, Wetter, Turnierplatz, Kamera |
 | `js/ui.js` | Oberfläche, Dialoge, Speichern |
 | `js/three.min.js` | three.js r160 (MIT-Lizenz) |
 
 Neue Rassen, Gebäude oder Nachbarn lassen sich meist allein in `js/data.js` ergänzen. Ein neues Gebäude braucht dazu eine Figur in `W.setYard` in `js/world.js` und seine Wirkung in `js/game.js`.
+
+## Tonquellen
+
+Alle Aufnahmen wurden gekürzt, gefiltert, in der Lautstärke angepasst und neu gespeichert. Zusammengestellt mit Hilfe von [Sounds for Luanti](https://github.com/AntumLuanti/mod-sounds) und [ESC-50](https://github.com/karolpiczak/ESC-50), verwendet wurden nur Aufnahmen mit freier Lizenz.
+
+| Geräusch | Aufnahme von | Lizenz |
+| --- | --- | --- |
+| Wiehern | [GoodListener](https://freesound.org/s/322443/) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| Wiehern | [foxen10](https://freesound.org/s/149024/) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Hufschläge | [Alan McKinney (alanmcki)](https://freesound.org/s/403026/) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| Hufschläge | [Alan McKinney (alanmcki)](https://freesound.org/s/403025/) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| Schnauben | [madklown](https://freesound.org/s/184503/) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Bellen | [ivolipa](https://freesound.org/s/328730/) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Bellen, klein | [moffet](https://freesound.org/s/583142/) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Miauen | [blimp66](https://freesound.org/s/397661/) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| Miauen | [tuberatanka](https://freesound.org/s/110011/) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Hahn | [poorenglishjuggler](https://freesound.org/s/269496/) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Vögel | [Jc Guan](https://soundbible.com/340-Bird-Song.html) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Grille | [GB01](https://freesound.org/s/530477/) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Kuh | [JosephSardin](https://freesound.org/s/177253/) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Donner | [bajko](https://freesound.org/s/399656/) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Regen | [Zepp2010](https://freesound.org/s/163264/) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Wind | [Jonathan Shaw (InspectorJ)](https://opengameart.org/node/101110) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| Applaus | [snakebarney](https://freesound.org/s/138114/) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Jubel | [AlaskaRobotics](https://freesound.org/s/221567/) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
