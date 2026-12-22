@@ -11,11 +11,10 @@ Das Spiel braucht keine Installation und keinen Build-Schritt.
 
 ### Auf dem Android-Handy installieren
 
-1. Einmalig auf GitHub: **Settings → Pages → Branch `main`, Ordner `/ (root)` → Save**. Nach ein bis zwei Minuten ist das Spiel unter `https://baydiver.github.io/ViosPferdespiel/` erreichbar.
-2. Diese Adresse auf dem Handy in Chrome öffnen.
-3. Menü mit den drei Punkten → **Zum Startbildschirm hinzufügen** → **Installieren**.
+1. `https://baydiver.github.io/ViosPferdespiel/` auf dem Handy in Chrome öffnen.
+2. Oben auf den grünen Knopf **App installieren** tippen. Fehlt er: Menü mit den drei Punkten → **Zum Startbildschirm hinzufügen** → **Installieren**.
 
-Danach startet das Spiel wie eine App, auch ohne Internet.
+Danach startet das Spiel wie eine App, auch ohne Internet. Ein vorhandener Hof zieht mit um: im alten Spiel über das Zahnrad **Spielstand sichern**, in der App **Spielstand laden**.
 
 Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zusätzlich im Konto gespeichert.
 
@@ -33,7 +32,7 @@ Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zus�
 - **Pflege und Beschäftigung:** Spielzeug, Leckerli, Ausritt, Solarium, Massage und Besonderheiten je Jahreszeit. Die Wirkung hängt von Stimmung und Charakter ab und kann ausbleiben oder danebengehen. Dazu gibt es sechs Futtersorten.
 - **Wetter:** Jede Jahreszeit bringt ein anderes, von der Hitzewelle bis zum Matschwinter. Es wirkt auf Gras, Erholung, Training, Gesundheit, Besucher und den Turnierboden. Die Vorhersage stimmt meistens, Vorsorge mildert die Nachteile.
 - **Hofhund und Stallkatze** kommen aus dem Tierheim, haben Charakter und eigenes Aussehen (Glückskatzen gibt es nur bei Kätzinnen). Hunde bewachen Tor und Sattelkammer und lernen Tricks, Katzen halten Mäuse vom Futter fern.
-- **Spielmenü** (Zahnrad oben): neu starten, den vorherigen Hof zurückholen, umbenennen, Ton.
+- **Spielmenü** (Zahnrad oben): Spielstand als Datei oder Code sichern und laden, neu starten, den vorherigen Hof zurückholen, umbenennen, Ton.
 - **Rückschläge:** Koliken, frühe Todesfälle, Pferde, die nur noch als Beisteller leben können, und Schäden an den Anlagen. Versicherung, Reparaturen, Kredit und Rückbau helfen.
 - **Anlagen** bauen aufeinander auf, manche brauchen zuerst eine andere.
 - **Weiden:** Land kaufen und verkaufen, Parzellen abtrennen und ruhen lassen, nachsäen. Benachbarte offene Parzellen werden zu einer großen Weide. Gutes Gras spart Futter und hilft bei der Erholung.
