@@ -49,6 +49,9 @@ void main(){
   objectNormal=normalize(nn+(wd*normal.x+nn*normal.y)*.55); rest=aR.xyz+vec3(position.x,-s,.1); hT=T;
  }
  #endif
+ #ifdef SHADOWS
+ if(aR.w>=0.) transformed=(bindMatrixInverse*(boneMatX*skinWeight.x+boneMatY*skinWeight.y+boneMatZ*skinWeight.z+boneMatW*skinWeight.w)*bindMatrix*vec4(aR.xyz,1.)).xyz; // Mähnensträhnen werfen keinen harten Schatten aufs Fell
+ #endif
  vec4 p=vec4(transformed,1.); vec3 n=objectNormal; vCol=vec3(1.);
  #ifdef USE_INSTANCING
   p=instanceMatrix*p; n=mat3(instanceMatrix)*n; vCol=iCol;
@@ -123,7 +126,7 @@ Ink.mat = function (o = {}) {
 };
 // Schattenwerfer: nur Tiefe, wird ausschließlich aus Sicht der Sonne gezeichnet (Ebene 1 fest, 2 beweglich)
 Ink.shadow = flow => new THREE.ShaderMaterial({
-  glslVersion: THREE.GLSL3, vertexShader: Ink.vert, defines: flow ? { HAIR: 1 } : {}, side: THREE.DoubleSide, colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 2,
+  glslVersion: THREE.GLSL3, vertexShader: Ink.vert, defines: flow ? { HAIR: 1, SHADOWS: 1 } : {}, side: THREE.DoubleSide, colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 2,
   fragmentShader: 'precision mediump float;layout(location=0) out vec4 o;void main(){o=vec4(1.);}', uniforms: { uT: Ink.time, uSway: { value: 0 }, uWind: Ink.wind, ...(flow ? { uFlow: flow } : {}) }
 });
 

@@ -209,14 +209,20 @@ const Horse3D = (() => {
   const keyOf = s => JSON.stringify(s), has = s => cache.has(keyOf(s));
   function prepare(shape, cb) { const k = keyOf(shape); if (cache.has(k)) return cb?.(); const q = wait.get(k); if (q) { if (cb) q.cb.push(cb); return; } if (!tried) start(); wait.set(k, { s: shape, cb: cb ? [cb] : [] }); if (worker) worker.postMessage({ k, s: shape, c: O.cell }); else setTimeout(() => wait.has(k) && store(k, local.build(shape, O.cell)), 0); }
 
-  const FUR = `uniform vec3 uBase,uPt,uMane,uSkin,uEye;uniform vec4 uSock,uFace,uG1,uG2,uG3,uG4;uniform float uSeed,uBlink,uTack,uWetP;`;
+  const FUR = `uniform vec3 uBase,uPt,uMane,uSkin,uEye,uHal;uniform vec4 uSock,uFace,uG1,uG2,uG3,uG4;uniform float uSeed,uBlink,uTack,uWetP,uApf;`;
   // uG1: points, mealy, dun, dapple | uG2: roan, tobi, leopard, blanket | uG3: sheen, curly, -, fleck
   const FURMAIN = `
    float part=vP.x; ao=vP.z; vec3 q=vR+uSeed*3.7; float lt=vC.x, ht=vC.y, hw=vC.w;
    float legI=vR.x>0.?(vR.z>0.?uSock.x:uSock.y):(vR.z>0.?uSock.z:uSock.w);
    float nz=(vn(q*9.)-.5); bool hairy=part>.5&&part<1.5;
    vec3 b=uBase; float body=smoothstep(.75,1.1,lt);
-   b*=1.+(fbm(q*2.3)-.5)*.13;
+   b*=1.+(fbm(q*2.3)-.5)*.16; b=mix(b,b*vec3(1.05,.99,.92),smoothstep(.45,.75,vn(q*1.7+3.))*.5);
+   // Natürliche Schattierung: Rücken satter, Flanken, Ellbogen und Bauch heller, bei manchen eine rußige Oberlinie oder zarte Äpfel
+   float up=clamp(vN.y*.5+.5,0.,1.),l0=dot(b,vec3(.33)),lit=smoothstep(.10,.26,l0),tor=body*(1.-hw)*step(part,.5);
+   b*=mix(1.,mix(1.13,.92,smoothstep(.15,.95,up)),tor*lit);
+   float fl=smoothstep(.30,.02,length(vec2((vR.x+.30)*.80,(lt-1.12)*.50)))+.6*smoothstep(.20,.02,length(vec2(vR.x-.30,(lt-1.02)*.6))); b=mix(b,b*vec3(1.20,1.15,1.08)+.012,fl*tor*mix(.35,.62,lit));
+   if(uG3.z>0.){ float so=uG3.z*smoothstep(.35,.95,up+nz*.35+(fbm(q*3.1)-.5)*.5)*smoothstep(1.15,1.75,lt)*tor; b=mix(b,b*vec3(.42,.38,.38),so*.75); b=mix(b,b*.62,uG3.z*.55*step(.5,hw)*smoothstep(.55,.95,ht+nz*.2)); }
+   if(uApf>0.&&part<.5){ vec2 v=vor(q*vec3(7.,8.2,6.4)+(vec3(vn(q*5.),vn(q*5.+7.),vn(q*5.+13.))-.5)*.8); b*=1.+uApf*(1.-smoothstep(.12,.52,v.x)*2.)*body*(1.-hw)*smoothstep(1.02,1.25,lt); }
    float fur=vn(vec3(vR.x*30.+vR.y*12.,vR.y*88.,vR.z*70.))*.6+vn(vec3(vR.x*80.+vR.y*30.,vR.y*210.,vR.z*170.))*.4; b*=.88+.24*fur;
    b=mix(b,b*1.13+.03,uG1.y*smoothstep(1.35,.95,lt)*smoothstep(.5,.85,lt));
    if(ht>0.) b=mix(b,mix(b,vec3(.96,.9,.8),.6),uG1.y*smoothstep(.72,.92,ht)*step(.5,hw));
@@ -225,9 +231,9 @@ const Horse3D = (() => {
    if(part>3.5&&part<4.5) b=mix(b,uPt,uG1.x*.45);
    if(part<.5) b=mix(b,uMane,smoothstep(.15,.7,vP.y+nz*.3));
    if(uG1.z>0.){ float st=smoothstep(.034,.018,abs(vR.z)+nz*.012)*step(.35,vN.y)*step(1.2,lt)*step(vC.w,.4); b=mix(b,uPt,st*uG1.z*.9);
-     float bar=smoothstep(.35,.7,sin(vR.y*62.+nz*6.))*smoothstep(.42,.55,lt)*smoothstep(.95,.75,lt); b=mix(b,uPt,bar*uG1.z*.55);}
-   if(uG1.w>0.){vec3 qd=q*vec3(8.,9.5,7.)+(vec3(vn(q*5.),vn(q*5.+7.),vn(q*5.+13.))-.5)*.9; vec2 v=vor(qd); float r=smoothstep(.10,.62,v.x+(v.y-.5)*.16)*body*(1.-hw), am=.55+.45*smoothstep(.3,.6,fbm(q*2.)); b=mix(b,b*.66,r*uG1.w*am); b=mix(b,min(b*1.10+.05,1.),(1.-r)*body*uG1.w*.55*am);}
-   if(uG3.w>0.){vec2 v=vor(q*22.); b=mix(b,vec3(.42,.24,.16),smoothstep(.28,.18,v.x)*step(.55,v.y)*uG3.w);}
+     float bar=smoothstep(.35,.7,sin(vR.y*62.+nz*6.))*smoothstep(.42,.55,lt)*smoothstep(.95,.75,lt); b=mix(b,uPt,bar*uG1.z*.34*smoothstep(.2,.6,vn(q*8.)));}
+   if(uG1.w>0.){vec3 qd=q*vec3(6.8,8.0,6.)+(vec3(vn(q*5.),vn(q*5.+7.),vn(q*5.+13.))-.5)*.9; vec2 v=vor(qd); float r=smoothstep(.10,.62,v.x+(v.y-.5)*.16)*body*(1.-hw), am=.55+.45*smoothstep(.3,.6,fbm(q*2.)); b=mix(b,b*.70,r*uG1.w*am); b=mix(b,min(b*1.10+.05,1.),(1.-r)*body*uG1.w*.55*am);}
+   if(uG3.w>0.){vec2 v=vor(q*36.); b=mix(b,vec3(.42,.26,.19),.75*smoothstep(.30,.16,v.x)*step(.55,v.y)*uG3.w);}
    float white=0.;
    if(uG2.x>0.){float r=vn(q*vec3(150.,85.,150.))*.55+vn(q*vec3(330.,190.,330.))*.30+vn(q*11.)*.15; float a=smoothstep(.95,1.25,lt)*(1.-hw)*(vR.x>.95?smoothstep(1.25,.95,vR.x):1.); b=mix(b,mix(b,vec3(.95,.93,.92),.50+.34*smoothstep(.36,.64,r)),uG2.x*a);}
    if(uG2.y>0.){float p=fbm(q*vec3(1.75,1.0,1.5)+3.); float t=smoothstep(.485,.505,p+nz*.05+smoothstep(.8,.3,lt)*.4-hw*.5-smoothstep(.2,.0,abs(vR.x-.55))*.05); white=max(white,t*uG2.y);}
@@ -245,13 +251,14 @@ const Horse3D = (() => {
      white=max(white,smoothstep(.03,-.03,lt-legI+nz*.05)*step(.01,legI));
    }
    vec3 w=vec3(.975,.965,.945)*(1.+(vn(vec3(vR.x*26.,vR.y*60.,vR.z*46.))-.5)*.05);
-   c=mix(b,w,white); if(!hairy) c=mix(vec3(dot(c,vec3(.32,.52,.16))),c,.90);
+   c=mix(b,w,white); if(!hairy){ float mx=max(c.r,max(c.g,c.b)),sat=(mx-min(c.r,min(c.g,c.b)))/max(mx,.02); c=mix(vec3(dot(c,vec3(.32,.52,.16))),c,.94-.16*smoothstep(.35,.85,sat)); }
    if(part<.5){
      float mz=smoothstep(.86,1.02,ht+nz*.1)*step(.5,hw); c=mix(c,mix(uSkin,vec3(.86,.66,.64),max(white,0.)),mz*.62);
      float ml=smoothstep(.0045,.001,abs(vC.z+.058-(ht-.9)*.06))*smoothstep(.80,.87,ht)*step(.5,hw); c=mix(c,c*.50,ml);
      float eyeR=length(vec2((ht-.331)*.62,vC.z-.038)); c=mix(c,mix(c*.66,uSkin,.22),smoothstep(.050,.028,eyeR)*mix(1.,.55,dot(c,vec3(.33)))*step(.5,hw)*step(.02,abs(vR.z)));
      if(vR.y<.070+nz*.005){ c=mix(vec3(.25,.22,.22),vec3(.80,.70,.58),step(.02,legI)); c*=1.-.12*smoothstep(.3,.8,sin(vR.y*300.)); }
      else if(vR.y<.080) c*=.86;
+     if(uTack>.1&&uTack<.5&&hw>.45){ float nb=step(abs(ht-.60+vC.z*.10),.026),cr=step(abs(ht-.075+vC.z*.55),.024)*step(-.16,vC.z),ck=step(abs(vC.z+.030+(ht-.60)*.10),.014)*step(.12,ht)*step(ht,.61),th=step(abs(ht-.30-(vC.z+.10)*.8),.020)*step(vC.z,-.045); float hl=max(max(nb,cr),max(ck,th)); if(hl>.5){ c=uHal*(.86+.24*vn(vR*vec3(150.,150.,150.))); float ri=length(vec2((ht-.60)*.62,vC.z+.030)); if(ri<.020) c=vec3(.78,.66,.40); } }
      if(uTack>.5&&hw>.45){ float nb=step(abs(ht-.62),.022),bb=step(abs(ht-.10+vC.z*.4),.020)*step(-.04,vC.z),ck=step(abs(vC.z+.010+(ht-.62)*.06),.010)*step(.08,ht)*step(ht,.86); if(max(nb,max(bb,ck))>.5) c=vec3(.23,.14,.11); }
    }
    if(hairy){ float tob=uG2.y>0.?smoothstep(.49,.51,fbm(vR*vec3(1.75,1.,1.5)+uSeed*3.7+3.)):0.; if(uG2.z>0.&&vR.x<0.) tob=max(tob,.55); c=mix(uMane,w,clamp(tob*uG2.y+(uG2.z>0.?tob*.8:0.)+uG4.w+uG4.x*step(vR.x,0.)*smoothstep(1.0,.7,vR.y),0.,1.)); float hs=vC.x>1.5?vn(vec3(vC.z*1.7,vC.w*1.6,5.))*.5+vn(vec3(vC.z*4.6,vC.w*3.,9.))*.5:vn(vec3(vR.x*95.+vR.y*5.,vR.y*5.,vR.z*95.))*.55+vn(vec3(vR.x*260.+vR.y*9.,vR.y*7.,vR.z*260.))*.45; c*=.52+.86*hs; lift=.04; soft=.22; sh=mix(sh,1.,.30); ao*=.55+.45*smoothstep(.15,.55,hs);}
@@ -276,7 +283,7 @@ const Horse3D = (() => {
   function create(look, shadowMat) {
     const key = keyOf(look.shape); if (!cache.has(key)) store(key, local.build(look.shape, O.cell)); const e = cache.get(key); e.n++; e.used = ++tick;
     const { K } = e, c = look.coat, V4 = (...a) => ({ value: new THREE.Vector4(...a) });
-    const U = { uBase: { value: col(c.base) }, uPt: { value: col(c.pt) }, uMane: { value: col(c.mane) }, uSkin: { value: col(c.skin) }, uEye: { value: col(c.eye) }, uSock: V4(...c.socks), uFace: V4(c.face.w, c.face.a, c.face.b, c.face.star), uG1: V4(c.points, c.mealy, c.dun, c.dapple), uG2: V4(c.roan, c.tobi, c.lp, c.blanket), uG3: V4(c.sheen, c.curly, 0, c.fleck), uG4: V4(...(c.white || [0, 0, 0, 0])), uSeed: { value: look.seed }, uBlink: { value: 0 }, uTack: { value: 0 }, uWetP: Ink.wet }, flow = { value: new THREE.Vector4() };
+    const U = { uBase: { value: col(c.base) }, uPt: { value: col(c.pt) }, uMane: { value: col(c.mane) }, uSkin: { value: col(c.skin) }, uEye: { value: col(c.eye) }, uSock: V4(...c.socks), uFace: V4(c.face.w, c.face.a, c.face.b, c.face.star), uG1: V4(c.points, c.mealy, c.dun, c.dapple), uG2: V4(c.roan, c.tobi, c.lp, c.blanket), uG3: V4(c.sheen, c.curly, c.sooty || 0, c.fleck), uApf: { value: c.apfel || 0 }, uG4: V4(...(c.white || [0, 0, 0, 0])), uSeed: { value: look.seed }, uBlink: { value: 0 }, uTack: { value: 0 }, uHal: { value: col('#8e2f45') }, uWetP: Ink.wet }, flow = { value: new THREE.Vector4() };
     const mat = Ink.mat({ hair: true, pars: FUR, frag: FURMAIN, uniforms: { ...U, uFlow: flow } });
     const bones = [], mk = (par, j, z = 0) => { const b = new THREE.Bone(); b.userData.w = [j[0], j[1], z]; const p = par ? par.userData.w : [0, 0, 0]; b.position.set(j[0] - p[0], j[1] - p[1], z - p[2]); b.userData.r = b.position.clone(); if (par) par.add(b); bones.push(b); return b; }, J = K.J;
     const root = mk(null, J.root), pel = mk(root, J.pelvis); let nk = root; for (const n of J.neck) nk = mk(nk, n); const mid = bones.splice(3, 1)[0]; const hd = mk(nk, J.head);
