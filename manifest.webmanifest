@@ -1,0 +1,16 @@
+{
+  "name": "Pferde züchten",
+  "short_name": "Pferde",
+  "description": "Pferdezuchtspiel mit gemalter 3D-Grafik",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fffcf5",
+  "theme_color": "#7f9f4b",
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

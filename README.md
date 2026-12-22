@@ -9,6 +9,14 @@ Das Spiel braucht keine Installation und keinen Build-Schritt.
 - `index.html` im Browser öffnen, oder
 - im Ordner `python3 -m http.server` starten und `http://localhost:8000` aufrufen.
 
+### Auf dem Android-Handy installieren
+
+1. Einmalig auf GitHub: **Settings → Pages → Branch `main`, Ordner `/ (root)` → Save**. Nach ein bis zwei Minuten ist das Spiel unter `https://baydiver.github.io/ViosPferdespiel/` erreichbar.
+2. Diese Adresse auf dem Handy in Chrome öffnen.
+3. Menü mit den drei Punkten → **Zum Startbildschirm hinzufügen** → **Installieren**.
+
+Danach startet das Spiel wie eine App, auch ohne Internet.
+
 Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zusätzlich im Konto gespeichert.
 
 ## So funktioniert es

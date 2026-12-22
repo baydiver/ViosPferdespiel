@@ -5,6 +5,10 @@
 <title>Pferde züchten</title>
 <meta name="claude:search" content="Ein Pferdezuchtspiel im Browser mit gemalter 3D-Grafik. Man baut einen Hof mit Stall, Heulager und Führanlage aus, züchtet Rassen und Farben nach echter Vererbung, trainiert, startet bei Schauen und Prämierungen und handelt mit Nachbarn. Auch: horse breeding game, Gestüt-Simulation, Aufbauspiel.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#7f9f4b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Caveat+Brush&display=swap">
 <link rel="stylesheet" href="css/style.css">
@@ -42,5 +46,6 @@
 <script src="js/game.js"></script>
 <script src="js/world.js"></script>
 <script src="js/ui.js"></script>
+<script>if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !window.claude) navigator.serviceWorker.register('sw.js').catch(() => { });</script>
 </body>
 </html>
