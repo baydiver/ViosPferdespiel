@@ -36,6 +36,7 @@ Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zus�
 - **Rückschläge:** Koliken, frühe Todesfälle, Pferde, die nur noch als Beisteller leben können, und Schäden an den Anlagen. Versicherung, Reparaturen, Kredit und Rückbau helfen.
 - **Anlagen** bauen aufeinander auf, manche brauchen zuerst eine andere.
 - **Weiden:** Land kaufen und verkaufen, Parzellen ruhen lassen, nachsäen. Benachbarte offene Parzellen werden zu einer großen Weide, mit einem Zaun dazwischen bleiben es getrennte Weiden. Jedes Pferd kann einer Weide zugeteilt werden, zum Beispiel Hengste und Stuten getrennt. Jede Weide wird für sich abgegrast. Gutes Gras spart Futter und hilft bei der Erholung.
+- **Geräusche:** Hufe klappern im Takt der Gangart, der Hund bellt freundlich, die Katze schnurrt, dazu gelegentlich Vögel, Wind, Regen oder ein fernes Wiehern. Ton und Hintergrund lassen sich im Spielmenü getrennt ausschalten.
 - **Kraft:** Sie wächst mit Wohnhaus, Stallstiefeln, Hofquad, Hoflader, Erfahrung und Freunden. Ein Tipp auf den Blitz zeigt, woher sie kommt und was noch möglich ist.
 - **Nachbarn:** Freundschaften wachsen durch Besuche, Geschenke, Hilfe und das jährliche Hoffest und lassen nach, wenn man sich nicht kümmert. Freunde geben Rabatt, packen mit an und leihen Zuchtpferde umsonst. Mit genau einem engen Freund kann man eine Zuchtgemeinschaft gründen.
 - **Jungpferde:** Unter drei Jahren gibt es keinen Reiter, sondern Bodenarbeit, ab zwei Jahren auch Freispringen und Freilaufen.
@@ -67,6 +68,7 @@ Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zus�
 | `js/horse3d.js` | Pferdemodell, Fell und Bewegungen |
 | `js/pets.js` | Hunde und Katzen: Körper, Fell, Bewegungen |
 | `js/bilder.js` | Vorschaubilder für Ausrüstung und Hofausstattung |
+| `js/klang.js` | Geräusche: Hufe, Hund, Katze, Pferde, Wetter und Hintergrund |
 | `js/world.js` | Hof, Gebäude, Wetter, Turnierplatz, Kamera |
 | `js/ui.js` | Oberfläche, Dialoge, Speichern |
 | `js/three.min.js` | three.js r160 (MIT-Lizenz) |
