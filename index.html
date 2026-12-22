@@ -12,13 +12,14 @@
 <body>
 <main id="app">
   <canvas id="c" aria-label="Der Pferdehof in 3D. Pferde lassen sich antippen."></canvas>
-  <div id="labels" aria-hidden="true"></div>
+  <div id="labels"></div>
   <header id="top">
     <button id="hof" data-a="rename-hof" title="Gestüt umbenennen"><b>Pferde züchten</b><span>Der Hof wird gemalt</span></button>
     <div id="chips"></div>
   </header>
   <button id="goal" data-a="open" data-v="heute" hidden></button>
   <aside id="panel" hidden aria-live="polite"></aside>
+  <button id="cam" data-a="home" hidden>Ansicht zurücksetzen</button>
   <button id="next" data-a="next" hidden>Weiter</button>
   <nav id="dock" hidden></nav>
   <section id="run" hidden>

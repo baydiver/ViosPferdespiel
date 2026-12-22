@@ -87,15 +87,15 @@ vec3 paint(vec3 c,vec3 N,float sh,float lift,float ao,vec3 gloss,float soft,floa
 float gDepth=-1.;
 // Halme und Blumen melden die Tiefe des Bodens dahinter, so bleiben sie frei von Rändern und Verschattung
 float onGround(){return vD*cameraPosition.y/max(cameraPosition.y-vW.y,.1);}
-uniform vec4 uFog; // Luftperspektive: Ferne nimmt die Farbe des Horizonts an
-void put(vec3 c,vec3 N){if(vD<440.)c=mix(c,uFog.rgb,uFog.a*(1.-exp(-max(0.,vD-22.)*.0066)));oC=vec4(min(c,24.),1.);oN=vec4(N,1./(gDepth>0.?gDepth:vD));} // Kehrwert der Tiefe: Randpunkte gehören so zum nahen Ding
+uniform vec4 uFog;uniform float uFar; // Luftperspektive: Ferne nimmt die Farbe des Horizonts an
+void put(vec3 c,vec3 N){if(vD<440.)c=mix(c,uFog.rgb,uFog.a*(1.-exp(-max(0.,vD-uFar)*.0066)));oC=vec4(min(c,24.),1.);oN=vec4(N,1./(gDepth>0.?gDepth:vD));} // Kehrwert der Tiefe: Randpunkte gehören so zum nahen Ding
 // Unebenheit aus einem Höhenfeld h: kippt die Normale, ohne Geometrie zu brauchen
 vec3 bump(vec3 N,float h,float k){vec3 dx=dFdx(vW),dy=dFdy(vW);float hx=dFdx(h),hy=dFdy(h);vec3 r1=cross(dy,N),r2=cross(N,dx);float det=dot(dx,r1);vec3 g=sign(det)*(hx*r1+hy*r2);float m=abs(det)+1e-9;vec3 q=g/m*k;float l=length(q);return normalize(N-q/(1.+l*.6));}
 `;
 Ink.time = { value: 0 };
 Ink.sky = { value: new THREE.Color(.30, .38, .52) };
 Ink.sun = { value: new THREE.Color(1, 1, 1) };
-Ink.fog = { value: new THREE.Vector4(.7, .85, .9, .84) };
+Ink.far = { value: 22 }; Ink.fog = { value: new THREE.Vector4(.7, .85, .9, .84) };
 Ink.bounce = { value: new THREE.Color(.17, .19, .11) };
 // Zwei Schattenkarten: 0 für alles Feste (nur bei Änderungen neu), 1 für alles, was sich bewegt
 Ink.smap = [0, 1].map(i => { const n = 2048, d = new THREE.DepthTexture(n, n, THREE.UnsignedIntType); d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter; const cam = new THREE.OrthographicCamera(-20, 20, 20, -20, 0, 160); cam.layers.set(i + 1); return { rt: new THREE.WebGLRenderTarget(n, n, { depthTexture: d, format: THREE.RedFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), cam, tex: { value: d }, mat: { value: new THREE.Matrix4() }, n }; });
@@ -115,7 +115,7 @@ Ink.mat = function (o = {}) {
       ${o.unlit ? 'c=lin(c);' : 'c=paint(c,N,sh,lift,ao,gloss,soft,thru);'} put(c,N);}`,
     side: o.side ?? THREE.FrontSide, blending: THREE.NoBlending,
     uniforms: Object.assign({
-      uL: { value: Ink.light }, uCol: { value: new THREE.Color(o.baked ? 0xffffff : o.color ?? 0xffffff) }, uSky: Ink.sky, uSun: Ink.sun, uBnc: Ink.bounce, uFog: Ink.fog, uNz: Ink.nz,
+      uL: { value: Ink.light }, uCol: { value: new THREE.Color(o.baked ? 0xffffff : o.color ?? 0xffffff) }, uSky: Ink.sky, uSun: Ink.sun, uBnc: Ink.bounce, uFog: Ink.fog, uFar: Ink.far, uNz: Ink.nz,
       uSM0: Ink.smap[0].tex, uSM1: Ink.smap[1].tex, uS0: Ink.smap[0].mat, uS1: Ink.smap[1].mat, uSO: Ink.shadowOn, uT: Ink.time, uSway: { value: o.sway || 0 }
     }, o.uniforms || {})
   });
@@ -166,16 +166,21 @@ Ink.Pipeline = class {
     // Viertelbild: Lichtschein (o) und weichgezeichneter Hintergrund (o1, mit Gewicht)
     this.mDn = M(`uniform sampler2D tC,tN;uniform vec2 uR;uniform float uNear;void main(){vec2 e=1./uR;vec3 c=vec3(0.);vec4 b=vec4(0.);for(int i=0;i<4;i++){vec2 u=v+(vec2(i&1,i>>1)*2.-1.)*e;vec3 q=min(texture(tC,u).rgb,vec3(6.));float d=1./max(texture(tN,u).w,1e-3),k=smoothstep(uNear,uNear*2.6,d);c+=q*smoothstep(.75,1.7,dot(q,vec3(.3,.5,.2)));b+=vec4(q,1.)*(k+1e-4);}o=vec4(c*.25,1.);o1=b*.25;}`, { tC: T(), tN: T(), uR: V2(), uNear: { value: 20 } }, 1);
     this.mBl = M(`uniform sampler2D tC,tN;uniform vec2 uD;void main(){const float W[5]=float[](.227,.194,.121,.054,.016);vec4 a=texture(tC,v)*W[0],b=texture(tN,v)*W[0];for(int i=1;i<5;i++){vec2 q=uD*float(i);a+=(texture(tC,v+q*1.9)+texture(tC,v-q*1.9))*W[i];b+=(texture(tN,v+q*.85)+texture(tN,v-q*.85))*W[i];}o=a;o1=b;}`, { tC: T(), tN: T(), uD: V2() }, 1);
-    this.mat = M(`uniform sampler2D tC,tN,tA,tG,tB;uniform vec2 uR;uniform float uPx,uNear,uAO,uBrush,uFrame;
+    this.mat = M(`uniform sampler2D tC,tN,tA,tG,tB;uniform vec2 uR;uniform float uPx,uNear,uAO,uBrush,uFrame,uFx;
       ${Ink.noise}
       ${Ink.lin}
       vec3 cen;
       // Pinsel: jeder Bildpunkt nimmt die Farbe des ruhigsten Nachbarfeldes an, so entstehen gemalte Flächen mit klaren Kanten
+      // Kantenglättung für Geräte, auf denen die Grafikkarte sie nicht selbst übernimmt
+      float lu(vec3 c){ return sqrt(min(dot(c,vec3(.3,.59,.11)),4.)); }
+      vec3 smoothEdge(vec2 u,vec2 e){ vec3 M=texture(tC,u).rgb; float a=lu(texture(tC,u+e*vec2(-1.,-1.)).rgb),b=lu(texture(tC,u+e*vec2(1.,-1.)).rgb),c=lu(texture(tC,u+e*vec2(-1.,1.)).rgb),d=lu(texture(tC,u+e).rgb),m=lu(M);
+       float lo=min(m,min(min(a,b),min(c,d))),hi=max(m,max(max(a,b),max(c,d))); if(hi-lo<.03+.06*hi) return M; vec2 D=vec2((c+d)-(a+b),(a+c)-(b+d)); float rd=max((a+b+c+d)*.03,.008); D=clamp(D/(min(abs(D.x),abs(D.y))+rd),-7.,7.)*e;
+       vec3 A=.5*(texture(tC,u+D*(1./3.-.5)).rgb+texture(tC,u+D*(2./3.-.5)).rgb),B=A*.5+.25*(texture(tC,u-D*.5).rgb+texture(tC,u+D*.5).rgb); float l=lu(B); return l<lo||l>hi?A:B; }
       vec3 brush(vec2 u,vec2 e){vec3 sum=vec3(0.);float ws=0.;for(int k=0;k<4;k++){vec2 s=vec2(k&1,k>>1)*2.-1.;vec3 m=vec3(0.),q=vec3(0.);for(int i=0;i<4;i++){vec2 f=vec2(i&1,i>>1);vec3 c=sqrt(min(texture(tC,u+s*(f*1.5+.4)*e).rgb,vec3(8.)));m+=c;q+=c*c;}m*=.25;q=abs(q*.25-m*m);float w=1./(1.+pow((q.r+q.g+q.b)*900.,2.));sum+=m*w;ws+=w;}sum/=ws;return sum*sum;}
       vec3 tone(vec3 c){float x=min(c.r,min(c.g,c.b)),f=x<.08?x-6.25*x*x:.04;c-=f;float p=max(c.r,max(c.g,c.b));const float S=.74;if(p>S){float d=1.-S,n=1.-d*d/(p+d-S);c*=n/p;c=mix(c,vec3(n),1.-1./(.13*(p-n)+1.));}return c;}
       void main(){
-       vec2 e=uPx/uR,px=v*uR/uPx; vec2 wob=(texture(uNz,vec3(px*.10,1.)/64.).rg-.5)*1.1*uBrush; vec2 u=v+wob*e;
-       vec4 n=texture(tN,v); float d=1./max(n.w,1e-3); vec3 raw=texture(tC,v).rgb,c=uBrush>.5?mix(raw,brush(u,e),.80):raw;
+       vec2 e=uPx/uR,px=v*uR/uPx; float fw=smoothstep(7.,30.,1./max(texture(tN,v).w,1e-3)); vec2 wob=(texture(uNz,vec3(px*.10,1.)/64.).rg-.5)*1.1*uBrush*fw; vec2 u=v+wob*e;
+       vec4 n=texture(tN,v); float d=1./max(n.w,1e-3); vec3 raw=uFx>.5?smoothEdge(v,1./uR):texture(tC,v).rgb,c=uBrush>.5?mix(raw,brush(u,e),mix(.28,.80,fw)):raw; // In der Nähe bleiben die Formen klar, der Pinselstrich wächst mit der Entfernung
        float ao=uAO>.5?texture(tA,v).r:1.; vec3 aoc=mix(vec3(.16,.12,.17),vec3(1.),ao); c*=mix(aoc,vec3(1.),smoothstep(30.,70.,d)*.8);
        // hauchzarte Kante in der eigenen Farbe, nur wo etwas Nahes vor etwas Fernem steht
        float D=0.;for(int k=0;k<4;k++){vec2 s=vec2(k==0?1.:k==1?-1.:0.,k==2?1.:k==3?-1.:0.)*e*.9;float z=1./max(texture(tN,u+s).w,1e-3);D=max(D,z-d);} c*=1.-.26*smoothstep(.05,.30,D/max(d,1.)*3.)*smoothstep(34.,8.,d);
@@ -185,7 +190,7 @@ Ink.Pipeline = class {
        float l=dot(c,vec3(.3,.55,.15)); c=mix(vec3(l),c,.96); c=mix(c,c*c*(3.-2.*c),.24); c+=mix(vec3(-.006,.0,.018),vec3(.014,.006,-.014),smoothstep(.15,.85,l));
        float pig=vn(vec3(px*.020,3.))*.6+vn(vec3(px*.062,7.))*.4,g=vn(vec3(px*.8,px.x*.31))-.5; c*=1.+(pig-.5)*.045*uBrush+g*.022;
        vec2 q=v-.5; c*=1.-uFrame*dot(q,q)*.30; o=vec4(c,1.);
-      }`, { tC: T(), tN: T(), tA: T(), tG: T(), tB: T(), uNz: Ink.nz, uR: V2(), uPx: { value: 1 }, uNear: { value: 20 }, uAO: { value: 1 }, uBrush: { value: 1 }, uFrame: { value: 1 } });
+      }`, { tC: T(), tN: T(), tA: T(), tG: T(), tB: T(), uNz: Ink.nz, uR: V2(), uPx: { value: 1 }, uNear: { value: 20 }, uAO: { value: 1 }, uBrush: { value: 1 }, uFrame: { value: 1 }, uFx: { value: 0 } });
     this.quad = new THREE.Scene(); this.q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mat); this.q.frustumCulled = false; this.quad.add(this.q);
   }
   rt(key, w, h, multi = 0, samples = 0, depth = false) {
@@ -200,6 +205,6 @@ Ink.Pipeline = class {
     const [C, N] = t.texture, u = this.mat.uniforms, hw = w >> 1, hh = h >> 1, qw = Math.max(2, w >> 2), qh = Math.max(2, h >> 2), p = cam.projectionMatrix.elements;
     if (this.ao) { const a = this.rt(key + 'a', hw, hh), b = this.rt(key + 'b', hw, hh), m = this.mAO.uniforms; m.tN.value = N; m.uP.value.set(p[0], p[5], p[8], p[9]); m.uV.value.setFromMatrix4(cam.matrixWorldInverse); m.uR.value.set(hw, hh); this.pass(this.mAO, a); this.mAOb.uniforms.tA.value = a.texture; this.mAOb.uniforms.uR.value.set(hw, hh); this.pass(this.mAOb, b); u.tA.value = b.texture; }
     const g1 = this.rt(key + 'g', qw, qh, 2), g2 = this.rt(key + 'h', qw, qh, 2), d = this.mDn.uniforms, B = this.mBl.uniforms; d.tC.value = C; d.tN.value = N; d.uR.value.set(w, h); d.uNear.value = u.uNear.value = near; this.pass(this.mDn, g1); for (const [a, b, x, y] of [[g1, g2, 1 / qw, 0], [g2, g1, 0, 1 / qh]]) { B.tC.value = a.texture[0]; B.tN.value = a.texture[1]; B.uD.value.set(x, y); this.pass(this.mBl, b); }
-    u.tG.value = g1.texture[0]; u.tB.value = g1.texture[1]; u.tC.value = C; u.tN.value = N; u.uR.value.set(w, h); u.uPx.value = px; u.uAO.value = this.ao ? 1 : 0; u.uBrush.value = this.brush ? 1 : 0; this.pass(this.mat, target); R.setRenderTarget(null);
+    u.tG.value = g1.texture[0]; u.tB.value = g1.texture[1]; u.tC.value = C; u.tN.value = N; u.uR.value.set(w, h); u.uPx.value = px; u.uAO.value = this.ao ? 1 : 0; u.uBrush.value = this.brush ? 1 : 0; u.uFx.value = this.samples ? 0 : 1; this.pass(this.mat, target); R.setRenderTarget(null);
   }
 };

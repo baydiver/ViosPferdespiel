@@ -14,11 +14,20 @@ Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zus�
 ## So funktioniert es
 
 - **Farben und Abzeichen** entstehen bei jedem Pferd neu und werden nach den Mendelschen Regeln vererbt. Zwei Füchse bekommen nur Füchse, ein Schimmelfohlen braucht einen Schimmel als Elternteil, zwei Träger der Rahmenscheckung lassen sich nicht anpaaren. Die Fohlen-Vorschau rechnet die Wahrscheinlichkeiten genau aus.
-- **Pferdekörper** sind nach echten Pferden geformt: geschwungener Hals, tief ansetzende Halswirbelsäule, Weidehaltung, gelenkige Beine. Mähnen wachsen aus dem Mähnenkamm, folgen Schwerkraft und Fahrtwind und liegen am Hals an.
+- **Pferdekörper** sind nach echten Pferden geformt: breite Stirn, runde Ganaschen, geschwungener Hals, Weidehaltung, gelenkige Beine. Die Mähne läuft ohne Lücke vom Widerrist zwischen den Ohren hindurch bis in den Schopf, folgt Schwerkraft und Fahrtwind und liegt am Hals an.
 - **Zuchtmerkmale** wie Fundament, Rassetyp, Hufe, Gang- und Sprintgen, Erbkrankheiten (WFFS, CA, PSSM1) und Sommerekzem vererben sich und bestimmen den Preis mit.
+- **Raritäten** brauchen mehrere Gene zugleich und entstehen meist erst über Generationen. Der Zuchtbereich zeigt, welche Gene fehlen, welche Partner sie mitbringen und wie hoch die Chance ist.
+- **Zuchtwerte** zeigen, was ein Pferd vererbt (100 ist der Durchschnitt). Zu jedem Zuchtziel werden passende Partner vorgeschlagen. Jede Saison kommen neue, zufällige Pferde und Hengste, alle mit Stärken und Schwächen.
+- **Risiken in der Zucht:** Nicht jede Bedeckung klappt, Erbkrankheiten bleiben ohne Gentest verborgen, zwei Träger können ein Fohlen verlieren.
 - **Junge Pferde** sind Wundertüten: Ihr Talent ist nur als Spanne bekannt und steht erst mit vier Jahren fest.
 - **Ausbildung:** Dressur, Springen und Fahren in den Klassen E bis S. Jedes Pferd ist für einen Weg veranlagt, oft für einen zweiten, selten für alle drei.
 - **Frische und Gesundheit:** Viel und einseitiges Training macht müde, Abwechslung und Pausen lohnen sich. Übermüdete Pferde verletzen sich eher, viele Pferde bleiben ihr Leben lang gesund.
+- **Pflege und Beschäftigung:** Spielzeug, Leckerli, Ausritt, Solarium, Massage und Besonderheiten je Jahreszeit. Die Wirkung hängt von Stimmung und Charakter ab und kann ausbleiben oder danebengehen. Dazu gibt es sechs Futtersorten.
+- **Rückschläge:** Koliken, frühe Todesfälle, Pferde, die nur noch als Beisteller leben können, und Schäden an den Anlagen. Versicherung, Reparaturen, Kredit und Rückbau helfen.
+- **Anlagen** bauen aufeinander auf, manche brauchen zuerst eine andere.
+- **Weiden:** Land kaufen und verkaufen, Parzellen abtrennen und ruhen lassen, nachsäen. Benachbarte offene Parzellen werden zu einer großen Weide. Gutes Gras spart Futter und hilft bei der Erholung.
+- **Markt:** Wer in einem Jahr sehr viele Pferde abgibt, drückt seine eigenen Preise.
+- **Kamera:** ziehen dreht rundum, zwei Finger oder die rechte Maustaste verschieben, Mausrad oder Finger zoomen. Pferde außerhalb des Bildes stehen als Schild am Rand, ein Tipp darauf führt hin.
 - **Körung und Stutbuchaufnahme:** einmal im Leben, zwischen zwei und sechs Jahren, im Frühling oder Herbst. Das Ergebnis wirkt auf Wert, Decktaxe und Auktion.
 - **Turniere:** Das Starterfeld besteht aus festen Pferden der Nachbarn, die wiederkehren, besser werden und altern. Es zählen Veranlagung, Ausbildung, Vertrauen und Tagesform.
 - **Rassen** unterscheiden sich in Körperbau und Eignung. Kaltblüter ziehen gut und springen schlecht, Vollblüter sind schnell und ziehen schlecht.

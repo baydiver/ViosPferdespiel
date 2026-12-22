@@ -130,6 +130,12 @@ D.illness = [
   { n: 'Husten', d: 1, c: 80, w: 5, x: 'winter', t: 'Viel frische Luft und nasses Heu helfen.' }, { n: 'Leichte Kolik', d: 0, c: 150, w: 4, t: 'Der Tierarzt war rechtzeitig da.' }, { n: 'Kolik', d: 1, c: 390, w: 2, t: 'Nach der Klinik ist Schonung angesagt.' },
   { n: 'Druse', d: 1, c: 130, w: 2, t: 'Ansteckend: Das Pferd steht in Quarantäne.' }, { n: 'Hufrehe', d: 2, c: 270, w: 1, x: 'rehe', t: 'Strenge Diät und weicher Boden.' }, { n: 'Mauke', d: 0, c: 55, w: 1, x: 'fea', t: 'Entzündete Fesselbeugen, bei viel Behang nicht selten.' }
 ];
+/* Weideland in Parzellen: r = Rechteck [x0, x1, z0, z1], c = Kaufpreis, need = muss vorher gekauft sein, nb = Nachbarparzellen */
+D.land = {
+  A1: { n: 'Hausweide West', r: [-4.8, 4.1, -8, 7], c: 900, nb: ['A2', 'B1'] }, A2: { n: 'Hausweide Ost', r: [4.1, 13, -8, 7], c: 900, nb: ['A1', 'B2'] },
+  B1: { n: 'Bachwiese', r: [-4.8, 4.1, 7, 20], c: 1400, nb: ['A1', 'B2'] }, B2: { n: 'Apfelwiese', r: [4.1, 13, 7, 20], c: 1900, need: 'B1', nb: ['A2', 'B1', 'C'] },
+  C: { n: 'Langer Schlag', r: [13, 27, 7, 20], c: 3200, need: 'B2', nb: ['B2'] }, D: { n: 'Koppel am Weg', r: [-24, -10.5, 9, 20], c: 2400, nb: [] }
+};
 // Futter: f Kostenfaktor
 D.feeds = {
   heu: { n: 'Heu und Gras', i: 'Die solide Grundlage für jedes Pferd.', f: 1 }, hafer: { n: 'Hafer und Kraftfutter', i: 'Training +8 %. Macht aber unruhig und begünstigt Hufrehe.', f: 1.35 }, mash: { n: 'Warmes Mash', i: 'Erholung +7 je Jahreszeit, gut für den Bauch.', f: 1.45 },
