@@ -209,7 +209,7 @@ const Horse3D = (() => {
   const keyOf = s => JSON.stringify(s), has = s => cache.has(keyOf(s));
   function prepare(shape, cb) { const k = keyOf(shape); if (cache.has(k)) return cb?.(); const q = wait.get(k); if (q) { if (cb) q.cb.push(cb); return; } if (!tried) start(); wait.set(k, { s: shape, cb: cb ? [cb] : [] }); if (worker) worker.postMessage({ k, s: shape, c: O.cell }); else setTimeout(() => wait.has(k) && store(k, local.build(shape, O.cell)), 0); }
 
-  const FUR = `uniform vec3 uBase,uPt,uMane,uSkin,uEye;uniform vec4 uSock,uFace,uG1,uG2,uG3,uG4;uniform float uSeed,uBlink,uTack;`;
+  const FUR = `uniform vec3 uBase,uPt,uMane,uSkin,uEye;uniform vec4 uSock,uFace,uG1,uG2,uG3,uG4;uniform float uSeed,uBlink,uTack,uWetP;`;
   // uG1: points, mealy, dun, dapple | uG2: roan, tobi, leopard, blanket | uG3: sheen, curly, -, fleck
   const FURMAIN = `
    float part=vP.x; ao=vP.z; vec3 q=vR+uSeed*3.7; float lt=vC.x, ht=vC.y, hw=vC.w;
@@ -258,7 +258,7 @@ const Horse3D = (() => {
    if(uG3.y>0.&&part<.5&&hw<.3){vec3 cq=vR*vec3(46.,62.,46.)+vec3(vn(vR*13.),vn(vR*13.+9.),vn(vR*13.+4.))*3.4; float cu=abs(vn(cq)-.5)*2.; c*=mix(1.,mix(.80,1.06,smoothstep(.02,.42,cu)),smoothstep(.40,.7,lt)*.55); ao*=.92+.08*cu;}
    vec3 Vw=normalize(cameraPosition-vW),H=normalize(Vw+uL); float nh=max(dot(N,H),0.),lum=dot(c,vec3(.33));
    if(part<.5||(part>3.5&&part<4.5)){ // Fell: breiter Seidenglanz, dazu Himmelslicht auf Rücken und Kruppe; feine Haare brechen das Licht
-     N=bump(N,fur*.0016,1.); nh=max(dot(N,H),0.); float st=(.55+.9*fur)*(1.-uG3.y*.7)*(1.-.62*lum)*ao;
+     N=bump(N,fur*.0016,1.); c*=1.-.20*uWetP; nh=max(dot(N,H),0.); float st=(.55+.9*fur)*(1.-uG3.y*.7)*(1.-.62*lum)*ao;
      gloss=mix(vec3(1.,.96,.88),lin(c)*3.5,.40)*(pow(nh,30.)*.17+pow(nh,8.)*.060)*st+uSky*(.085*smoothstep(.15,1.,N.y))*st;
      if(vR.y<.072){ gloss=vec3(.10)*pow(nh,20.); }
      if(uG3.x>0.) gloss+=vec3(1.,.86,.55)*(pow(nh,18.)*.55+pow(nh,5.)*.12)*uG3.x*(.6+.8*fur); ao=mix(ao*ao,ao,.35); }
@@ -276,7 +276,7 @@ const Horse3D = (() => {
   function create(look, shadowMat) {
     const key = keyOf(look.shape); if (!cache.has(key)) store(key, local.build(look.shape, O.cell)); const e = cache.get(key); e.n++; e.used = ++tick;
     const { K } = e, c = look.coat, V4 = (...a) => ({ value: new THREE.Vector4(...a) });
-    const U = { uBase: { value: col(c.base) }, uPt: { value: col(c.pt) }, uMane: { value: col(c.mane) }, uSkin: { value: col(c.skin) }, uEye: { value: col(c.eye) }, uSock: V4(...c.socks), uFace: V4(c.face.w, c.face.a, c.face.b, c.face.star), uG1: V4(c.points, c.mealy, c.dun, c.dapple), uG2: V4(c.roan, c.tobi, c.lp, c.blanket), uG3: V4(c.sheen, c.curly, 0, c.fleck), uG4: V4(...(c.white || [0, 0, 0, 0])), uSeed: { value: look.seed }, uBlink: { value: 0 }, uTack: { value: 0 } }, flow = { value: new THREE.Vector4() };
+    const U = { uBase: { value: col(c.base) }, uPt: { value: col(c.pt) }, uMane: { value: col(c.mane) }, uSkin: { value: col(c.skin) }, uEye: { value: col(c.eye) }, uSock: V4(...c.socks), uFace: V4(c.face.w, c.face.a, c.face.b, c.face.star), uG1: V4(c.points, c.mealy, c.dun, c.dapple), uG2: V4(c.roan, c.tobi, c.lp, c.blanket), uG3: V4(c.sheen, c.curly, 0, c.fleck), uG4: V4(...(c.white || [0, 0, 0, 0])), uSeed: { value: look.seed }, uBlink: { value: 0 }, uTack: { value: 0 }, uWetP: Ink.wet }, flow = { value: new THREE.Vector4() };
     const mat = Ink.mat({ hair: true, pars: FUR, frag: FURMAIN, uniforms: { ...U, uFlow: flow } });
     const bones = [], mk = (par, j, z = 0) => { const b = new THREE.Bone(); b.userData.w = [j[0], j[1], z]; const p = par ? par.userData.w : [0, 0, 0]; b.position.set(j[0] - p[0], j[1] - p[1], z - p[2]); b.userData.r = b.position.clone(); if (par) par.add(b); bones.push(b); return b; }, J = K.J;
     const root = mk(null, J.root), pel = mk(root, J.pelvis); let nk = root; for (const n of J.neck) nk = mk(nk, n); const mid = bones.splice(3, 1)[0]; const hd = mk(nk, J.head);

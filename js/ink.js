@@ -20,7 +20,7 @@ Ink.vert = `
 #include <skinning_pars_vertex>
 attribute vec4 aC; attribute vec3 aP;
 varying vec3 vN,vW,vR,vCol,vP; varying vec4 vC; varying float vD;
-uniform float uSway,uT;
+uniform float uSway,uT,uWind;
 #ifdef USE_INSTANCING
 attribute vec3 iCol;
 #endif
@@ -57,7 +57,7 @@ void main(){
   vCol=aCol.rgb;
  #endif
  p=modelMatrix*p; vN=normalize(mat3(modelMatrix)*n);
- if(uSway>0.) p.x+=sin(uT*1.3+p.x*.7+p.z)*uSway*max(p.y,0.);
+ if(uSway>0.) p.x+=(sin(uT*1.3+p.x*.7+p.z)+max(0.,uWind-1.)*(.55*sin(uT*3.7+p.x*1.9+p.z*1.3)-.8))*uSway*uWind*max(p.y,0.);
  vW=p.xyz; vR=rest; vC=aC; vP=aP; if(dot(hT,hT)>.1) vC=vec4(mat3(modelMatrix)*hT,0.);
  vec4 mv=viewMatrix*p; vD=-mv.z; gl_Position=projectionMatrix*mv;
 }`;
@@ -87,15 +87,15 @@ vec3 paint(vec3 c,vec3 N,float sh,float lift,float ao,vec3 gloss,float soft,floa
 float gDepth=-1.;
 // Halme und Blumen melden die Tiefe des Bodens dahinter, so bleiben sie frei von Rändern und Verschattung
 float onGround(){return vD*cameraPosition.y/max(cameraPosition.y-vW.y,.1);}
-uniform vec4 uFog;uniform float uFar; // Luftperspektive: Ferne nimmt die Farbe des Horizonts an
-void put(vec3 c,vec3 N){if(vD<440.)c=mix(c,uFog.rgb,uFog.a*(1.-exp(-max(0.,vD-uFar)*.0066)));oC=vec4(min(c,24.),1.);oN=vec4(N,1./(gDepth>0.?gDepth:vD));} // Kehrwert der Tiefe: Randpunkte gehören so zum nahen Ding
+uniform vec4 uFog;uniform float uFar,uFogK; // Luftperspektive: Ferne nimmt die Farbe des Horizonts an
+void put(vec3 c,vec3 N){if(vD<440.)c=mix(c,uFog.rgb,uFog.a*(1.-exp(-max(0.,vD-uFar)*uFogK)));oC=vec4(min(c,24.),1.);oN=vec4(N,1./(gDepth>0.?gDepth:vD));} // Kehrwert der Tiefe: Randpunkte gehören so zum nahen Ding
 // Unebenheit aus einem Höhenfeld h: kippt die Normale, ohne Geometrie zu brauchen
 vec3 bump(vec3 N,float h,float k){vec3 dx=dFdx(vW),dy=dFdy(vW);float hx=dFdx(h),hy=dFdy(h);vec3 r1=cross(dy,N),r2=cross(N,dx);float det=dot(dx,r1);vec3 g=sign(det)*(hx*r1+hy*r2);float m=abs(det)+1e-9;vec3 q=g/m*k;float l=length(q);return normalize(N-q/(1.+l*.6));}
 `;
 Ink.time = { value: 0 };
 Ink.sky = { value: new THREE.Color(.30, .38, .52) };
 Ink.sun = { value: new THREE.Color(1, 1, 1) };
-Ink.far = { value: 22 }; Ink.fog = { value: new THREE.Vector4(.7, .85, .9, .84) };
+Ink.far = { value: 22 }; Ink.fogK = { value: .0066 }; Ink.wet = { value: 0 }; Ink.wind = { value: 1 }; Ink.fog = { value: new THREE.Vector4(.7, .85, .9, .84) };
 Ink.bounce = { value: new THREE.Color(.17, .19, .11) };
 // Zwei Schattenkarten: 0 für alles Feste (nur bei Änderungen neu), 1 für alles, was sich bewegt
 Ink.smap = [0, 1].map(i => { const n = 2048, d = new THREE.DepthTexture(n, n, THREE.UnsignedIntType); d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter; const cam = new THREE.OrthographicCamera(-20, 20, 20, -20, 0, 160); cam.layers.set(i + 1); return { rt: new THREE.WebGLRenderTarget(n, n, { depthTexture: d, format: THREE.RedFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), cam, tex: { value: d }, mat: { value: new THREE.Matrix4() }, n }; });
@@ -115,7 +115,7 @@ Ink.mat = function (o = {}) {
       ${o.unlit ? 'c=lin(c);' : 'c=paint(c,N,sh,lift,ao,gloss,soft,thru);'} put(c,N);}`,
     side: o.side ?? THREE.FrontSide, blending: THREE.NoBlending,
     uniforms: Object.assign({
-      uL: { value: Ink.light }, uCol: { value: new THREE.Color(o.baked ? 0xffffff : o.color ?? 0xffffff) }, uSky: Ink.sky, uSun: Ink.sun, uBnc: Ink.bounce, uFog: Ink.fog, uFar: Ink.far, uNz: Ink.nz,
+      uL: { value: Ink.light }, uCol: { value: new THREE.Color(o.baked ? 0xffffff : o.color ?? 0xffffff) }, uSky: Ink.sky, uSun: Ink.sun, uBnc: Ink.bounce, uFog: Ink.fog, uFar: Ink.far, uFogK: Ink.fogK, uWind: Ink.wind, uNz: Ink.nz,
       uSM0: Ink.smap[0].tex, uSM1: Ink.smap[1].tex, uS0: Ink.smap[0].mat, uS1: Ink.smap[1].mat, uSO: Ink.shadowOn, uT: Ink.time, uSway: { value: o.sway || 0 }
     }, o.uniforms || {})
   });
@@ -124,7 +124,7 @@ Ink.mat = function (o = {}) {
 // Schattenwerfer: nur Tiefe, wird ausschließlich aus Sicht der Sonne gezeichnet (Ebene 1 fest, 2 beweglich)
 Ink.shadow = flow => new THREE.ShaderMaterial({
   glslVersion: THREE.GLSL3, vertexShader: Ink.vert, defines: flow ? { HAIR: 1 } : {}, side: THREE.DoubleSide, colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 2,
-  fragmentShader: 'precision mediump float;layout(location=0) out vec4 o;void main(){o=vec4(1.);}', uniforms: { uT: Ink.time, uSway: { value: 0 }, ...(flow ? { uFlow: flow } : {}) }
+  fragmentShader: 'precision mediump float;layout(location=0) out vec4 o;void main(){o=vec4(1.);}', uniforms: { uT: Ink.time, uSway: { value: 0 }, uWind: Ink.wind, ...(flow ? { uFlow: flow } : {}) }
 });
 
 /* Fasst alle festen Teile einer Gruppe zu wenigen Netzen zusammen: ein Zeichenaufruf je Materialart

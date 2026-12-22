@@ -23,6 +23,9 @@ Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zus�
 - **Ausbildung:** Dressur, Springen und Fahren in den Klassen E bis S. Jedes Pferd ist für einen Weg veranlagt, oft für einen zweiten, selten für alle drei.
 - **Frische und Gesundheit:** Viel und einseitiges Training macht müde, Abwechslung und Pausen lohnen sich. Übermüdete Pferde verletzen sich eher, viele Pferde bleiben ihr Leben lang gesund.
 - **Pflege und Beschäftigung:** Spielzeug, Leckerli, Ausritt, Solarium, Massage und Besonderheiten je Jahreszeit. Die Wirkung hängt von Stimmung und Charakter ab und kann ausbleiben oder danebengehen. Dazu gibt es sechs Futtersorten.
+- **Wetter:** Jede Jahreszeit bringt ein anderes, von der Hitzewelle bis zum Matschwinter. Es wirkt auf Gras, Erholung, Training, Gesundheit, Besucher und den Turnierboden. Die Vorhersage stimmt meistens, Vorsorge mildert die Nachteile.
+- **Hofhund und Stallkatze** kommen aus dem Tierheim, haben Charakter und eigenes Aussehen (Glückskatzen gibt es nur bei Kätzinnen). Hunde bewachen Tor und Sattelkammer und lernen Tricks, Katzen halten Mäuse vom Futter fern.
+- **Spielmenü** (Zahnrad oben): neu starten, den vorherigen Hof zurückholen, umbenennen, Ton.
 - **Rückschläge:** Koliken, frühe Todesfälle, Pferde, die nur noch als Beisteller leben können, und Schäden an den Anlagen. Versicherung, Reparaturen, Kredit und Rückbau helfen.
 - **Anlagen** bauen aufeinander auf, manche brauchen zuerst eine andere.
 - **Weiden:** Land kaufen und verkaufen, Parzellen abtrennen und ruhen lassen, nachsäen. Benachbarte offene Parzellen werden zu einer großen Weide. Gutes Gras spart Futter und hilft bei der Erholung.
@@ -46,7 +49,8 @@ Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zus�
 | `js/game.js` | Spielregeln: Zeit, Zucht, Markt, Leihe, Personal, Schauen, Kasse (ohne Grafik) |
 | `js/ink.js` | Mal-Renderer: Sonnen- und Himmelslicht, Schattenkarten, Verschattung in Winkeln, Pinselstrich, Luftperspektive |
 | `js/horse3d.js` | Pferdemodell, Fell und Bewegungen |
-| `js/world.js` | Hof, Gebäude, Turnierplatz, Kamera |
+| `js/pets.js` | Hunde und Katzen: Körper, Fell, Bewegungen |
+| `js/world.js` | Hof, Gebäude, Wetter, Turnierplatz, Kamera |
 | `js/ui.js` | Oberfläche, Dialoge, Speichern |
 | `js/three.min.js` | three.js r160 (MIT-Lizenz) |
 

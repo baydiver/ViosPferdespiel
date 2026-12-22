@@ -118,3 +118,10 @@ body:has(#modal:not([hidden])) #toasts{top:10px}
 .fold summary .tag{flex:none;white-space:nowrap}
 @media(max-width:860px){#cam{left:10px;bottom:80px}.with-panel #cam{bottom:calc(56% + 76px)}}
 .danger{color:var(--red,#b93348)}
+.wx{display:flex;gap:13px;align-items:flex-start;background:linear-gradient(#f3f8fb,#e6eff5);border:1px solid #cfdfe9;border-radius:var(--wob);padding:11px 14px;margin:0 0 9px}.wx>svg{width:34px;height:34px;flex:none;color:var(--sky)}.wx b{font-size:17px}.wx p{margin:1px 0 6px;font-size:14.500px;line-height:1.35}.wx+.todo{margin-top:-2px}
+#hof em{font-style:normal;margin-left:9px;white-space:nowrap}#hof em svg{width:16px;height:16px;vertical-align:-3px;margin-right:3px}
+.pet .ahead{align-items:center;margin-bottom:4px}.pet .ahead h3{margin:0}.pet .ahead p{margin:2px 0}.care3 button{flex:1 1 30%;line-height:1.25;padding:7px 8px}.care3 small{display:block;font-size:12.500px;color:var(--soft)}.menu{display:grid;gap:9px;margin:14px 0 6px}.menu button{width:100%}
+#labels button.pt{font-size:12.500px;padding:2px 7px;background:rgba(255,246,226,.9)}
+#hof em{display:block;margin:0}.ahead img{flex:none}.ahead>p,.ahead>div{flex:1}.pet>.ahead:first-child{justify-content:flex-start;align-items:flex-start;gap:13px}.pet .ahead b{font-size:15px}.pet .ahead h3{line-height:1.2}
+@media(max-width:860px){#goal{top:116px}}
+#modal .ahead{grid-template-columns:auto 1fr}
