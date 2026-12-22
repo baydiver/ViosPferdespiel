@@ -1,0 +1,100 @@
+/* Stammdaten: Rassen, Kreuzungen, Merkmale, Disziplinen, Personen, Ausbau. */
+const D = {};
+D.stats = [['tempo', 'Tempo'], ['ausd', 'Ausdauer'], ['spr', 'Springkraft'], ['gang', 'Gangwerk'], ['nerv', 'Gelassenheit'], ['ext', 'Exterieur']];
+// Körperbau: h Stockmaß cm, bulk Masse, legs Beinlänge, arch Halsbogen, dish Hechtkopf, mane Langhaar, fea Behang, stand Stehmähne,
+// mealy helles Maul/Bauch, sock Beinabzeichen, face Kopfabzeichen, shade Farbtiefe
+D.shape = ['h', 'bulk', 'legs', 'arch', 'dish', 'mane', 'fea', 'stand', 'mealy', 'sock', 'face', 'shade'];
+// Mendelsche Orte: Häufigkeit des Allels in der Rasse
+D.loci = {
+  E: ['Schwarzpigment', 'E', 'e'], A: ['Agouti (Braun)', 'A', 'a'], Cr: ['Cream-Aufhellung', 'Cr', 'n'], D: ['Falbgen (Dun)', 'D', 'n'], Ch: ['Champagner', 'Ch', 'n'], Z: ['Silber', 'Z', 'n'],
+  G: ['Schimmel', 'G', 'n'], Rn: ['Stichelhaar', 'Rn', 'n'], To: ['Tobiano-Scheckung', 'To', 'n'], Lp: ['Tigerung', 'Lp', 'n'], P: ['Tiger-Ausdehnung', 'P', 'n'],
+  Fl: ['Helles Langhaar', 'f', 'n'], Cu: ['Locken', 'Cu', 'n'], Sh: ['Metallglanz', 'sh', 'n'], Bl: ['Blaue Augen', 'bl', 'n']
+};
+const R = (id, name, land, price, shape, stats, genes, info) => ({ id, name, land, price, shape, stats, genes, info });
+D.breeds = [
+  R('araber', 'Araber', 'Arabische Halbinsel', 1.3, [151, .15, .6, .65, 1, .5, 0, 0, 0, .35, .5, .5], [62, 72, 42, 55, 38, 64], { E: .5, A: .6, G: .4 }, 'Edler Hechtkopf und enorme Ausdauer.'),
+  R('vollblut', 'Englisches Vollblut', 'England', 1.4, [163, .12, .95, .3, .2, .2, 0, 0, 0, .3, .4, .5], [76, 60, 55, 42, 28, 52], { E: .75, A: .8, G: .06 }, 'Das schnellste Pferd auf der Rennbahn, aber nervös.'),
+  R('hannover', 'Hannoveraner', 'Niedersachsen', 1.2, [168, .38, .8, .45, .15, .25, 0, 0, 0, .35, .45, .5], [52, 52, 68, 66, 50, 58], { E: .55, A: .65, G: .08 }, 'Vielseitiges Sportpferd mit starkem Sprung.'),
+  R('trakehner', 'Trakehner', 'Ostpreußen', 1.2, [165, .3, .85, .5, .35, .3, 0, 0, 0, .3, .4, .45], [56, 60, 62, 64, 46, 58], { E: .65, A: .65, G: .12, To: .05 }, 'Elegantes Reitpferd mit schwebendem Trab.'),
+  R('friese', 'Friese', 'Niederlande', 1.4, [162, .58, .55, 1, .15, 1, .65, 0, 0, 0, .05, .3], [34, 44, 36, 68, 60, 66], { E: .97, A: 0 }, 'Schwarze Schönheit mit wallender Mähne.'),
+  R('haflinger', 'Haflinger', 'Südtirol', .8, [146, .6, .3, .5, .35, .85, .12, 0, 1, .15, .6, .6], [34, 56, 38, 44, 72, 52], { E: 0, A: .4, Fl: .97 }, 'Freundlicher Fuchs mit heller Mähne.'),
+  R('pre', 'Andalusier', 'Spanien', 1.4, [158, .48, .5, .95, .05, .95, 0, 0, 0, .1, .25, .5], [44, 46, 42, 74, 64, 68], { E: .8, A: .7, G: .5, Cr: .06 }, 'Stolzer Tänzer der Hohen Schule.'),
+  R('lipizzaner', 'Lipizzaner', 'Slowenien', 1.4, [156, .52, .4, .95, 0, .6, 0, 0, 0, .1, .2, .5], [36, 46, 44, 76, 64, 62], { E: .8, A: .6, G: .9 }, 'Wird dunkel geboren und mit den Jahren weiß.'),
+  R('shire', 'Shire Horse', 'England', 1.2, [178, 1, .6, .6, 0, .5, 1, 0, 0, .9, .8, .4], [22, 42, 20, 38, 82, 54], { E: .85, A: .6, G: .18 }, 'Sanfter Riese mit üppigem Behang.'),
+  R('percheron', 'Percheron', 'Frankreich', 1.1, [168, .95, .45, .7, .15, .5, .15, 0, 0, .05, .15, .4], [26, 48, 24, 42, 80, 54], { E: .9, A: .15, G: .65 }, 'Kräftiges Zugpferd, oft als Apfelschimmel.'),
+  R('tinker', 'Tinker', 'Irland', .9, [146, .85, .25, .6, .05, 1, 1, 0, 0, .9, .6, .45], [26, 44, 30, 46, 80, 56], { E: .8, A: .3, To: .6 }, 'Gescheckter Gemütsmensch mit viel Haar.'),
+  R('islaender', 'Isländer', 'Island', 1, [138, .6, .15, .4, .1, .95, .3, 0, .25, .2, .3, .5], [40, 74, 26, 58, 66, 44], { E: .6, A: .4, D: .1, Z: .15, To: .12, Rn: .05, G: .08, Fl: .4, Cr: .05 }, 'Zäh, tölt gern und kommt in fast jeder Farbe.'),
+  R('shetty', 'Shetlandpony', 'Shetlandinseln', .5, [102, .8, 0, .4, .2, 1, .25, 0, .2, .25, .3, .5], [22, 48, 30, 30, 56, 44], { E: .7, A: .4, Z: .1, To: .2, D: .05, Cr: .06 }, 'Klein, schlau, und stärker als es aussieht.'),
+  R('fjord', 'Fjordpferd', 'Norwegen', .8, [144, .75, .15, .8, .15, .3, .15, 1, .8, 0, .05, .55], [30, 60, 32, 46, 74, 48], { E: .85, A: .85, D: .97, Cr: .08 }, 'Falbe mit Aalstrich und Stehmähne.'),
+  R('connemara', 'Connemara-Pony', 'Irland', .9, [146, .42, .4, .45, .35, .45, .05, 0, .15, .2, .3, .5], [44, 58, 62, 50, 62, 52], { E: .7, A: .7, G: .35, D: .1, Cr: .12, Rn: .04 }, 'Springfreudiges Pony von der Westküste.'),
+  R('appaloosa', 'Appaloosa', 'USA', 1, [153, .42, .5, .35, .15, .12, 0, 0, 0, .3, .4, .5], [56, 56, 46, 42, 58, 50], { E: .5, A: .6, Lp: .6, P: .6, D: .05 }, 'Getupftes Pferd der Nez Percé.'),
+  R('knab', 'Knabstrupper', 'Dänemark', 1.2, [156, .42, .55, .6, .1, .35, 0, 0, 0, .25, .3, .45], [44, 50, 52, 60, 54, 54], { E: .7, A: .4, Lp: .6, P: .85 }, 'Tigerschecke wie aus dem Bilderbuch.'),
+  R('quarter', 'Quarter Horse', 'USA', 1, [152, .68, .35, .3, .15, .3, 0, 0, 0, .3, .45, .5], [72, 42, 38, 36, 68, 54], { E: .4, A: .6, Cr: .15, D: .1, Rn: .12, Ch: .05 }, 'Der Sprinter unter den Westernpferden.'),
+  R('achal', 'Achal-Tekkiner', 'Turkmenistan', 1.7, [158, .02, 1, .35, .25, .02, 0, 0, 0, .3, .35, .55], [66, 82, 50, 54, 26, 64], { E: .7, A: .7, Cr: .25, Sh: .95, Bl: .08 }, 'Wüstenpferd, dessen Fell wie Metall glänzt.'),
+  R('curly', 'Curly Horse', 'USA', 1, [150, .5, .4, .45, .2, .45, .1, 0, .1, .2, .3, .5], [38, 56, 36, 44, 72, 46], { E: .5, A: .5, Cu: .7, D: .1, Rn: .06, To: .1, Ch: .04 }, 'Trägt Locken am ganzen Körper.'),
+  R('rocky', 'Rocky Mountain Horse', 'USA', 1.1, [150, .4, .4, .5, .2, .9, 0, 0, 0, .1, .15, .3], [42, 64, 28, 58, 70, 50], { E: .95, A: .3, Z: .6, Bl: .06 }, 'Schokobraun mit silberner Mähne.')
+];
+D.breed = Object.fromEntries(D.breeds.map(b => [b.id, b]));
+// Bekannte Kreuzungen (erste Generation)
+D.crosses = [['angloaraber', 'Anglo-Araber', 'araber', 'vollblut'], ['warlander', 'Warlander', 'friese', 'pre'], ['arabofriese', 'Arabo-Friese', 'araber', 'friese'], ['edelblut', 'Edelbluthaflinger', 'haflinger', 'araber'], ['quarab', 'Quarab', 'quarter', 'araber'], ['araloosa', 'Araloosa', 'appaloosa', 'araber'], ['hispano', 'Hispano-Araber', 'pre', 'araber'], ['appendix', 'Appendix Quarter', 'quarter', 'vollblut'], ['irishsport', 'Irisches Sportpony', 'connemara', 'vollblut'], ['drumhorse', 'Drum Horse', 'shire', 'tinker'], ['azteke', 'Azteke', 'pre', 'quarter'], ['sugarbush', 'Sugarbush Draft', 'percheron', 'appaloosa']].map(([id, name, a, b]) => ({ id, name, a, b }));
+D.baseColors = ['Fuchs', 'Lichtfuchs', 'Brauner', 'Rappe', 'Palomino', 'Buckskin', 'Rauchrappe', 'Cremello', 'Perlino', 'Smoky Cream', 'Rotfalbe', 'Braunfalbe', 'Mausfalbe', 'Dunalino', 'Dunskin', 'Rauchfalbe', 'Gold-Champagner', 'Amber-Champagner', 'Classic-Champagner', 'Ivory-Champagner', 'Silberbrauner', 'Silberrappe', 'Silberfalbe'];
+D.patterns = ['Schimmel', 'Stichelhaar', 'Schecke', 'Volltiger', 'Schabrackentiger', 'Weißtiger', 'Locken', 'Metallglanz', 'Blaue Augen', 'Stehmähne'];
+D.rarity = { Palomino: 1.15, Buckskin: 1.12, Cremello: 1.3, Perlino: 1.3, 'Smoky Cream': 1.35, Mausfalbe: 1.15, Dunalino: 1.3, Dunskin: 1.25, Rauchfalbe: 1.35, 'Gold-Champagner': 1.35, 'Amber-Champagner': 1.35, 'Classic-Champagner': 1.4, 'Ivory-Champagner': 1.6, Silberbrauner: 1.2, Silberrappe: 1.25, Silberfalbe: 1.45, Lichtfuchs: 1.05, Schecke: 1.08, Volltiger: 1.18, Schabrackentiger: 1.12, 'Weißtiger': 1.25, Locken: 1.12, Metallglanz: 1.2, 'Blaue Augen': 1.2, Stichelhaar: 1.08 };
+D.disc = {
+  schau: { name: 'Zuchtschau', w: { ext: .55, gang: .3, nerv: .15 }, info: 'Richter bewerten Körperbau und Gang. Ab Landesebene gibt es die Prämierung.', gait: 'trot', v: 2.8, cues: ['Vortraben', 'Halten', 'Aufrichten', 'Mustern', 'Verbeugung'] },
+  springen: { name: 'Springen', w: { spr: .65, nerv: .2, tempo: .15 }, info: 'Fünf Hindernisse, null Fehler ist das Ziel.', gait: 'canter', v: 6, ride: true, cues: ['Steilsprung', 'Oxer', 'Mauer', 'Triplebarre', 'Schlusssprung'] },
+  dressur: { name: 'Dressur', w: { gang: .65, nerv: .25, ext: .1 }, info: 'Lektionen auf den Punkt reiten.', gait: 'trot', v: 2.2, ride: true, cues: ['Passage', 'Piaffe', 'Traversale', 'Pirouette', 'Levade'] },
+  rennen: { name: 'Galopprennen', w: { tempo: .7, ausd: .3 }, info: 'Der Schnellste gewinnt.', gait: 'canter', v: 9, ride: true, cues: ['Start', 'Anziehen', 'Innenbahn', 'Endspurt', 'Zielgerade'] },
+  distanz: { name: 'Distanzritt', w: { ausd: .7, nerv: .2, tempo: .1 }, info: 'Kräfte einteilen und durchhalten.', gait: 'trot', v: 3.6, ride: true, cues: ['Anreiten', 'Rhythmus', 'Tränke', 'Anstieg', 'Ankunft'] },
+  fohlen: { name: 'Fohlenschau', w: { ext: .6, gang: .4 }, info: 'Für Jungpferde unter zwei Jahren.', gait: 'trot', v: 2, cues: ['Vortraben', 'Halten', 'Schauen', 'Hüpfer', 'Schlussbild'], young: true }
+};
+D.tiers = [{ name: 'Dorffest', fee: 30, prize: 240, rep: 0, lvl: 27 }, { name: 'Regional', fee: 70, prize: 480, rep: 30, lvl: 38 }, { name: 'Landesebene', fee: 140, prize: 900, rep: 130, lvl: 50 }, { name: 'National', fee: 260, prize: 1600, rep: 350, lvl: 63 }, { name: 'Weltklasse', fee: 500, prize: 3200, rep: 800, lvl: 76 }];
+D.npc = [
+  { id: 'ottilie', name: 'Ottilie Brandt', hof: 'Almhof Brandt', breeds: ['haflinger', 'fjord', 'percheron'], hard: .3, face: { skin: '#f0c3a2', hair: '#d9d6d2', style: 'bun', top: '#5b8a4a', extra: 'scarf' }, hello: 'Komm rein, Kind, der Kuchen ist noch warm.', yes: 'Weil du es bist. Abgemacht!', no: 'Ach nein, davon muss ich meine Hühner füttern.', chat: 'Ottilie erzählt von früher und packt dir Pflaumenkuchen ein.' },
+  { id: 'hinnerk', name: 'Hinnerk Petersen', hof: 'Gestüt Deichkrone', breeds: ['hannover', 'trakehner'], hard: .5, face: { skin: '#eab893', hair: '#c99a55', style: 'beard', top: '#2f5d86', extra: 'cap' }, hello: 'Moin.', yes: 'Jo. Passt.', no: 'Nee.', chat: 'Ihr schaut eine Stunde schweigend den Pferden zu. Hinnerk nickt zufrieden.' },
+  { id: 'samira', name: 'Samira Al-Nour', hof: 'Oase Al-Nour', breeds: ['araber', 'achal', 'vollblut'], hard: .6, face: { skin: '#b97b52', hair: '#2a2027', style: 'long', top: '#b23a5e', extra: 'ear' }, hello: 'Meine Pferde trinken den Wind. Schau sie dir in Ruhe an.', yes: 'Du hast ein gutes Auge. Einverstanden.', no: 'Dieses Blut ist mehr wert, und das weißt du.', chat: 'Bei Minztee erklärt dir Samira, woran man einen guten Hals erkennt.' },
+  { id: 'leopold', name: 'Graf Leopold', hof: 'Schloss Hohenfels', breeds: ['lipizzaner', 'pre', 'friese'], hard: .75, face: { skin: '#f3cdb2', hair: '#6b4a3a', style: 'mous', top: '#4a3a6b', extra: 'hat' }, hello: 'Man empfängt Sie. Treten Sie sich bitte die Stiefel ab.', yes: 'Nun gut. Noblesse oblige.', no: 'Ich bitte Sie. Wir sind doch nicht auf dem Basar.', chat: 'Der Graf zeigt dir die Ahnengalerie. Es sind ausschließlich Pferde.' },
+  { id: 'moira', name: "Moira O'Connell", hof: 'Greenfield Farm', breeds: ['tinker', 'connemara', 'shire'], hard: .35, face: { skin: '#f6cfb8', hair: '#c4552a', style: 'curly', top: '#2f7d6b', extra: 'freck' }, hello: 'Na, wen haben wir denn da! Magst du Schecken?', yes: 'Handschlag drauf!', no: 'Netter Versuch, mein lieber Schwan!', chat: 'Moira singt ein Lied über ein Pony, das den Bürgermeister gebissen hat.' },
+  { id: 'jack', name: 'Jack Willow', hof: 'Willow Creek Ranch', breeds: ['quarter', 'appaloosa', 'curly', 'rocky'], hard: .5, face: { skin: '#d79c74', hair: '#4a3424', style: 'short', top: '#a8512e', extra: 'cowboy' }, hello: 'Howdy. Setz dich, die Pferde laufen nicht weg.', yes: 'Deal, Partner.', no: 'Sorry, Partner. Der Preis steht.', chat: 'Jack zeigt dir, wie man ein nervöses Pferd nur mit Pfeifen beruhigt.' },
+  { id: 'sigrun', name: 'Sigrún Jónsdóttir', hof: 'Hof Nordlicht', breeds: ['islaender', 'shetty', 'knab'], hard: .45, face: { skin: '#f7d9c6', hair: '#e8cf8c', style: 'braid', top: '#54779c', extra: 'none' }, hello: 'Hallo! Es regnet quer, also bestes Reitwetter.', yes: 'Gut. Bei dir wird das Pferd es schön haben.', no: 'Nein, das wäre dem Pferd gegenüber nicht fair.', chat: 'Ihr tölt gemeinsam zum Wasserfall. Der Kaffee schwappt nicht über.' },
+  { id: 'rudi', name: 'Rudi Zaster', hof: 'Pferdehandel Zaster', breeds: ['*'], hard: .2, face: { skin: '#e9b08a', hair: '#3a3030', style: 'slick', top: '#c8932b', extra: 'gold' }, hello: 'Beste Ware, beste Preise! Frag nicht, woher.', yes: 'Du ruinierst mich! Nimm es mit.', no: 'Da lachen ja die Hufeisen!', chat: 'Rudi verrät dir ein Geschäft, das garantiert nie schiefgeht. Du lehnst dankend ab.' }
+];
+D.npcBy = Object.fromEntries(D.npc.map(n => [n.id, n]));
+D.roles = {
+  pfleger: { name: 'Stallhilfe', info: 'Versorgt Pferde, damit du mehr Zeit hast.', wage: 110 },
+  trainer: { name: 'Bereiter/in', info: 'Trainiert jede Saison Pferde nach Trainingsplan.', wage: 190 },
+  zucht: { name: 'Zuchtberatung', info: 'Sorgt dafür, dass Fohlen eher die guten Anlagen erben.', wage: 210 },
+  kauf: { name: 'Verwaltung', info: 'Drückt Futterkosten, holt bessere Preise und mehr Anfragen.', wage: 170 }
+};
+// at: Standort auf dem Hof [x, z, Blickabstand]
+D.build = {
+  stall: { grp: 0, name: 'Stall', info: 'Mehr Boxen für deine Pferde.', cost: [1500, 5000, 14000], eff: l => `${[6, 10, 16, 24][l]} Boxen`, at: [-11, -13, 19] },
+  scheune: { grp: 0, name: 'Scheune mit Heulager', info: 'Eigenes Heu macht Futter billiger und schützt vor teuren Wintern.', cost: [900, 3200, 8500], eff: l => l ? `Futter −${l * 12} %` : 'Futter zum Marktpreis', at: [-23, -8, 15] },
+  automat: { grp: 0, name: 'Futterautomat', info: 'Füttert und tränkt von allein. Spart Stallhilfen.', cost: [1100, 3800, 9000], eff: l => `versorgt ${l * 5} Pferde`, at: [-19.8, -14, 14] },
+  fuehr: { grp: 0, name: 'Führanlage', info: 'Bewegt Pferde automatisch im Kreis. Niemand muss mehr von Hand führen.', cost: [1600, 5200], eff: l => l ? `bewegt ${l * 6} Pferde, versorgt ${l * 4}` : 'Führen von Hand', at: [-15.5, .5, 16] },
+  weide: { grp: 0, name: 'Weide', info: 'Bessere Wiesen: zufriedene Pferde mit mehr Energie.', cost: [900, 3500], eff: l => `${3 + l} Energie je Saison`, at: [4, -1, 17] },
+  platz: { grp: 1, name: 'Reitplatz', info: 'Jedes Training bringt mehr.', cost: [1200, 4000, 11000], eff: l => `Training +${l * 20} %`, at: [19.5, 1, 15] },
+  parcours: { grp: 1, name: 'Springparcours', info: 'Hindernisse für Springkraft und Gelassenheit.', cost: [1400, 4800], eff: l => `Springen, Gelassenheit +${l * 30} %`, at: [19.5, 1, 15] },
+  bahn: { grp: 1, name: 'Galoppbahn', info: 'Langes Oval für Tempo und Ausdauer.', cost: [1800, 5600], eff: l => `Tempo, Ausdauer +${l * 30} %`, at: [42, -12, 26] },
+  halle: { grp: 1, name: 'Reithalle', info: 'Training auch im Winter ohne Abzug. Gut für Gangwerk und Exterieur.', cost: [3500, 10000], eff: l => l ? `kein Winterabzug, Gang +${l * 25} %` : 'Winter: Training −35 %', at: [3, -14, 23] },
+  aqua: { grp: 1, name: 'Aquatrainer', info: 'Trainiert jede Saison Pferde ganz ohne Personal.', cost: [4200, 12000], eff: l => l ? `trainiert ${l * 3} Pferde` : 'kein automatisches Training', at: [23, -13, 12] },
+  fohlen: { grp: 2, name: 'Fohlenstall', info: 'Fohlen starten zutraulicher und mit Vorsprung.', cost: [1000, 3600], eff: l => l ? `Startbonus +${l * 10} %` : 'kein Startbonus', at: [9.4, -10.5, 11] },
+  station: { grp: 2, name: 'Zuchtstation', info: 'Mehr Leihanfragen und höhere Decktaxe.', cost: [1800, 6000], eff: l => `Taxe +${l * 15} %`, at: [-29, -15, 14] },
+  schule: { grp: 2, name: 'Reitschule', info: 'Festes Einkommen im Hintergrund.', cost: [2000, 7000], eff: l => `${l * 190} Taler je Saison`, at: [15, -14.5, 13] }
+};
+D.buildGroups = ['Stall und Versorgung', 'Trainingsanlagen', 'Zucht und Geschäft'];
+D.deco = {
+  beete: { name: 'Blumenbeete', cost: 350, rep: 5 }, bank: { name: 'Bank unter der Linde', cost: 500, rep: 5 }, brunnen: { name: 'Steinbrunnen', cost: 1200, rep: 12 },
+  fahnen: { name: 'Fahnenmasten', cost: 1800, rep: 15 }, teich: { name: 'Teich', cost: 3500, rep: 25 }, denkmal: { name: 'Pferdedenkmal', cost: 15000, rep: 80 }
+};
+D.goals = [
+  ['foal1', 'Das erste Fohlen kommt zur Welt', 200, s => s.count.foals >= 1], ['show1', 'Bei einer Schau aufs Treppchen kommen', 150, s => s.count.podium >= 1], ['build', 'Eine Anlage bauen oder ausbauen', 150, s => Object.values(s.build).some(v => v > 0)], ['staff', 'Jemanden einstellen', 150, s => s.staff.length > 0],
+  ['stud', 'Ein Pferd zur Zucht verleihen', 200, s => s.count.lent >= 1], ['borrow', 'Mit einem geliehenen Pferd züchten', 200, s => s.count.borrowed >= 1], ['friend', 'Eine Freundschaft auf 50 bringen', 300, s => Object.values(s.npc).some(n => n.rel >= 50)],
+  ['order', 'Einen Wunsch aus dem Dorf erfüllen', 300, s => s.count.orders >= 1], ['col8', '8 Farben und Merkmale entdecken', 400, s => s.dex.c.length >= 8], ['br5', '5 Rassen im Zuchtbuch', 400, s => s.dex.b.length >= 5], ['cross', 'Eine bekannte Kreuzung züchten', 400, s => s.dex.b.some(b => D.crosses.some(c => c.id === b))],
+  ['auto', 'Führanlage und Futterautomat besitzen', 500, s => s.build.fuehr > 0 && s.build.automat > 0], ['prem', 'Ein Pferd bekommt die Staatsprämie', 800, s => s.count.prem >= 1], ['col18', '18 Farben und Merkmale entdecken', 1000, s => s.dex.c.length >= 18], ['own', 'Eine eigene Rasse gründen', 1000, s => s.custom.length >= 1], ['nat', 'Auf Nationalebene gewinnen', 1500, s => s.count.best >= 4], ['br14', '14 Rassen im Zuchtbuch', 2000, s => s.dex.b.length >= 14], ['world', 'Die Weltklasse gewinnen', 5000, s => s.count.best >= 5], ['col30', '30 Farben und Merkmale entdecken', 5000, s => s.dex.c.length >= 30]
+];
+D.namesS = 'Wolke Luna Fee Amsel Bella Nora Hazel Ronja Smilla Flora Mira Sternchen Kira Perle Heide Lotte Alma Zora Tinka Runa Freya Maja Ella Birke Emma Holly Salome Aura Vanya Kleo'.split(' ');
+D.namesH = 'Sturm Falko Merlin Askan Donner Pascha Apollo Rasmus Odin Hektor Kasimir Loki Baron Nero Taran Bosse Emil Fjalar Zeus Amadeus Ruben Sirius Orkan Valentin Arthos Faruk Milan Titan Samson Rocco'.split(' ');
+D.people = 'Jule Bakker|Tom Reuter|Aylin Demir|Fiete Hansen|Klara Voss|Ben Okafor|Greta Lindner|Pawel Nowak|Mila Jansen|Oskar Wendt|Nele Friedrich|Theo Marin|Ida Sommer|Levi Kramer|Yuna Park|Karl Hofer'.split('|');
+D.seasons = ['Frühling', 'Sommer', 'Herbst', 'Winter'];
+if (typeof module !== 'undefined') module.exports = D;
