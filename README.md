@@ -46,6 +46,7 @@ Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zus�
 - **Ausrüstung:** Sättel, Geschirr, Halfter, Decken und Schutz je Pferd in vier Größen, dazu Ausstattung für den Hof, Anhänger und Kutschen. Kutschfahrten bringen Geld, ein farblich passendes Gespann besonders viel.
 - **Rassen** unterscheiden sich in Körperbau und Eignung. Kaltblüter ziehen gut und springen schlecht, Vollblüter sind schnell und ziehen schlecht.
 - **Zeit:** Das Spiel beginnt im Frühling von Jahr 0. Jede Runde ist eine Jahreszeit, vier sind ein Jahr. Stuten tragen rund elf Monate, rossen im Winter nicht, und Fohlen bleiben ein halbes Jahr bei der Mutter.
+- **Spielhilfe:** Erklärungen stehen hinter dem Fragezeichen oben im Bildschirm und gesammelt im Spielmenü. Kurze Tipps kommen am Ende von Training, Pflege und Turnier.
 - **Takt:** Der Kreis zieht sich mal schneller, mal langsamer zusammen (orange heißt schnell, blau langsam), auch die Pausen wechseln. Am Anfang der Ausbildung und auf dem Dorffest geht es ruhig zu, kurz vor dem Höchstwert und in der Weltklasse wird es schnell, unruhig und genau.
 - **Training** besteht aus zehn Aufgaben. Perfekte Treffer zählen mehr als doppelt so viel wie gute, perfekte Serien geben bis zu 30 % extra, ohne Mitmachen gibt es nichts. Autotraining kostet eine Kleinigkeit statt Kraft und wirkt halb so gut wie eine perfekte Einheit.
 - **Wert:** Der Schätzwert steigt mit Ausbildung, Erfolgen und Vertrauen und ändert sich mit Alter, Nachfrage und Jahreszeit. Jedes Pferd zeigt seinen Wertverlauf.
@@ -62,6 +63,7 @@ Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zus�
 | `js/ink.js` | Mal-Renderer: Sonnen- und Himmelslicht, Schattenkarten, Verschattung in Winkeln, Pinselstrich, Luftperspektive |
 | `js/horse3d.js` | Pferdemodell, Fell und Bewegungen |
 | `js/pets.js` | Hunde und Katzen: Körper, Fell, Bewegungen |
+| `js/bilder.js` | Vorschaubilder für Ausrüstung und Hofausstattung |
 | `js/world.js` | Hof, Gebäude, Wetter, Turnierplatz, Kamera |
 | `js/ui.js` | Oberfläche, Dialoge, Speichern |
 | `js/three.min.js` | three.js r160 (MIT-Lizenz) |
