@@ -1,6 +1,6 @@
 # ViosPferdespiel
 
-**Pferde züchten:** ein Pferdezuchtspiel für den Browser in gezeichneter 3D-Grafik. Hof ausbauen, Rassen und Farben züchten, trainieren, bei Schauen und Prämierungen starten und mit den Nachbarn handeln.
+**Pferde züchten:** ein Pferdezuchtspiel für den Browser in gemalter 3D-Grafik. Hof ausbauen, Rassen und Farben züchten, trainieren, bei Schauen und Prämierungen starten und mit den Nachbarn handeln.
 
 ## Starten
 
@@ -14,6 +14,7 @@ Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zus�
 ## So funktioniert es
 
 - **Farben und Abzeichen** entstehen bei jedem Pferd neu und werden nach den Mendelschen Regeln vererbt. Zwei Füchse bekommen nur Füchse, ein Schimmelfohlen braucht einen Schimmel als Elternteil, zwei Träger der Rahmenscheckung lassen sich nicht anpaaren. Die Fohlen-Vorschau rechnet die Wahrscheinlichkeiten genau aus.
+- **Pferdekörper** sind nach echten Pferden geformt: geschwungener Hals, tief ansetzende Halswirbelsäule, Weidehaltung, gelenkige Beine. Mähnen wachsen aus dem Mähnenkamm, folgen Schwerkraft und Fahrtwind und liegen am Hals an.
 - **Rassen** unterscheiden sich in Körperbau und Eignung. Kaltblüter ziehen gut und springen schlecht, Vollblüter sind schnell und ziehen schlecht.
 - **Training** besteht aus zehn Aufgaben. Je genauer man trifft, desto größer der Zuwachs. Ohne Mitmachen gibt es keinen.
 - **Verkaufen und Verleihen:** Den Preis legt man selbst fest. Nachbarn bieten zwischen 75 % und ganz selten 150 % vom Schätzwert. Man kann bis zu fünfmal mehr verlangen, aber bei einer Ablehnung ist das Angebot weg. Tragende Stuten lassen sich nur verkaufen.
@@ -26,7 +27,7 @@ Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zus�
 | `js/data.js` | Rassen, Kreuzungen, Farbgene, Disziplinen, Nachbarn, Gebäude, Ziele |
 | `js/genetics.js` | Vererbung, Farbnamen, Aussehen, Farbvorschau |
 | `js/game.js` | Spielregeln: Zeit, Zucht, Markt, Leihe, Personal, Schauen, Kasse (ohne Grafik) |
-| `js/ink.js` | Zeichen-Renderer: Tuschelinien, Schraffur, Papier |
+| `js/ink.js` | Mal-Renderer: Sonnen- und Himmelslicht, Schattenkarten, Verschattung in Winkeln, Pinselstrich, Luftperspektive |
 | `js/horse3d.js` | Pferdemodell, Fell und Bewegungen |
 | `js/world.js` | Hof, Gebäude, Turnierplatz, Kamera |
 | `js/ui.js` | Oberfläche, Dialoge, Speichern |
