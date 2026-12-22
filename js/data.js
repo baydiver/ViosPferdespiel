@@ -9,8 +9,11 @@ D.loci = {
   E: ['Schwarzpigment', 'E', 'e'], A: ['Agouti (Braun)', 'A', 'a'], Cr: ['Cream-Aufhellung', 'Cr', 'n'], D: ['Falbgen (Dun)', 'D', 'n'], Ch: ['Champagner', 'Ch', 'n'], Z: ['Silber', 'Z', 'n'],
   G: ['Schimmel', 'G', 'n'], Rn: ['Stichelhaar', 'Rn', 'n'], To: ['Tobiano-Scheckung', 'To', 'n'], Lp: ['Tigerung', 'Lp', 'n'], P: ['Tiger-Ausdehnung', 'P', 'n'],
   Sp: ['Splash-Scheckung', 'Sp', 'n'], Sb: ['Sabino', 'Sb', 'n'], Fr: ['Rahmenscheckung', 'Fr', 'n'],
-  Fl: ['Helles Langhaar', 'f', 'n'], Cu: ['Locken', 'Cu', 'n'], Sh: ['Metallglanz', 'sh', 'n'], Bl: ['Blaue Augen', 'bl', 'n']
+  Fl: ['Helles Langhaar', 'f', 'n'], Cu: ['Locken', 'Cu', 'n'], Sh: ['Metallglanz', 'sh', 'n'], Bl: ['Blaue Augen', 'bl', 'n'],
+  Ga: ['Gangpferdegen (DMRT3)', 'A', 'C'], Ms: ['Sprintgen (MSTN)', 'C', 'T'], Wf: ['WFFS, Bindegewebe', 'Wf', 'n'], Ps: ['PSSM1, Muskeln', 'P1', 'n'], Ca: ['CA, Kleinhirn', 'Ca', 'n']
 };
+// Körperliche Zuchtmerkmale als Wertepaare 0..1, 0,5 ist der Durchschnitt der Rasse; ekz ist die Neigung zu Sommerekzem
+D.xkeys = ['fund', 'typ', 'hart', 'ekz'];
 const R = (id, name, land, price, shape, stats, genes, info) => ({ id, name, land, price, shape, stats, genes, info });
 D.breeds = [
   R('araber', 'Araber', 'Arabische Halbinsel', 1.3, [151, .15, .6, .65, 1, .5, 0, 0, 0, .35, .5, .5], [62, 72, 42, 55, 38, 64, 22], { E: .5, A: .6, G: .4 }, 'Edler Hechtkopf und enorme Ausdauer.'),
@@ -39,6 +42,9 @@ D.breeds = [
   R('holsteiner', 'Holsteiner', 'Schleswig-Holstein', 1.3, [169, .42, .85, .6, .1, .2, 0, 0, 0, .3, .35, .45], [50, 50, 76, 58, 46, 56, 44], { E: .75, A: .7, G: .16 }, 'Der geborene Springer: starke Hinterhand, viel Vermögen.')
 ];
 D.breed = Object.fromEntries(D.breeds.map(b => [b.id, b]));
+// Häufigkeit der Gene für Gang, Sprint und Erbkrankheiten je Rasse; Neigung zu Sommerekzem
+for (const [l, f] of Object.entries({ Ga: { islaender: .88, rocky: .95, curly: .1, appaloosa: .05 }, Ms: { vollblut: .5, quarter: .88, appaloosa: .4, araber: .04, achal: .04, hannover: .15, holsteiner: .15, trakehner: .2, connemara: .2 }, Wf: { hannover: .07, holsteiner: .05, trakehner: .02, vollblut: .01 }, Ps: { percheron: .2, noriker: .12, schwarzwald: .08, haflinger: .08, quarter: .05, appaloosa: .04, tinker: .04 }, Ca: { araber: .08 } })) for (const b in f) D.breed[b].genes[l] = f[b];
+D.ekz = { islaender: .57, friese: .55, shetty: .52, fjord: .50, haflinger: .44, schwarzwald: .44, tinker: .46, shire: .44 };
 // Bekannte Kreuzungen (erste Generation)
 D.crosses = [['angloaraber', 'Anglo-Araber', 'araber', 'vollblut'], ['warlander', 'Warlander', 'friese', 'pre'], ['arabofriese', 'Arabo-Friese', 'araber', 'friese'], ['edelblut', 'Edelbluthaflinger', 'haflinger', 'araber'], ['quarab', 'Quarab', 'quarter', 'araber'], ['araloosa', 'Araloosa', 'appaloosa', 'araber'], ['hispano', 'Hispano-Araber', 'pre', 'araber'], ['appendix', 'Appendix Quarter', 'quarter', 'vollblut'], ['irishsport', 'Irisches Sportpony', 'connemara', 'vollblut'], ['drumhorse', 'Drum Horse', 'shire', 'tinker'], ['azteke', 'Azteke', 'pre', 'quarter'], ['sugarbush', 'Sugarbush Draft', 'percheron', 'appaloosa']].map(([id, name, a, b]) => ({ id, name, a, b }));
 D.baseColors = ['Fuchs', 'Lichtfuchs', 'Brauner', 'Rappe', 'Palomino', 'Buckskin', 'Rauchrappe', 'Cremello', 'Perlino', 'Smoky Cream', 'Rotfalbe', 'Braunfalbe', 'Mausfalbe', 'Dunalino', 'Dunskin', 'Rauchfalbe', 'Gold-Champagner', 'Amber-Champagner', 'Classic-Champagner', 'Ivory-Champagner', 'Silberbrauner', 'Silberrappe', 'Silberfalbe', 'Silberbuckskin', 'Silber-Rauchrappe'];
@@ -96,11 +102,24 @@ D.goals = [
   ['foal1', 'Das erste Fohlen kommt zur Welt', 200, s => s.count.foals >= 1], ['show1', 'Bei einer Schau aufs Treppchen kommen', 150, s => s.count.podium >= 1], ['build', 'Eine Anlage bauen oder ausbauen', 150, s => Object.values(s.build).some(v => v > 0)], ['staff', 'Jemanden einstellen', 150, s => s.staff.length > 0],
   ['stud', 'Ein Pferd zur Zucht verleihen', 200, s => s.count.lent >= 1], ['borrow', 'Mit einem geliehenen Pferd züchten', 200, s => s.count.borrowed >= 1], ['friend', 'Eine Freundschaft auf 50 bringen', 300, s => Object.values(s.npc).some(n => n.rel >= 50)],
   ['order', 'Einen Wunsch aus dem Dorf erfüllen', 300, s => s.count.orders >= 1], ['col8', '8 Farben und Merkmale entdecken', 400, s => s.dex.c.length >= 8], ['br5', '5 Rassen im Zuchtbuch', 400, s => s.dex.b.length >= 5], ['cross', 'Eine bekannte Kreuzung züchten', 400, s => s.dex.b.some(b => D.crosses.some(c => c.id === b))],
-  ['drive', 'Beim Kutschefahren aufs Treppchen kommen', 400, s => s.horses.some(h => h.wins.some(w => w.d === 'fahren'))], ['auct', 'Ein Pferd bei einer Auktion verkaufen oder ersteigern', 300, s => (s.count.auct || 0) >= 1],
+  ['drive', 'Beim Kutschefahren aufs Treppchen kommen', 400, s => s.horses.some(h => h.wins.some(w => w.d === 'fahren'))], ['koer', 'Ein Pferd besteht Körung oder Stutbuchaufnahme', 400, s => (s.count.koer || 0) >= 1], ['klS', 'Ein Pferd bis Klasse S ausbilden', 1500, s => s.horses.some(h => h.edu && Object.values(h.edu).some(v => v >= .88))], ['auct', 'Ein Pferd bei einer Auktion verkaufen oder ersteigern', 300, s => (s.count.auct || 0) >= 1],
   ['auto', 'Führanlage und Futterautomat besitzen', 500, s => s.build.fuehr > 0 && s.build.automat > 0], ['prem', 'Ein Pferd bekommt die Staatsprämie', 800, s => s.count.prem >= 1], ['col18', '18 Farben und Merkmale entdecken', 1000, s => s.dex.c.length >= 18], ['own', 'Eine eigene Rasse gründen', 1000, s => s.custom.length >= 1], ['nat', 'Auf Nationalebene gewinnen', 1500, s => s.count.best >= 4], ['br14', '14 Rassen im Zuchtbuch', 2000, s => s.dex.b.length >= 14], ['world', 'Die Weltklasse gewinnen', 5000, s => s.count.best >= 5], ['col30', '30 Farben und Merkmale entdecken', 5000, s => s.dex.c.length >= 30]
 ];
 D.namesS = 'Wolke Luna Fee Amsel Bella Nora Hazel Ronja Smilla Flora Mira Sternchen Kira Perle Heide Lotte Alma Zora Tinka Runa Freya Maja Ella Birke Emma Holly Salome Aura Vanya Kleo'.split(' ');
 D.namesH = 'Sturm Falko Merlin Askan Donner Pascha Apollo Rasmus Odin Hektor Kasimir Loki Baron Nero Taran Bosse Emil Fjalar Zeus Amadeus Ruben Sirius Orkan Valentin Arthos Faruk Milan Titan Samson Rocco'.split(' ');
 D.people = 'Jule Bakker|Tom Reuter|Aylin Demir|Fiete Hansen|Klara Voss|Ben Okafor|Greta Lindner|Pawel Nowak|Mila Jansen|Oskar Wendt|Nele Friedrich|Theo Marin|Ida Sommer|Levi Kramer|Yuna Park|Karl Hofer'.split('|');
 D.seasons = ['Frühling', 'Sommer', 'Herbst', 'Winter'];
+// Drei Ausbildungswege und die Klassen von E bis S
+D.dirs = ['dressur', 'springen', 'fahren'];
+D.classes = [[.88, 'S'], [.70, 'M'], [.50, 'L'], [.30, 'A'], [.12, 'E'], [0, 'roh']];
+/* Verletzungen und Krankheiten: Name, Pause in Jahreszeiten (0 = nur diese), Tierarztkosten, Häufigkeit, Erklärung.
+   ab: erst ab dieser Müdigkeit, x: Umstände, die es wahrscheinlicher machen. */
+D.injury = [
+  { n: 'Verspannter Rücken', d: 0, c: 60, w: 5, t: 'Massage und ein paar ruhige Wochen.' }, { n: 'Hufgeschwür', d: 1, c: 90, w: 4, x: 'hart', t: 'Wird geöffnet und verbunden, dann heilt es gut.' }, { n: 'Prellung', d: 0, c: 45, w: 4, t: 'Kühlen und schonen.' },
+  { n: 'Muskelzerrung', d: 1, c: 120, w: 4, t: 'Braucht Schrittführen statt Training.' }, { n: 'Sehnenreizung', d: 1, c: 190, w: 3, ab: 30, x: 'fund', t: 'Ein Warnzeichen für zu viel Belastung.' }, { n: 'Sehnenschaden', d: 2, c: 440, w: 2, ab: 60, x: 'fund', scar: 1, t: 'Langwierig. Das Bein bleibt etwas empfindlicher.' }
+];
+D.illness = [
+  { n: 'Husten', d: 1, c: 80, w: 5, x: 'winter', t: 'Viel frische Luft und nasses Heu helfen.' }, { n: 'Leichte Kolik', d: 0, c: 150, w: 4, t: 'Der Tierarzt war rechtzeitig da.' }, { n: 'Kolik', d: 1, c: 390, w: 2, t: 'Nach der Klinik ist Schonung angesagt.' },
+  { n: 'Druse', d: 1, c: 130, w: 2, t: 'Ansteckend: Das Pferd steht in Quarantäne.' }, { n: 'Hufrehe', d: 2, c: 270, w: 1, x: 'rehe', t: 'Strenge Diät und weicher Boden.' }, { n: 'Mauke', d: 0, c: 55, w: 1, x: 'fea', t: 'Entzündete Fesselbeugen, bei viel Behang nicht selten.' }
+];
 if (typeof module !== 'undefined') module.exports = D;

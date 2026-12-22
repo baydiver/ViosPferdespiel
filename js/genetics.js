@@ -4,7 +4,7 @@ const Gen = (() => {
   const rnd = Math.random, cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), pick = a => a[Math.floor(rnd() * a.length)];
   const gauss = s => (rnd() + rnd() + rnd() + rnd() - 2) * s * 1.7;
   const KE = Object.keys(D.loci), SK = D.stats.map(s => s[0]);
-  const avg = p => (p[0] + p[1]) / 2;
+  const avg = p => (p[0] + p[1]) / 2, LETHAL = ['Fr', 'Wf', 'Ca'];
 
   // Körperbau und Leistung hängen zusammen: Masse zieht, lange leichte Beine springen und rennen
   const fitOf = q => { const b = q.bulk, l = q.legs, x = Math.max(0, b - .5), y = Math.max(0, b - .6); return { tempo: 1 - .55 * y + .10 * (l - .5), ausd: 1 - .28 * y, spr: 1 - .62 * x + .10 * (l - .5), gang: 1 - .10 * y + .04 * (q.arch - .5), nerv: 1, ext: 1, zug: .78 + .36 * b + .06 * (q.h - 155) / 25 }; };
@@ -13,18 +13,19 @@ const Gen = (() => {
 
   function fresh(bid, boost = 0) { // neues Pferd einer Rasse
     const b = D.breed[bid], g = {}, q = {}, st = {};
-    for (const l of KE) { const f = b.genes[l] ?? (l === 'P' ? .5 : l === 'Fl' ? .1 : 0); g[l] = [rnd() < f ? 1 : 0, rnd() < f ? 1 : 0]; } if (n(g, 'Fr') === 2) g.Fr = [1, 0]; // reinerbig nicht lebensfähig
+    for (const l of KE) { const f = b.genes[l] ?? (l === 'P' ? .5 : l === 'Fl' ? .1 : 0); g[l] = [rnd() < f ? 1 : 0, rnd() < f ? 1 : 0]; } for (const l of LETHAL) if (n(g, l) === 2) g[l] = [1, 0]; // reinerbig nicht lebensfähig
     D.shape.forEach((k, i) => { const m = b.shape[i], s = k === 'h' ? m * .022 : k === 'stand' ? 0 : ['sock', 'face', 'shade'].includes(k) ? .2 : .07, lim = v => k === 'h' ? v : cl(v); q[k] = [lim(m + gauss(s)), lim(m + gauss(s))]; });
     const bf = fitOf(shapeOf({ [bid]: 1 })); SK.forEach((k, i) => st[k] = [0, 0].map(() => cl((b.stats[i] * .88 + boost + gauss(7)) / bf[k], 5, 99)));
-    return { g, q, st, breed: bid, comp: { [bid]: 1 }, gen: 0, ...marks() };
+    const x = {}; for (const k of D.xkeys) x[k] = [0, 0].map(() => +cl((k === 'ekz' ? D.ekz[bid] ?? .34 : .5) + gauss(.16)).toFixed(3));
+    return { g, q, st, x, breed: bid, comp: { [bid]: 1 }, gen: 0, ...marks() };
   }
   const marks = () => ({ seed: +(rnd() * 97 + .5).toFixed(2), mk: [rnd(), rnd(), rnd(), rnd(), rnd(), rnd()].map(v => +v.toFixed(3)) });
 
-  function gamete(p) { const o = { g: {}, q: {}, st: {} }; for (const l of KE) o.g[l] = pick(p.g[l]); for (const k in p.q) o.q[k] = pick(p.q[k]); for (const k of SK) o.st[k] = pick(p.st[k]); return o; }
+  function gamete(p) { const o = { g: {}, q: {}, st: {}, x: {} }; for (const k of D.xkeys) o.x[k] = pick(p.x?.[k] || [.5, .5]); for (const l of KE) o.g[l] = pick(p.g[l]); for (const k in p.q) o.q[k] = pick(p.q[k]); for (const k of SK) o.st[k] = pick(p.st[k]); return o; }
   // care 0..1: Zuchtberatung verbessert die Chance auf die bessere Anlage; inb: Inzucht 0..1
   function cross(sire, dam, care = 0, inb = 0) {
-    const a = gamete(sire), b = gamete(dam), f = { g: {}, q: {}, st: {} };
-    for (const l of KE) f.g[l] = [a.g[l], b.g[l]];
+    const a = gamete(sire), b = gamete(dam), f = { g: {}, q: {}, st: {}, x: {} };
+    for (const l of KE) f.g[l] = [a.g[l], b.g[l]]; for (const k of D.xkeys) f.x[k] = [a.x[k], b.x[k]].map(v => +cl(v + gauss(.045) - (k === 'fund' ? inb * .12 : 0)).toFixed(3));
     for (const k of D.shape) { const s = k === 'h' ? 2 : k === 'stand' ? 0 : .035; f.q[k] = [a.q[k], b.q[k]].map(v => k === 'h' ? cl(v + gauss(s), 80, 195) : cl(v + gauss(s))); }
     const mixed = sire.breed !== dam.breed;
     for (const k of SK) f.st[k] = [[a, sire], [b, dam]].map(([gm, p]) => { let v = gm.st[k]; if (rnd() < care * .5) v = Math.max(...p.st[k]); return cl(v + gauss(4.5) + 1.2 + (mixed ? 1.3 : 0) - inb * 14, 5, 99.5); });
@@ -97,8 +98,9 @@ const Gen = (() => {
   function forecast(sire, dam) {
     const m = {}, p = {}, dist = l => { const a = avg(sire.g[l]), b = avg(dam.g[l]); return [[(1 - a) * (1 - b), [0, 0]], [a * (1 - b) + b * (1 - a), [1, 0]], [a * b, [1, 1]]].filter(e => e[0] > 0); };
     GRP.forEach((L, gi) => { let C = [[1, {}]]; for (const l of L) { const d = dist(l); C = C.flatMap(([w, g]) => d.map(([v, x]) => [w * v, { ...g, [l]: x }])); } for (const [w, g] of C) { const c = color({ ...ZERO, ...g }); if (!gi) m[c.base] = (m[c.base] || 0) + w; else for (const x of [...c.pat, ...c.tr]) p[x] = (p[x] || 0) + w; } });
-    const s = o => Object.entries(o).sort((a, b) => b[1] - a[1]); return { base: s(m), extra: s(p), notes: notes(sire.g, dam.g) };
+    const s = o => Object.entries(o).sort((a, b) => b[1] - a[1]); return { base: s(m), extra: s(p), notes: [...notes(sire.g, dam.g), ...bodyNotes(sire, dam)] };
   }
+  const bodyNotes = (s, d) => { const m = k => (avg(s.x?.[k] || [.5, .5]) + avg(d.x?.[k] || [.5, .5])) / 2, N = []; if (m('fund') >= .60) N.push('Beide Seiten bringen gute Beine mit: Ein korrektes Fundament ist wahrscheinlich.'); else if (m('fund') <= .41) N.push('Beinfehlstellungen liegen in der Linie. Ein Partner mit korrektem Fundament wäre besser.'); if (m('typ') >= .60) N.push('Viel Ausdruck in der Abstammung.'); if (m('ekz') >= .60) N.push('Erhöhtes Risiko für Sommerekzem.'); return N; };
   // Was die Eltern sicher weitergeben oder sicher nicht können
   function notes(a, b) {
     const N = [], x = (l, f) => f(n(a, l), n(b, l)), both = l => x(l, (p, q) => p && q), none = l => x(l, (p, q) => !p && !q), pure = l => x(l, (p, q) => p === 2 || q === 2);
@@ -107,9 +109,31 @@ const Gen = (() => {
     if (none('G')) N.push('Kein Elternteil ist Schimmel. Ein Schimmelfohlen ist ausgeschlossen.'); else if (pure('G')) N.push('Ein Elternteil ist reinerbiger Schimmel. Jedes Fohlen wird weiß.'); else if (both('G')) N.push('Beide Schimmel sind mischerbig (Gg). Mit 25 % bleibt das Fohlen farbig, denn die Farbe steckt unter dem Weiß.');
     if (x('Cr', (p, q) => p === 2 && q === 2)) N.push('Beide sind doppelt aufgehellt. Das Fohlen wird sicher ebenso cremeweiß.');
     if (x('Sb', (p, q) => p === 2 && q === 2)) N.push('Beide sind reinerbig Sabinoweiß. Das Fohlen wird sicher weiß geboren.');
+    // Erbkrankheiten und Körpermerkmale
+    if (x('Ps', (p, q) => p || q)) { const f = 1 - (1 - n(a, 'Ps') / 2) * (1 - n(b, 'Ps') / 2); N.push(`PSSM1 wird dominant vererbt: ${Math.round(f * 100)} % der Fohlen sind betroffen.`); } for (const [l, t] of [['Wf', 'WFFS'], ['Ca', 'CA'], ['Fr', 'Rahmenscheckung']]) if (x(l, (p, q) => (p > 0) !== (q > 0))) N.push(`Ein Elternteil trägt ${t}. Die Hälfte der Fohlen wird Träger, krank wird keines.`);
+    if (x('Z', (p, q) => p && q)) N.push(`Beide tragen Silber: ${x('Z', (p, q) => p * q * 25)} % der Fohlen haben zwei Kopien und damit Augenfehler.`);
     return N;
   }
-  const lethal = (s, d) => n(s.g, 'Fr') > 0 && n(d.g, 'Fr') > 0;
-  return { fresh, fit, fitOf, shapeOf, body, n, lethal, cross, lineage, color, colorName, features, look, forecast, avg, stand, gauss, pick, cl, rnd, SK, KE };
+  // Zwei Träger derselben schweren Erbkrankheit: liefert den Genort oder ''
+  const lethal = (s, d) => LETHAL.find(l => n(s.g, l) > 0 && n(d.g, l) > 0) || '';
+  /* Merkmale, die Käufer kennen und bezahlen oder fürchten: [Schlüssel, Name, Prozent auf den Wert, Erklärung].
+     Farben kommen aus D.rarity, der Rest aus Körperbau, Gentests und Reinerbigkeit. */
+  const share = (h, L) => L.reduce((a, b) => a + (h.comp[b] || 0), 0);
+  function traits(h, age = 20) {
+    const T = [], add = (k, name, pct, t) => T.push({ k, name, pct, t }), x = k => h.x ? avg(h.x[k]) : .5, g = l => n(h.g, l), fu = x('fund'), ty = x('typ'), ha = x('hart');
+    if (fu >= .74) add('fund', 'Sehr korrektes Fundament', 14, 'Gerade, trockene Beine: lange belastbar.'); else if (fu >= .64) add('fund', 'Korrektes Fundament', 7, 'Gut gestellte Beine.'); else if (fu <= .26) add('fund', 'Deutliche Beinfehlstellung', -22, 'Schließt die Körung aus und belastet die Gelenke.'); else if (fu <= .36) add('fund', 'Leichte Beinfehlstellung', -10, 'Kostet Noten bei Körung und Schau.');
+    if (ty >= .74) add('typ', 'Außergewöhnlicher Ausdruck', 13, 'Ein Pferd, nach dem sich alle umdrehen.'); else if (ty >= .64) add('typ', 'Viel Rassetyp', 6, 'Verkörpert seine Rasse besonders gut.'); else if (ty <= .32) add('typ', 'Wenig Ausdruck', -7, 'Unscheinbar, das drückt die Nachfrage.');
+    if (ha >= .66) add('hart', 'Harte Hufe, robust', 6, 'Selten krank, gut für lange Strecken.'); else if (ha <= .34) add('hart', 'Weiche Hufe', -7, 'Braucht mehr Pflege, scheitert öfter an der Tierarztkontrolle.');
+    if (x('ekz') >= .70) add('ekz', 'Sommerekzem', -20, 'Juckreiz durch Mückenstiche: im Sommer 1 Energie weniger. Die Neigung ist erblich.');
+    if (share(h, ['islaender', 'rocky']) >= .5) { if (g('Ga') === 2) add('Ga', 'Gangvererber (AA)', 10, 'Gibt die Anlage für Tölt und Pass sicher weiter.'); else if (!g('Ga')) add('Ga', 'Kein Gangpferd (CC)', -14, 'Ohne DMRT3-Variante fehlt die Anlage zum Tölt.'); }
+    if (g('Ms') === 2 && share(h, ['vollblut', 'quarter', 'appaloosa']) >= .5) add('Ms', 'Sprintertyp (CC)', 7, 'Schnell auf kurzen Strecken.'); if (!g('Ms') && share(h, ['vollblut', 'araber', 'achal']) >= .5) add('Ms', 'Stehertyp (TT)', 5, 'Ausdauernd auf langen Strecken.');
+    if (g('Wf')) add('Wf', 'WFFS-Träger', -9, 'Selbst gesund. Darf nicht mit einem anderen Träger gepaart werden.'); if (g('Ca')) add('Ca', 'CA-Träger', -9, 'Selbst gesund. Darf nicht mit einem anderen Träger gepaart werden.');
+    if (g('Ps')) add('Ps', g('Ps') === 2 ? 'PSSM1, reinerbig' : 'PSSM1', g('Ps') === 2 ? -20 : -11, 'Muskelstoffwechsel gestört: weniger Ausdauer und Zugkraft. Wird dominant vererbt.');
+    if (g('Z') === 2) add('Z', 'Augenfehler (Silber doppelt)', -14, 'Zwei Silbergene führen zu Fehlbildungen am Auge (MCOA).'); if (g('Lp') === 2) add('Lp', 'Nachtblind (Tigerung doppelt)', -6, 'Zwei Tigergene bedeuten Nachtblindheit, vererben die Tigerung aber sicher.');
+    if (g('G') && age > 48) add('G', 'Melanomrisiko', -4, 'Ältere Schimmel bekommen häufig Hauttumore.'); if (g('To') === 2) add('To', 'Vererbt sicher Schecken', 6, 'Reinerbig für Tobiano: Jedes Fohlen wird gescheckt.');
+    for (const f of features(h)) { const v = D.rarity[f]; if (v > 1) add('c' + f, f, Math.round((v - 1) * 100), 'Gefragte Farbe oder Zeichnung.'); }
+    return T.sort((a, b) => b.pct - a.pct);
+  }
+  return { fresh, traits, share, fit, fitOf, shapeOf, body, n, lethal, cross, lineage, color, colorName, features, look, forecast, avg, stand, gauss, pick, cl, rnd, SK, KE };
 })();
 if (typeof module !== 'undefined') module.exports = Gen;
