@@ -68,6 +68,16 @@ D.disc = {
   distanz: { name: 'Distanzritt', w: { ausd: .7, nerv: .2, tempo: .1 }, info: 'Kräfte einteilen und durchhalten.', gait: 'trot', v: 3.6, ride: true, cues: ['Anreiten', 'Rhythmus', 'Tränke', 'Anstieg', 'Ankunft'] },
   fohlen: { name: 'Fohlenschau', w: { ext: .6, gang: .4 }, info: 'Für Jungpferde unter zwei Jahren.', gait: 'trot', v: 2, cues: ['Vortraben', 'Halten', 'Schauen', 'Hüpfer', 'Schlussbild'], young: true }
 };
+/* Jungpferde unter drei Jahren tragen noch keinen Reiter: Übungen vom Boden aus. ab = Alter in Jahreszeiten, lead = eine Person führt */
+D.hand = {
+  nerv: { n: 'Vertrauensübungen', t: 'Plane, Ball und Flatterband kennenlernen', ab: 4, gait: 'walk', v: 1.3, lead: 1, cues: ['Plane', 'Flatterband', 'Großer Ball', 'Schirm', 'Loben'] },
+  ext: { n: 'Führen und Aufstellen', t: 'Höflich mitgehen, ruhig stehen', ab: 4, gait: 'trot', v: 2.3, lead: 1, cues: ['Antreten', 'Halten', 'Aufstellen', 'Vortraben', 'Loben'] },
+  ausd: { n: 'Spaziergang ins Gelände', t: 'Ohne Reiter die Welt entdecken', ab: 4, gait: 'walk', v: 1.6, lead: 1, cues: ['Losgehen', 'Baumstamm', 'Pfütze', 'Hügel', 'Heimweg'] },
+  gang: { n: 'Stangenarbeit an der Hand', t: 'Taktgefühl für lockere Bewegungen', ab: 8, gait: 'trot', v: 2.3, lead: 1, cues: ['Stange', 'Im Takt', 'Stange', 'Schwung', 'Loben'] },
+  spr: { n: 'Freispringen', t: 'Kleine Sprünge ganz ohne Reiter', ab: 8, gait: 'canter', v: 6, free: 1, cues: ['Kreuzsprung', 'Steilsprung', 'Oxer', 'Mauer', 'Schlusssprung'] },
+  tempo: { n: 'Freilaufen', t: 'Sich in der Bahn austoben', ab: 8, gait: 'canter', v: 5.2, free: 1, cues: ['Angaloppieren', 'Lange Seite', 'Wendung', 'Strecken', 'Auslaufen'] },
+  zug: { n: 'Gewöhnung ans Geschirr', t: 'Gurt und Leinen in aller Ruhe', ab: 8, gait: 'walk', v: 1.4, lead: 1, cues: ['Auflegen', 'Antreten', 'Leinen', 'Halten', 'Loben'] }
+};
 D.tiers = [{ name: 'Dorffest', fee: 30, prize: 240, rep: 0, lvl: 27 }, { name: 'Regional', fee: 70, prize: 540, rep: 30, lvl: 38 }, { name: 'Landesebene', fee: 140, prize: 1080, rep: 130, lvl: 50 }, { name: 'National', fee: 260, prize: 2050, rep: 350, lvl: 63 }, { name: 'Weltklasse', fee: 500, prize: 4200, rep: 800, lvl: 76 }];
 D.npc = [
   { id: 'ottilie', name: 'Ottilie Brandt', hof: 'Almhof Brandt', breeds: ['haflinger', 'schwarzwald', 'noriker', 'fjord', 'percheron'], hard: .3, face: { skin: '#f0c3a2', hair: '#d9d6d2', style: 'bun', top: '#5b8a4a', extra: 'scarf' }, hello: 'Komm rein, Kind, der Kuchen ist noch warm.', yes: 'Weil du es bist. Abgemacht!', no: 'Ach nein, davon muss ich meine Hühner füttern.', chat: 'Ottilie erzählt von früher und packt dir Pflaumenkuchen ein.' },
@@ -90,11 +100,12 @@ D.roles = {
 // at: Standort auf dem Hof [x, z, Blickabstand]
 D.build = {
   stall: { grp: 0, name: 'Stall', info: 'Mehr Boxen für deine Pferde.', cost: [1500, 5000, 14000], eff: l => `${[6, 10, 16, 24][l]} Boxen`, at: [-11, -13, 19] },
+  haus: { grp: 0, name: 'Wohnhaus', info: 'Gut schlafen und gut essen: Du schaffst in jeder Jahreszeit mehr.', cost: [1300, 4200, 11000], eff: l => l ? `Kraft +${l * 3}` : 'Du wohnst in der Sattelkammer', at: [-31, -2.2, 15] },
   scheune: { grp: 0, name: 'Scheune mit Heulager', info: 'Eigenes Heu macht Futter billiger und schützt vor teuren Wintern.', cost: [900, 3200, 8500], eff: l => l ? `Futter −${l * 12} %` : 'Futter zum Marktpreis', at: [-23, -8, 15] },
   automat: { grp: 0, name: 'Futterautomat', info: 'Füttert und tränkt von allein. Spart Stallhilfen.', cost: [1100, 3800, 9000], eff: l => `versorgt ${l * 5} Pferde`, at: [-19.8, -14, 14] },
   fuehr: { grp: 0, name: 'Führanlage', info: 'Bewegt Pferde automatisch im Kreis. Niemand muss mehr von Hand führen.', cost: [1600, 5200], eff: l => l ? `bewegt ${l * 6} Pferde, versorgt ${l * 4}` : 'Führen von Hand', at: [-15.5, .5, 16] },
   weide: { grp: 0, name: 'Weide', info: 'Bessere Wiesen: zufriedene Pferde mit mehr Energie.', cost: [900, 3500], eff: l => `${3 + l} Energie je Jahreszeit`, at: [4, -1, 17] },
-  solarium: { grp: 0, name: 'Solarium', info: 'Wärmelampen für müde Muskeln. Danach kostet das Solarium nichts mehr.', cost: [1300, 4200], eff: l => l ? `Erholung +${l * 4} je Jahreszeit, Nutzung kostenlos` : 'Nutzung je 30 Taler', at: [-20.5, 5.5, 12] },
+  solarium: { grp: 0, name: 'Solarium', info: 'Wärmelampen für müde Muskeln. Danach kostet das Solarium nichts mehr.', cost: [1300, 4200], eff: l => l ? `Erholung +${l * 4} je Jahreszeit, Nutzung kostenlos` : 'Nutzung je 30 Taler', at: [-21.6, 5.5, 12] },
   apotheke: { grp: 0, name: 'Behandlungsraum', info: 'Stallapotheke und ein sauberer Platz für den Tierarzt.', cost: [1100, 3900], eff: l => l ? `Tierarzt −${l * 20} %, Krankheiten −${l * 15} %` : 'Tierarzt zum vollen Preis', at: [-27, 6, 12] },
   platz: { grp: 1, name: 'Reitplatz', info: 'Jedes Training bringt mehr, Fahrtraining besonders.', cost: [1200, 4000, 11000], eff: l => `Training +${l * 20} %`, at: [19.5, 1, 15] },
   parcours: { grp: 1, name: 'Springparcours', info: 'Hindernisse für Springkraft und Gelassenheit.', cost: [1400, 4800], eff: l => `Springen, Gelassenheit +${l * 30} %`, at: [19.5, 1, 15] },
@@ -106,9 +117,9 @@ D.build = {
   schule: { grp: 2, name: 'Reitschule', info: 'Festes Einkommen im Hintergrund.', cost: [2000, 7000], eff: l => `${l * 190} Taler je Jahreszeit`, at: [15, -14.5, 13] }
 };
 // Was vorher stehen muss: Schlüssel ist Anlage und Stufe
-D.req = { stall2: [['weide', 1]], stall3: [['scheune', 2]], scheune3: [['stall', 2]], automat1: [['scheune', 1]], automat2: [['stall', 1]], fuehr1: [['platz', 1]], parcours1: [['platz', 1]], parcours2: [['platz', 2]], bahn1: [['weide', 1]], platz3: [['halle', 1]], halle1: [['platz', 2]], halle2: [['stall', 2]], aqua1: [['fuehr', 1], ['apotheke', 1]], aqua2: [['solarium', 1]], fohlen1: [['weide', 1]], station1: [['fohlen', 1]], station2: [['apotheke', 1]], schule1: [['platz', 1]], schule2: [['halle', 1]], solarium2: [['fuehr', 1]], apotheke2: [['stall', 1]] };
+D.req = { haus2: [['stall', 1]], haus3: [['stall', 2]], stall2: [['weide', 1]], stall3: [['scheune', 2]], scheune3: [['stall', 2]], automat1: [['scheune', 1]], automat2: [['stall', 1]], fuehr1: [['platz', 1]], parcours1: [['platz', 1]], parcours2: [['platz', 2]], bahn1: [['weide', 1]], platz3: [['halle', 1]], halle1: [['platz', 2]], halle2: [['stall', 2]], aqua1: [['fuehr', 1], ['apotheke', 1]], aqua2: [['solarium', 1]], fohlen1: [['weide', 1]], station1: [['fohlen', 1]], station2: [['apotheke', 1]], schule1: [['platz', 1]], schule2: [['halle', 1]], solarium2: [['fuehr', 1]], apotheke2: [['stall', 1]] };
 // Was kaputtgehen kann
-D.defect = { stall: 'Das Stalldach ist undicht', scheune: 'Ins Heulager regnet es hinein', automat: 'Der Futterautomat streikt', fuehr: 'Der Motor der Führanlage ist durchgebrannt', weide: 'Der Weidezaun ist umgeknickt', solarium: 'Die Lampen im Solarium sind durchgebrannt', apotheke: 'Wasserschaden im Behandlungsraum', platz: 'Der Reitplatz steht unter Wasser', parcours: 'Die Hindernisse sind morsch', bahn: 'Die Umzäunung der Galoppbahn ist gebrochen', halle: 'Vom Hallendach haben sich Platten gelöst', aqua: 'Die Pumpe im Aquatrainer ist defekt', fohlen: 'Im Fohlenstall ist die Heizung ausgefallen', station: 'In der Zuchtstation ist das Kühlgerät kaputt', schule: 'Der Schulungsraum hat einen Wasserschaden' };
+D.defect = { haus: 'Im Wohnhaus ist die Heizung ausgefallen', stall: 'Das Stalldach ist undicht', scheune: 'Ins Heulager regnet es hinein', automat: 'Der Futterautomat streikt', fuehr: 'Der Motor der Führanlage ist durchgebrannt', weide: 'Der Weidezaun ist umgeknickt', solarium: 'Die Lampen im Solarium sind durchgebrannt', apotheke: 'Wasserschaden im Behandlungsraum', platz: 'Der Reitplatz steht unter Wasser', parcours: 'Die Hindernisse sind morsch', bahn: 'Die Umzäunung der Galoppbahn ist gebrochen', halle: 'Vom Hallendach haben sich Platten gelöst', aqua: 'Die Pumpe im Aquatrainer ist defekt', fohlen: 'Im Fohlenstall ist die Heizung ausgefallen', station: 'In der Zuchtstation ist das Kühlgerät kaputt', schule: 'Der Schulungsraum hat einen Wasserschaden' };
 D.unfit = ['Hufrollenentzündung', 'Arthrose im Sprunggelenk', 'Dämpfigkeit, ein chronischer Husten', 'Kissing Spines, Probleme am Rücken'];
 D.buildGroups = ['Stall und Versorgung', 'Trainingsanlagen', 'Zucht und Geschäft'];
 D.deco = {
@@ -144,6 +155,8 @@ D.gearLed = [['Dunkelbraun', '#5a3626'], ['Cognac', '#94572f'], ['Schwarz', '#2a
 D.outfit = {
   putz: { g: 0, n: 'Putzkasten für Profis', t: 'Gründliches Putzen wirkt beim Turnier doppelt so gut.', c: 90 }, longe: { g: 0, n: 'Longe und Kappzaum', t: 'Jungpferde bis vier Jahre lernen 10 % leichter.', c: 110 }, cava: { g: 0, n: 'Stangen und Cavaletti', t: 'Springen und Gangwerk trainieren 6 % besser.', c: 160 },
   netz: { g: 0, n: 'Heunetze', t: 'Weniger Heu landet im Stroh: Futter −4 %.', c: 120 }, salz: { g: 0, n: 'Salz- und Minerallecksteine', t: 'Pferde werden seltener krank und erholen sich etwas besser.', c: 70 }, box: { g: 0, n: 'Stallapotheke', t: 'Kleine Wunden versorgst du selbst: Tierarzt −10 %.', c: 140 },
+  jacke: { g: 0, n: 'Stallstiefel und Wetterjacke', t: 'Warm und trocken durch den Tag: Kraft +1.', c: 180, kraft: 1 },
+  quad: { g: 1, n: 'Hofquad', t: 'Kurze Wege auf dem ganzen Hof: Kraft +2.', c: 1500, kraft: 2 }, lader: { g: 1, n: 'Hoflader', t: 'Mist, Heu und Paletten ohne Schleppen: Kraft +3.', c: 4200, need: 'quad', kraft: 3 },
   anh: { g: 1, n: 'Pferdeanhänger', t: 'Entspannt zum Turnier: Starts ermüden deutlich weniger.', c: 900 }, lkw: { g: 1, n: 'Pferdetransporter', t: 'Mit Wohnkabine. Starts ermüden kaum noch, und die Nerven bleiben ruhig.', c: 3800, need: 'anh' },
   pony: { g: 2, n: 'Ponykutsche', t: 'Rundfahrten für Kinder, gezogen von einem Pony.', c: 650, ride: [80, 1, 0, 148] }, wagen: { g: 2, n: 'Ausflugswagen', t: 'Gesellschaftsfahrten durchs Tal mit zwei Pferden.', c: 1400, ride: [165, 2, 138, 999] }, hochzeit: { g: 2, n: 'Hochzeitskutsche', t: 'Weiß und elegant. Ein farblich passendes Gespann bringt am meisten.', c: 3200, need: 'wagen', ride: [300, 2, 145, 999] }, schlitten: { g: 2, n: 'Pferdeschlitten', t: 'Nur bei Schnee, dann ist er der Renner.', c: 800, ride: [260, 1, 125, 999] },
   mara: { g: 2, n: 'Marathonwagen', t: 'Sportkutsche mit Scheibenbremsen: +3 beim Kutschefahren.', c: 1700 }
@@ -204,6 +217,16 @@ D.illness = [
   { n: 'Druse', d: 1, c: 130, w: 2, t: 'Ansteckend: Das Pferd steht in Quarantäne.' }, { n: 'Hufrehe', d: 2, c: 270, w: 1, x: 'rehe', t: 'Strenge Diät und weicher Boden.' }, { n: 'Mauke', d: 0, c: 55, w: 1, x: 'fea', t: 'Entzündete Fesselbeugen, bei viel Behang nicht selten.' }
 ];
 /* Weideland in Parzellen: r = Rechteck [x0, x1, z0, z1], c = Kaufpreis, need = muss vorher gekauft sein, nb = Nachbarparzellen */
+// Bitten der Nachbarn: s = nur in diesen Jahreszeiten, kr = Kraft, c = Taler, back = wird zurückgezahlt, d = Freundschaft
+D.favor = {
+  heu: { s: [1], t: 'Das Heu muss vor dem Regen rein, und mir fehlen helfende Hände.', y: 'Beim Heuen geholfen', kr: 2, d: 10 },
+  zaun: { t: 'Mein Weidezaun liegt am Boden. Hilfst du mir beim Aufstellen?', y: 'Zaun repariert', kr: 2, d: 9 },
+  fohlen: { s: [0], t: 'Meine beste Stute fohlt heute Nacht. Ich könnte jemanden an meiner Seite brauchen.', y: 'Nachtwache im Fohlenstall', kr: 3, d: 13 },
+  geld: { t: 'Die Werkstattrechnung kommt zur falschen Zeit. Kannst du mir 250 Taler leihen?', y: 'Geld geliehen', c: 250, back: 1, d: 9 },
+  fest: { t: 'Ich feiere Geburtstag auf der Tenne. Kommst du?', y: 'Geburtstag gefeiert', kr: 1, c: 40, d: 8 },
+  futter: { s: [3], t: 'Mein Heu reicht nicht bis zum Frühling. Hast du etwas übrig?', y: 'Heu abgegeben', c: 120, d: 10 },
+  grippe: { s: [2, 3], t: 'Ich liege mit Grippe im Bett. Kannst du meine Pferde mitversorgen?', y: 'Pferde mitversorgt', kr: 3, d: 12 }
+};
 D.land = {
   A1: { n: 'Hausweide West', r: [-4.8, 4.1, -8, 7], c: 900, nb: ['A2', 'B1'] }, A2: { n: 'Hausweide Ost', r: [4.1, 13, -8, 7], c: 900, nb: ['A1', 'B2'] },
   B1: { n: 'Bachwiese', r: [-4.8, 4.1, 7, 20], c: 1400, nb: ['A1', 'B2'] }, B2: { n: 'Apfelwiese', r: [4.1, 13, 7, 20], c: 1900, need: 'B1', nb: ['A2', 'B1', 'C'] },
