@@ -16,8 +16,10 @@ Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zus�
 - **Farben und Abzeichen** entstehen bei jedem Pferd neu und werden nach den Mendelschen Regeln vererbt. Zwei Füchse bekommen nur Füchse, ein Schimmelfohlen braucht einen Schimmel als Elternteil, zwei Träger der Rahmenscheckung lassen sich nicht anpaaren. Die Fohlen-Vorschau rechnet die Wahrscheinlichkeiten genau aus.
 - **Pferdekörper** sind nach echten Pferden geformt: geschwungener Hals, tief ansetzende Halswirbelsäule, Weidehaltung, gelenkige Beine. Mähnen wachsen aus dem Mähnenkamm, folgen Schwerkraft und Fahrtwind und liegen am Hals an.
 - **Rassen** unterscheiden sich in Körperbau und Eignung. Kaltblüter ziehen gut und springen schlecht, Vollblüter sind schnell und ziehen schlecht.
-- **Training** besteht aus zehn Aufgaben. Je genauer man trifft, desto größer der Zuwachs. Ohne Mitmachen gibt es keinen.
-- **Verkaufen und Verleihen:** Den Preis legt man selbst fest. Nachbarn bieten zwischen 75 % und ganz selten 150 % vom Schätzwert. Man kann bis zu fünfmal mehr verlangen, aber bei einer Ablehnung ist das Angebot weg. Tragende Stuten lassen sich nur verkaufen.
+- **Zeit:** Das Spiel beginnt im Frühling von Jahr 0. Jede Runde ist eine Jahreszeit, vier sind ein Jahr. Stuten tragen rund elf Monate, rossen im Winter nicht, und Fohlen bleiben ein halbes Jahr bei der Mutter.
+- **Training** besteht aus zehn Aufgaben. Perfekte Treffer zählen mehr als doppelt so viel wie gute, perfekte Serien geben bis zu 30 % extra, ohne Mitmachen gibt es nichts. Autotraining kostet eine Kleinigkeit statt Kraft und wirkt halb so gut wie eine perfekte Einheit.
+- **Wert:** Der Schätzwert steigt mit Ausbildung, Erfolgen und Vertrauen und ändert sich mit Alter, Nachfrage und Jahreszeit. Jedes Pferd zeigt seinen Wertverlauf.
+- **Verkaufen und Verleihen:** Den Preis legt man selbst fest. Nachbarn bieten zwischen 75 % und ganz selten 150 % vom Schätzwert. Man kann bis zu fünfmal mehr verlangen, aber bei einer Ablehnung ist das Angebot weg. Jedes Pferd geht nur an einen: Mit der Zusage entfallen alle anderen Anfragen. Verliehene Stuten sind ein halbes Jahr weg, Hengste eine Jahreszeit, tragende Stuten lassen sich nur verkaufen.
 - **Auktionen** laufen in Bieterrunden, als Verkäufer oder als Bieter.
 
 ## Aufbau

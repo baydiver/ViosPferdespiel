@@ -67,7 +67,7 @@ D.npc = [
 D.npcBy = Object.fromEntries(D.npc.map(n => [n.id, n]));
 D.roles = {
   pfleger: { name: 'Stallhilfe', info: 'Versorgt Pferde, damit du mehr Zeit hast.', wage: 110 },
-  trainer: { name: 'Bereiter/in', info: 'Trainiert jede Saison Pferde nach Trainingsplan.', wage: 190 },
+  trainer: { name: 'Bereiter/in', info: 'Trainiert jede Jahreszeit Pferde nach Trainingsplan.', wage: 190 },
   zucht: { name: 'Zuchtberatung', info: 'Sorgt dafür, dass Fohlen eher die guten Anlagen erben.', wage: 210 },
   kauf: { name: 'Verwaltung', info: 'Drückt Futterkosten, holt bessere Preise und mehr Anfragen.', wage: 170 }
 };
@@ -77,15 +77,15 @@ D.build = {
   scheune: { grp: 0, name: 'Scheune mit Heulager', info: 'Eigenes Heu macht Futter billiger und schützt vor teuren Wintern.', cost: [900, 3200, 8500], eff: l => l ? `Futter −${l * 12} %` : 'Futter zum Marktpreis', at: [-23, -8, 15] },
   automat: { grp: 0, name: 'Futterautomat', info: 'Füttert und tränkt von allein. Spart Stallhilfen.', cost: [1100, 3800, 9000], eff: l => `versorgt ${l * 5} Pferde`, at: [-19.8, -14, 14] },
   fuehr: { grp: 0, name: 'Führanlage', info: 'Bewegt Pferde automatisch im Kreis. Niemand muss mehr von Hand führen.', cost: [1600, 5200], eff: l => l ? `bewegt ${l * 6} Pferde, versorgt ${l * 4}` : 'Führen von Hand', at: [-15.5, .5, 16] },
-  weide: { grp: 0, name: 'Weide', info: 'Bessere Wiesen: zufriedene Pferde mit mehr Energie.', cost: [900, 3500], eff: l => `${3 + l} Energie je Saison`, at: [4, -1, 17] },
+  weide: { grp: 0, name: 'Weide', info: 'Bessere Wiesen: zufriedene Pferde mit mehr Energie.', cost: [900, 3500], eff: l => `${3 + l} Energie je Jahreszeit`, at: [4, -1, 17] },
   platz: { grp: 1, name: 'Reitplatz', info: 'Jedes Training bringt mehr, Fahrtraining besonders.', cost: [1200, 4000, 11000], eff: l => `Training +${l * 20} %`, at: [19.5, 1, 15] },
   parcours: { grp: 1, name: 'Springparcours', info: 'Hindernisse für Springkraft und Gelassenheit.', cost: [1400, 4800], eff: l => `Springen, Gelassenheit +${l * 30} %`, at: [19.5, 1, 15] },
   bahn: { grp: 1, name: 'Galoppbahn', info: 'Langes Oval für Tempo und Ausdauer.', cost: [1800, 5600], eff: l => `Tempo, Ausdauer +${l * 30} %`, at: [42, -12, 26] },
   halle: { grp: 1, name: 'Reithalle', info: 'Training auch im Winter ohne Abzug. Gut für Gangwerk und Exterieur.', cost: [3500, 10000], eff: l => l ? `kein Winterabzug, Gang +${l * 25} %` : 'Winter: Training −35 %', at: [3, -14, 23] },
-  aqua: { grp: 1, name: 'Aquatrainer', info: 'Trainiert jede Saison Pferde ganz ohne Personal.', cost: [4200, 12000], eff: l => l ? `trainiert ${l * 3} Pferde` : 'kein automatisches Training', at: [23, -13, 12] },
+  aqua: { grp: 1, name: 'Aquatrainer', info: 'Trainiert jede Jahreszeit Pferde ganz ohne Personal.', cost: [4200, 12000], eff: l => l ? `trainiert ${l * 3} Pferde` : 'kein automatisches Training', at: [23, -13, 12] },
   fohlen: { grp: 2, name: 'Fohlenstall', info: 'Fohlen starten zutraulicher und mit Vorsprung.', cost: [1000, 3600], eff: l => l ? `Startbonus +${l * 10} %` : 'kein Startbonus', at: [9.4, -10.5, 11] },
   station: { grp: 2, name: 'Zuchtstation', info: 'Mehr Leihanfragen und höhere Decktaxe.', cost: [1800, 6000], eff: l => `Taxe +${l * 15} %`, at: [-29, -15, 14] },
-  schule: { grp: 2, name: 'Reitschule', info: 'Festes Einkommen im Hintergrund.', cost: [2000, 7000], eff: l => `${l * 190} Taler je Saison`, at: [15, -14.5, 13] }
+  schule: { grp: 2, name: 'Reitschule', info: 'Festes Einkommen im Hintergrund.', cost: [2000, 7000], eff: l => `${l * 190} Taler je Jahreszeit`, at: [15, -14.5, 13] }
 };
 D.buildGroups = ['Stall und Versorgung', 'Trainingsanlagen', 'Zucht und Geschäft'];
 D.deco = {

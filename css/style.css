@@ -98,3 +98,6 @@ button.card{background:#fff}button.card:hover,.card.sel{border-color:var(--sky);
 #run:not([hidden]) .runhead{gap:12px}.runhead button{flex:none}
 body:has(#modal:not([hidden])) #toasts{top:10px}
 @media(max-width:480px){.runhead button{white-space:normal;max-width:9em}}
+.spark{display:block;width:100%;height:58px;margin:8px 0 0;border-radius:10px;background:#f7f2e6}.spark .l{fill:none;stroke:#4d7f3c;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}.spark .f{fill:#cfe0b8;opacity:.65}.row.sp{border:0;padding:3px 2px 6px;font-size:13px;color:var(--soft)}
+.two{flex:none;text-align:right;white-space:nowrap;line-height:1.35}
+@media(max-width:860px){#modal{backdrop-filter:none}}

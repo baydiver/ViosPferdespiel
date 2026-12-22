@@ -73,7 +73,7 @@ const Gen = (() => {
     'Gold-Champagner': ['#dba94e', '#faeccb', '#c9953f', 0], 'Amber-Champagner': ['#cfa568', '#7a5a43', '#7a5a43', .9], 'Classic-Champagner': ['#a08a74', '#75604f', '#7a6552', .5], 'Ivory-Champagner': ['#efdcb6', '#fff7e6', '#e2c594', .3], Silberbrauner: ['#93542f', '#ddd0bd', '#6d5347', .8], Silberrappe: ['#5a4238', '#d9cfc4', '#4d3a33', 0], Silberfalbe: ['#bba58e', '#e3dacd', '#7d6a5c', .8],
     Silberbuckskin: ['#d3b27c', '#e9e0cf', '#8a705c', .7], 'Silber-Rauchrappe': ['#6d5648', '#ddd2c4', '#5c483d', 0]
   };
-  // Aussehen für das 3D-Modell; age in Saisons
+  // Aussehen für das 3D-Modell; age in Jahreszeiten
   function look(h, age = 20) {
     const c = color(h.g), q = {}, f = cl(1 - age / 8); for (const k of D.shape) q[k] = avg(h.q[k]);
     let [base, mane, pt, points] = PAL[c.base]; const has = p => c.pat.includes(p), dark = (q.shade - .5) * (q.shade < .5 ? 1 : .5) * (/Fuchs|fuchs/.test(c.base) ? 1.1 : .75);
