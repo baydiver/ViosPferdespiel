@@ -89,3 +89,12 @@ button.card:hover,.card.sel{border-color:var(--ink);background:var(--skyl)}
 }
 @media(max-width:480px){#rtitle{font-size:20px}#toasts{top:176px}#dots{bottom:80px}#cue{bottom:118px}#rmsg{bottom:226px}#rhelp{font-size:14px;line-height:1.3}#chips{max-width:210px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.num{display:flex;align-items:center;gap:10px;margin:10px 0}.num input{flex:1;min-width:0;font-size:20px;font-weight:700}.num span{white-space:nowrap}.num button{white-space:nowrap}
+.suit{display:flex;flex-wrap:wrap;gap:4px}.note ul{margin:6px 0 0;padding-left:18px}.note li{margin:3px 0}
+.ahead{display:grid;grid-template-columns:minmax(110px,170px) 1fr;gap:14px;align-items:center}.ahead p{margin:.2em 0}.ahead h2{margin:0}
+.aprice{display:grid;justify-items:center;gap:2px;margin:12px 0 8px;padding:12px;border:2px solid var(--ink);border-radius:var(--wob);background:#fff8df}.aprice b{font-size:30px;line-height:1.1}.aprice em{font-style:normal;color:#6a6478;min-height:1.4em}.aprice em.hot{color:#b8304c;font-weight:700}
+.ahist{min-height:132px}
+#run:not([hidden]) .runhead{gap:12px}.runhead button{flex:none}
+body:has(#modal:not([hidden])) #toasts{top:10px}
+@media(max-width:480px){.runhead button{white-space:normal;max-width:9em}}
