@@ -54,7 +54,7 @@ const Gen = (() => {
     else if (cr) base = ['Palomino', 'Buckskin', 'Rauchrappe'][i];
     else if (d) base = z ? 'Silberfalbe' : ['Rotfalbe', 'Braunfalbe', 'Mausfalbe'][i];
     else if (z) base = A ? 'Silberbrauner' : 'Silberrappe';
-    else base = !E && n(g, 'Fl') === 2 ? 'Lichtfuchs' : ['Fuchs', 'Brauner', 'Rappe'][i];
+    else base = !E && n(g, 'Mu') === 2 ? 'Mushroom' : !E && n(g, 'Fl') === 2 ? 'Lichtfuchs' : ['Fuchs', 'Brauner', 'Rappe'][i];
     const pat = [], lp = n(g, 'Lp');
     if (n(g, 'G')) pat.push('Schimmel'); if (n(g, 'Rn')) pat.push('Stichelhaar'); if (n(g, 'To')) pat.push('Schecke');
     if (n(g, 'Sp') === 2) pat.push('Splash-Schecke'); if (n(g, 'Sb')) pat.push(n(g, 'Sb') === 2 ? 'Sabinoweiß' : 'Sabino'); if (n(g, 'Fr')) pat.push('Rahmenschecke');
@@ -68,7 +68,7 @@ const Gen = (() => {
 
   const hex = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), mixc = (a, b, t) => { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
   const PAL = { // Fell, Langhaar, Beine/Maul, Punkte?
-    Fuchs: ['#b0602f', '#9c4f26', '#8a4524', 0], Lichtfuchs: ['#c07b3e', '#f3e3bd', '#a5642f', 0], Brauner: ['#84482a', '#2a2020', '#2a2020', 1], Rappe: ['#322d31', '#232025', '#262228', 0],
+    Fuchs: ['#b0602f', '#9c4f26', '#8a4524', 0], Lichtfuchs: ['#c07b3e', '#f3e3bd', '#a5642f', 0], Mushroom: ['#a68a72', '#e9ddc8', '#8c735f', 0], Brauner: ['#84482a', '#2a2020', '#2a2020', 1], Rappe: ['#322d31', '#232025', '#262228', 0],
     Palomino: ['#e2b05f', '#fdf3dc', '#d19c4c', 0], Buckskin: ['#d9b06d', '#2e2422', '#2e2422', 1], Rauchrappe: ['#46393a', '#2e2628', '#352b2d', 0], Cremello: ['#f6e8cb', '#fffaf0', '#f0dcb8', 0], Perlino: ['#f3e2c0', '#ecc793', '#e6bf8c', .6], 'Smoky Cream': ['#eedcc0', '#e0c39b', '#dcbd98', .4],
     Rotfalbe: ['#d9955f', '#a85630', '#a4532e', .7], Braunfalbe: ['#d3b083', '#3a2b26', '#3a2b26', 1], Mausfalbe: ['#a39c97', '#2f2a2c', '#2f2a2c', 1], Dunalino: ['#ecc98c', '#fbf0d8', '#cf9a54', .5], Dunskin: ['#e2c794', '#473630', '#473630', 1], Rauchfalbe: ['#b9aa99', '#40352f', '#40352f', 1],
     'Gold-Champagner': ['#dba94e', '#faeccb', '#c9953f', 0], 'Amber-Champagner': ['#cfa568', '#7a5a43', '#7a5a43', .9], 'Classic-Champagner': ['#a08a74', '#75604f', '#7a6552', .5], 'Ivory-Champagner': ['#efdcb6', '#fff7e6', '#e2c594', .3], Silberbrauner: ['#93542f', '#ddd0bd', '#6d5347', .8], Silberrappe: ['#5a4238', '#d9cfc4', '#4d3a33', 0], Silberfalbe: ['#bba58e', '#e3dacd', '#7d6a5c', .8],
@@ -94,7 +94,7 @@ const Gen = (() => {
     return { shape: { bulk: r2(q.bulk), legs: r2(q.legs), arch: r2(q.arch), dish: r2(q.dish), mane: r2(q.mane), feather: r2(q.fea), curl: coat.curly, stand: q.stand > .45 ? 1 : 0, foal: Math.round(f * 8) / 8 }, h: q.h / 100 * (.62 + .38 * Math.pow(1 - f, .75)), coat, seed: h.seed };
   }
   // Farbvorschau: exakte Wahrscheinlichkeiten nach Mendel, kein Schätzen aus Stichproben
-  const GRP = [['E', 'A', 'Cr', 'D', 'Ch', 'Z', 'Fl'], ['G'], ['Rn'], ['To'], ['Lp', 'P'], ['Sb'], ['Fr'], ['Cu'], ['Sh'], ['Sp', 'Bl']], ZERO = Object.fromEntries(KE.map(l => [l, [0, 0]]));
+  const GRP = [['E', 'A', 'Cr', 'D', 'Ch', 'Z', 'Fl', 'Mu'], ['G'], ['Rn'], ['To'], ['Lp', 'P'], ['Sb'], ['Fr'], ['Cu'], ['Sh'], ['Sp', 'Bl']], ZERO = Object.fromEntries(KE.map(l => [l, [0, 0]]));
   function forecast(sire, dam) {
     const m = {}, p = {}, dist = l => { const a = avg(sire.g[l]), b = avg(dam.g[l]); return [[(1 - a) * (1 - b), [0, 0]], [a * (1 - b) + b * (1 - a), [1, 0]], [a * b, [1, 1]]].filter(e => e[0] > 0); };
     GRP.forEach((L, gi) => { let C = [[1, {}]]; for (const l of L) { const d = dist(l); C = C.flatMap(([w, g]) => d.map(([v, x]) => [w * v, { ...g, [l]: x }])); } for (const [w, g] of C) { const c = color({ ...ZERO, ...g }); if (!gi) m[c.base] = (m[c.base] || 0) + w; else for (const x of [...c.pat, ...c.tr]) p[x] = (p[x] || 0) + w; } });
@@ -114,6 +114,8 @@ const Gen = (() => {
     if (x('Z', (p, q) => p && q)) N.push(`Beide tragen Silber: ${x('Z', (p, q) => p * q * 25)} % der Fohlen haben zwei Kopien und damit Augenfehler.`);
     return N;
   }
+  // Raritäten: passt die Genkombination?
+  const fitsNeed = (v, w) => w === '1+' ? v > 0 : v === w, rares = h => D.rare.filter(r => Object.entries(r.need).every(([l, w]) => fitsNeed(n(h.g, l), w)));
   // Zwei Träger derselben schweren Erbkrankheit: liefert den Genort oder ''
   const lethal = (s, d) => LETHAL.find(l => n(s.g, l) > 0 && n(d.g, l) > 0) || '';
   /* Merkmale, die Käufer kennen und bezahlen oder fürchten: [Schlüssel, Name, Prozent auf den Wert, Erklärung].
@@ -131,9 +133,10 @@ const Gen = (() => {
     if (g('Ps')) add('Ps', g('Ps') === 2 ? 'PSSM1, reinerbig' : 'PSSM1', g('Ps') === 2 ? -20 : -11, 'Muskelstoffwechsel gestört: weniger Ausdauer und Zugkraft. Wird dominant vererbt.');
     if (g('Z') === 2) add('Z', 'Augenfehler (Silber doppelt)', -14, 'Zwei Silbergene führen zu Fehlbildungen am Auge (MCOA).'); if (g('Lp') === 2) add('Lp', 'Nachtblind (Tigerung doppelt)', -6, 'Zwei Tigergene bedeuten Nachtblindheit, vererben die Tigerung aber sicher.');
     if (g('G') && age > 48) add('G', 'Melanomrisiko', -4, 'Ältere Schimmel bekommen häufig Hauttumore.'); if (g('To') === 2) add('To', 'Vererbt sicher Schecken', 6, 'Reinerbig für Tobiano: Jedes Fohlen wird gescheckt.');
+    for (const r of rares(h)) add('rare', `Rarität: ${r.n}`, r.pct, r.t);
     for (const f of features(h)) { const v = D.rarity[f]; if (v > 1) add('c' + f, f, Math.round((v - 1) * 100), 'Gefragte Farbe oder Zeichnung.'); }
     return T.sort((a, b) => b.pct - a.pct);
   }
-  return { fresh, traits, share, fit, fitOf, shapeOf, body, n, lethal, cross, lineage, color, colorName, features, look, forecast, avg, stand, gauss, pick, cl, rnd, SK, KE };
+  return { fresh, LETHAL, rares, fitsNeed, traits, share, fit, fitOf, shapeOf, body, n, lethal, cross, lineage, color, colorName, features, look, forecast, avg, stand, gauss, pick, cl, rnd, SK, KE };
 })();
 if (typeof module !== 'undefined') module.exports = Gen;
