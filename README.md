@@ -45,6 +45,7 @@ Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zus�
 - **Wünsche:** Nachbarn suchen bestimmte Pferde, kurzfristig, mittelfristig oder über drei bis fünf Jahre. Jede Jahreszeit kommen neue. Was man nicht annimmt, ist danach wieder weg. Bezahlt wird nur bei Erfolg, je schwieriger, desto mehr. Am meisten lohnt sich, was zum eigenen Hof passt.
 - **Gasttrainer:** Zu Beginn jeder Jahreszeit bietet ein Trainer mit zufälligem Fach seinen Besuch an, für eine feste Gebühr und ein bis fünf Pferde, im Schnitt drei. Du sagst Ja oder Nein und wählst die Pferde aus.
 - **Generationen:** Jede neue Generation aus eigener Zucht bringt einen Titel und einen Meisterpunkt. Damit bekommt eine voll ausgebaute Anlage eine Meisterstufe mit 10 % mehr Wirkung. Die Preise steigen von Stufe zu Stufe. Das perfekte Pferd gibt es nicht: Je besser die Eltern, desto schwerer wird jeder weitere Schritt.
+- **Sicherheitsnetz:** Niemand verliert das Spiel an Schulden. Der Unterhalt richtet sich nach den Einnahmen, und in einer mageren Jahreszeit hilft die Genossenschaft ohne Zinsen aus. Wer schlecht wirtschaftet, spart nur langsamer.
 - **Bauland:** Jedes Gebäude braucht Fläche, größere Stufen mehr. Neue Parzellen werden nach und nach teurer. Im Winter finden nur so viele Pferde Platz in den Hallen, wie sie fassen.
 - **Spezialhallen:** Dressur-, Spring-, Fahr-, Lauf- und Jungpferdehalle. Jede weitere kostet mehr und braucht Bauland. Sie verbessern Training und Turnierleistung in ihrer Sparte, und das Training findet sichtbar in der Halle statt.
 - **Fotos und Album:** Über die Kamera beim Pferd Fotos machen, frei drehen und zoomen, ins Album kleben, speichern oder teilen. Das Album bleibt auf dem Gerät und gehört nicht zum Spielstand.
@@ -91,6 +92,7 @@ Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zus�
 | `js/wuensche.js` | Wünsche der Nachbarn |
 | `js/gnadenhof.js` | Gnadenhof und Besuche |
 | `js/generationen.js` | Generationen und Meisterstufen |
+| `js/polster.js` | Sicherheitsnetz gegen Schulden |
 | `js/bauland.js` | Bauland und Hallenplätze |
 | `js/hallen.js`, `js/halle3d.js` | Spezialhallen: Wirkung, Gebäude und Innenräume |
 | `js/foto.js` | Fotos und Album |
