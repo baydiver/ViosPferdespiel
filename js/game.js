@@ -240,7 +240,8 @@ const Game = (() => {
 
   /* --- Ausbildung: Dressur, Springen und Fahren. Jedes Pferd ist für einen Weg veranlagt (2), oft für einen zweiten (1), selten für alle drei.
      Danach richten sich Lerntempo und die höchste erreichbare Klasse. */
-  const DIRS = D.dirs, FULL = 1.55, isDir = k => DIRS.includes(k); G.isDir = isDir;
+  G.AUTO = .40; // Autotraining im Verhältnis zu 100 % eigenem Fortschritt
+  const DIRS = D.dirs, isDir = k => DIRS.includes(k); G.isDir = isDir;
   G.apt = h => { const v = Object.fromEntries(G.suit(h).filter(([d]) => isDir(d))), L = DIRS.slice().sort((a, b) => v[b] - v[a]), o = {}; L.forEach((d, i) => o[d] = i === 0 ? 2 : v[L[0]] - v[d] < (i === 1 ? 7.5 : 5) || v[d] >= (i === 1 ? 58 : 60) ? 1 : 0); return o; };
   G.aptT = ['keine Veranlagung', 'zweite Veranlagung', 'starke Veranlagung']; const CAP = [.36, .78, 1], SPEED = [.5, .9, 1.25];
   G.edu = (h, d) => h.edu?.[d] || 0; G.cls = v => D.classes.find(c => v >= c[0])[1]; G.eduCap = (h, d) => CAP[G.apt(h)[d]];
@@ -275,9 +276,11 @@ const Game = (() => {
   G.trainCheck = (h, auto) => h.guest ? 'Leihpferde werden nicht trainiert.' : h.away ? `${h.name} ist bis ${G.until(h.away.until)} verliehen.` : h.unfit ? `${h.name} ist nicht mehr reitbar und genießt das Leben als Beisteller.` : G.isIll(h) ? G.ill(h) : G.age(h) < YOUNG ? 'Fohlen dürfen erst ab einem Jahr trainieren.' : h.preg && h.preg.due - S.turn <= 1 ? 'Kurz vor der Geburt braucht sie Ruhe.' : G.fat(h) >= G.TIRED ? `${h.name} ist erschöpft und braucht mindestens eine Jahreszeit Pause.` : h.en < 1 ? `${h.name} hat bis ${G.until(S.turn + 1)} keine Energie mehr.` : !auto && S.kraft < 1 ? 'Du hast diese Jahreszeit keine Kraft mehr.' : '';
   /* Eigenes Training: Jede der zehn Aufgaben gibt Punkte, Perfekt zählt mehr als doppelt so viel wie Gut. Perfekte Serien bringen
      einen kleinen Zuschlag. Weil der Zuwachs stärker als die Punktzahl wächst, lohnt sich eine saubere Einheit deutlich. */
-  G.hitPts = q => q >= 1 ? 1 : q > .6 ? .45 : q > .3 ? .12 : 0; G.streakMul = n => 1 + Math.min(.3, Math.max(0, n - 1) * .05);
-  G.score = hits => { let run = 0, best = 0, s = 0; for (const q of hits) { run = q >= 1 ? run + 1 : 0; best = Math.max(best, run); s += G.hitPts(q) * G.streakMul(run); } return { base: s / hits.length, best }; };
-  G.trainFactor = hits => { const b = G.score(hits).base; return b < .02 ? 0 : FULL * Math.pow(b, 1.4); };
+  /* Trainingsfortschritt aus zehn Treffern, 1 = 100 %. Lauter gute Treffer bringen 78 %, zwei perfekte dazu 90 %. Jeder weitere perfekte hebt etwas weniger,
+     Serien führen leicht über 100 % hinaus (zehn in Folge: 111 %). Verpasste Treffer schmälern auch den Zuschlag. */
+  const VOLL = 1.99, GUT = .78; G.hitPts = q => q >= .7 ? GUT : q > .3 ? .42 : 0; G.streakMul = n => 1 + Math.max(0, n - 1) * .012;
+  G.score = hits => { let run = 0, best = 0, s = 0, p = 0, st = 0; for (const q of hits) { if (q >= 1) { p++; run++; if (run > 1) st += .012; } else run = 0; best = Math.max(best, run); s += G.hitPts(q); } const b = s / hits.length, plus = .22 * (1 - Math.exp(-p / 2.6)) / (1 - Math.exp(-10 / 2.6)); return { base: b + (plus + st) * b / GUT, best }; };
+  G.trainFactor = hits => { const p = G.score(hits).base; return p < .02 ? 0 : VOLL * p; };
   const session = (h, k, f, trust, load) => { const E = G.eff(h, k), ks = isDir(k) ? Object.keys(D.disc[k].w) : [k], a = ks.map(s => G.lvl(h, s)), t0 = isDir(k) ? G.edu(h, k) : h.tr[k], v0 = G.value(h), f0 = G.fat(h), inj = work(h, k, f, load); h.trust = cl(h.trust + trust, 0, 100); return { k, f, eff: E, stats: ks.map((s, i) => [s, a[i], G.lvl(h, s)]), a: a[0], b: G.lvl(h, ks[0]), t0, t1: isDir(k) ? G.edu(h, k) : h.tr[k], v0, v1: G.value(h), f0, f1: G.fat(h), inj }; };
   G.train = (h, k, hits) => { const yg = G.isHand(h); k = handK(h, k); if (typeof hits === 'number') { const n = Math.round(hits * 10); hits = Array.from({ length: 10 }, (_, i) => i < n ? 1 : 0); } h.en--; S.kraft--; const c = G.score(hits); return { ...session(h, k, G.trainFactor(hits) * (yg ? .9 : 1), Math.round(hits.filter(q => q > .6).length * (yg ? .5 : .3)), yg ? 6.5 : 9), best: c.best, base: c.base }; };
   // Autotraining: halb so wirksam wie perfektes eigenes Training, kostet keine Kraft. Ohne eigenen Bereiter hilft jemand für kleines Geld.
@@ -288,7 +291,7 @@ const Game = (() => {
   const plans = h => { const A = G.apt(h); return [...DIRS.filter(d => A[d]).map(d => [d, (1.1 - G.edu(h, d) / CAP[A[d]]) * (A[d] === 2 ? 95 : 62)]), ...SK.map(k => [k, G.pot(h, k) * (1.1 - h.tr[k])])].filter(([k]) => !G.isHand(h) || G.handKeys(h).includes(k)).map(([k, v]) => [k, v * G.eff(h, k).e]).sort((a, b) => b[1] - a[1]); };
   G.autoStat = h => h.plan && !['auto', 'none'].includes(h.plan) ? handK(h, h.plan) : plans(h)[0][0];
   G.autoCheck = h => { const w = G.trainCheck(h, true); return w || (S.money < G.autoCost() ? 'Dafür reichen deine Taler nicht.' : ''); };
-  G.auto = (h, k = G.autoStat(h)) => { k = handK(h, k); const w = G.autoCheck(h); if (w) return w; const c = G.autoCost(); if (c) G.pay(c, 'Autotraining'); h.en--; return { cost: c, ...session(h, k, FULL * .5, 1, 6.5) }; };
+  G.auto = (h, k = G.autoStat(h)) => { k = handK(h, k); const w = G.autoCheck(h); if (w) return w; const c = G.autoCost(); if (c) G.pay(c, 'Autotraining'); h.en--; return { cost: c, ...session(h, k, VOLL * G.AUTO, 1, 6.5) }; };
   const REST = 68; G.autoList = () => S.horses.filter(h => h.plan !== 'none' && !G.trainCheck(h, true) && G.fat(h) < REST); G.autoUnits = () => G.autoList().reduce((a, h) => a + h.en, 0); G.autoTired = () => S.horses.filter(h => !h.unfit && h.plan !== 'none' && !h.guest && !h.away && !G.isIll(h) && G.fat(h) >= REST);
   G.autoAll = () => { const L = []; let cost = 0; for (const h of G.autoList()) { const v0 = G.value(h); let n = 0, x, inj = null; while (h.en > 0 && G.fat(h) < REST + 8 && typeof (x = G.auto(h)) !== 'string') { n++; cost += x.cost; if (x.inj) { inj = x.inj; break; } } if (n) L.push({ h, n, v0, v1: G.value(h), inj }); } return L.length ? { L, cost } : 'Gerade kann kein Pferd trainieren.'; };
   G.groom = h => { if (h.away) return `${h.name} ist bis ${G.until(h.away.until)} verliehen.`; if (S.kraft < 1) return 'Du hast diese Jahreszeit keine Kraft mehr.'; if (h.groomed === S.turn) return `${h.name} ist schon blitzblank.`; S.kraft--; h.groomed = S.turn; const d = 6 + on.weide * 2; h.fat = Math.max(0, G.fat(h) - 3); h.trust = cl(h.trust + d, 0, 100); return { d }; };
