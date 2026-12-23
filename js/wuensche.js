@@ -1,14 +1,16 @@
 /* Wünsche der Nachbarn: kurzfristig (bis ein Jahr), mittelfristig (gut zwei Jahre) und langfristig (drei bis fünf Jahre), alle in einer Liste.
-   Jede Jahreszeit kommen neue. Was man nicht annimmt, ist danach wieder weg; Angenommenes bleibt bis zur Frist, höchstens vier auf einmal. Bezahlt wird nur bei
-   Erfolg, wer absagt oder die Frist verpasst, verliert Freundschaft. Ein Teil passt zu den Rassen auf dem eigenen Hof. Jeder Wunsch ist an Beispielpferden geprüft
-   und damit erreichbar. Gespeichert in S.lang { a: diese Jahreszeit, m: angenommen, n: erfüllt }, hängt sich an die Spielregeln an. Ohne Grafik. */
+   Jede Jahreszeit kommen neue. Was man nicht annimmt, ist danach wieder weg; Angenommenes bleibt bis zur Frist, höchstens vier auf einmal. Bezahlt wird bei
+   der Übergabe: der Marktwert des Pferdes und dazu ein Aufschlag in Prozent (pz), je schwerer und langfristiger, desto mehr. Wer absagt oder die Frist verpasst, verliert
+   Freundschaft. Ein Teil passt zu den Rassen auf dem eigenen Hof. Jeder Wunsch ist an Beispielpferden geprüft und damit erreichbar. Der Markt weiß nichts von den Wünschen. Gespeichert in S.lang { a: diese Jahreszeit, m: angenommen, n: erfüllt }, hängt sich an die Spielregeln an. Ohne Grafik. */
 if (typeof require !== 'undefined' && typeof Game === 'undefined') globalThis.Game = require('./game.js');
 (G => {
   const SK = Gen.SK, rnd = Math.random, pick = a => a[Math.floor(rnd() * a.length)], cl = (v, a, b) => Math.max(a, Math.min(b, v)), rd = (v, s = 50) => Math.round(v / s) * s; G.WMAX = 4;
   const FRIST = { k: ['kurzfristig', 2, 4], m: ['mittelfristig', 6, 10], l: ['langfristig', 12, 20] }; G.wFrist = o => FRIST[o.fr || 'l'][0];
+  // Aufschlag auf den Marktwert in Prozent: mindestens, höchstens, Anfang und Zuwachs je Schwierigkeit
+  const AUF = { k: [10, 35, 8, 8], m: [25, 55, 18, 9], l: [45, 100, 30, 14] };
   const L = () => { const S = G.s, X = S.lang ||= { a: [], m: [], n: 0 }; X.a ||= []; X.m ||= [];
-    for (const o of X.m) if (o.anz) { o.geld -= o.anz; delete o.anz; } // früher gab es eine Anzahlung, die ist schon ausgezahlt
-    for (const q of S.orders || []) { const c = q.c, C = []; if (c.breed) C.push({ k: 'b', b: c.breed }); if (c.f) C.push({ k: 'f', f: c.f }); if (c.hmax) C.push({ k: 'hx', v: c.hmax }); if (c.hmin) C.push({ k: 'hn', v: c.hmin }); if (c.stat) C.push({ k: 'sk', s: c.stat, min: c.min }); if (c.sex) C.push({ k: 's', s: c.sex }); if (C.length) X.a.push({ id: neuId(X), npc: q.npc, fr: 'k', c: C, st: 1, geld: q.price, rep: 4, bis: q.until, alt: 1, t: 'Ich suche schon eine ganze Weile.' }); }
+    for (const o of [...X.m, ...X.a]) if (o.pz === undefined) { const [a, b] = AUF[o.fr || 'l'], w = o.v > 1 ? (o.geld / o.v - 1) * 100 : a; o.pz = cl(rd(w || a, 5), a, b); delete o.geld; delete o.anz; delete o.v; } // früher standen hier feste Beträge
+    for (const q of S.orders || []) { const c = q.c, C = []; if (c.breed) C.push({ k: 'b', b: c.breed }); if (c.f) C.push({ k: 'f', f: c.f }); if (c.hmax) C.push({ k: 'hx', v: c.hmax }); if (c.hmin) C.push({ k: 'hn', v: c.hmin }); if (c.stat) C.push({ k: 'sk', s: c.stat, min: c.min }); if (c.sex) C.push({ k: 's', s: c.sex }); if (C.length) X.a.push({ id: neuId(X), npc: q.npc, fr: 'k', c: C, st: 1, pz: 20, rep: 4, bis: q.until, alt: 1, t: 'Ich suche schon eine ganze Weile.' }); }
     S.orders = []; return X; }, neuId = X => X.i = (X.i || 0) + 1; G.wListe = L;
   // Stärke ohne Müdigkeit, damit ein müder Tag niemanden um die Belohnung bringt
   const kraft = (h, d) => { const f = h.fat; h.fat = 0; const v = G.showA(h, d); h.fat = f; return v; };
@@ -29,15 +31,15 @@ if (typeof require !== 'undefined' && typeof Game === 'undefined') globalThis.Ga
     if (will.includes('sk')) { const k = G.best(pick(P)), A = P.map(h => G.lvl(h, k)).sort((a, b) => a - b), min = Math.max(15, Math.floor(A[Math.floor(.45 * (A.length - 1))])); C.push({ k: 'sk', s: k, min }); s += .8; eng(h => G.lvl(h, k) >= min); }
     if (will.includes('d')) { const d = pick(G.breedSuit(b).slice(0, 2))[0], A = P.map(h => kraft(h, d)).sort((a, b) => a - b), q = .30 + .40 * rnd() * (.5 + .5 * reif), top = fr === 'l' && reif > .75 && rnd() < .35, min = top ? Math.floor(A[Math.floor(.95 * (A.length - 1))] * 1.04) : Math.max(22, Math.floor(A[Math.floor(q * (A.length - 1))])); C.push({ k: 'd', d, min }); s += (top ? 3.1 : .7 + q * 1.5) + lv * .8; if (art !== 'f' || rnd() < .5) art = 'd'; const Q = P.filter(h => kraft(h, d) >= min); if (Q.length) P = Q; } // top: Spitzenwunsch, nur mit guter Zucht zu schaffen
     if (will.includes('s') || will.includes('ko')) { C.push({ k: 's', s: pick(['s', 'h']) }); s += .45; } if (will.includes('ko')) { C.push({ k: 'ko' }); s += .8; } if (will.includes('e')) { C.push({ k: 'e' }); s += .9; art = 'e'; }
-    /* Belohnung: spürbar mehr als ein normaler Verkauf. Wer schon passend züchtet, macht ein gutes Geschäft; wer dafür in eine fremde Rasse und Sparte einsteigen
-       müsste, bekommt seine Kosten nicht ganz ersetzt. Kurzfristige Wünsche liegen nur knapp über dem Schätzwert, sonst wäre Kaufen und Weiterreichen ein Goldesel */
-    const V = P.map(h => G.value(h)).sort((a, b) => a - b)[P.length >> 1], st = cl(Math.round(s), 1, 5), [, lo, hi] = FRIST[fr];
-    return { id: neuId(X), npc: N.id, fr, c: C, st, v: V, geld: rd((V * ({ k: 1.08, m: 1.2, l: 1.25 }[fr] + (fr === 'k' ? 0 : .04 * st)) + { k: 45, m: 150, l: 260 }[fr] * Math.pow(s, 1.3)) * (1 + { k: 0, m: .12, l: .35 }[fr] * cl(S.rep / 2500, 0, 1))), rep: { k: 2, m: 4, l: 7 }[fr] + { k: 1, m: 2, l: 4 }[fr] * st, jz: cl(Math.round(lo + (hi - lo) * cl(s / 5 + (rnd() - .5) * .3, 0, 1)), lo, hi), t: pick(TXT[art]) }; }
-  G.wNeu = neu;
+    const st = cl(Math.round(s), 1, 5), [, lo, hi] = FRIST[fr], [a, z, p0, p1] = AUF[fr];
+    return { id: neuId(X), npc: N.id, fr, c: C, st, pz: cl(rd(p0 + p1 * s, 5), a, z), rep: { k: 2, m: 4, l: 7 }[fr] + { k: 1, m: 2, l: 4 }[fr] * st, jz: cl(Math.round(lo + (hi - lo) * cl(s / 5 + (rnd() - .5) * .3, 0, 1)), lo, hi), t: pick(TXT[art]) }; }
+  // Auf mittel- und langfristige Wünsche soll man hinarbeiten. Dass das passende Pferd schon im Stall steht, ist die Ausnahme
+  const wunsch = fr => { let o; for (let i = 0; i < 7; i++) { o = neu(fr); if (fr === 'k' || rnd() < .08 || !G.s.horses.some(h => G.wCheck(o, h).every(Boolean))) break; } return o; };
+  G.wNeu = wunsch;
   const ok = { b: (h, c) => h.breed === c.b, f: (h, c) => Gen.features(h).includes(c.f), d: (h, c) => !G.isHand(h) && !h.unfit && kraft(h, c.d) >= c.min, s: (h, c) => h.sex === c.s, ko: h => (h.ko?.r || 0) >= 1, e: h => !!(h.sire && h.dam), hx: (h, c) => G.age(h) >= G.ADULT && G.cm(h) <= c.v, hn: (h, c) => G.age(h) >= G.ADULT && G.cm(h) >= c.v, sk: (h, c) => G.age(h) >= G.ADULT && G.lvl(h, c.s) >= c.min };
   G.wCheck = (o, h) => o.c.map(c => !!ok[c.k](h, c)); G.wFit = o => G.s.horses.filter(h => !G.sellCheck(h) && G.wCheck(o, h).every(Boolean));
   G.wC = c => c.k === 'b' ? `Rasse ${D.breed[c.b].name}` : c.k === 'f' ? `${D.baseColors.includes(c.f) ? 'Farbe' : 'Merkmal'} ${c.f}` : c.k === 'd' ? `${c.d === 'fahren' ? 'Fahren' : D.disc[c.d].name} mindestens ${c.min}` : c.k === 'sk' ? `${D.stats.find(s => s[0] === c.s)[1]} mindestens ${c.min}` : c.k === 'hx' ? `höchstens ${c.v} cm groß` : c.k === 'hn' ? `mindestens ${c.v} cm groß` : c.k === 's' ? (c.s === 's' ? 'Stute' : 'Hengst') : c.k === 'ko' ? 'gekört oder im Stutbuch' : 'bei dir geboren';
-  G.wLohn = (o, h) => rd(Math.max(o.geld, h ? G.value(h) * (o.fr === 'k' ? 1.1 : 1.25) : 0), 10);
+  G.wLohn = (o, h) => Math.round(G.value(h) * (1 + o.pz / 100));
   G.wRest = o => o.bis === undefined ? o.jz : o.bis - G.s.turn;
   G.wBis = o => G.bisJz(G.wRest(o));
   const findA = i => { const X = L(); return X.m.find(o => o.id === i) || X.a.find(o => o.id === i); }; G.wFind = findA;
@@ -47,9 +49,9 @@ if (typeof require !== 'undefined' && typeof Game === 'undefined') globalThis.Ga
   G.wGib = (i, id) => { const X = L(), S = G.s, o = findA(i), h = G.find(id); if (!o || !h) return 'Das geht gerade nicht.'; const e = G.sellCheck(h); if (e) return e; if (!G.wCheck(o, h).every(Boolean)) return `${h.name} erfüllt noch nicht alle Punkte.`; const q = { npc: o.npc, price: G.wLohn(o, h) }; S.orders.push(q); const r = G.deliver(q, h); S.orders = []; if (typeof r === 'string') return r; X.m = X.m.filter(x => x !== o); X.a = X.a.filter(x => x !== o); X.n++; S.rep += o.rep - 5; if (o.fr !== 'k') G.npcRel(o.npc, o.fr === 'l' ? 8 : 3, 'Langer Wunsch erfüllt'); return { ok: true, p: r.p, o, n: h.name, rep: o.rep }; };
 
   // Jahreszeitenwechsel: Fristen prüfen, alte Angebote weg, neue her
-  const frisch = () => { const X = L(), S = G.s; X.a = X.a.filter(o => o.alt && o.bis > S.turn); for (const [fr, p] of [['k', 1], ['k', .5], ['m', .8], ['l', .65]]) if (rnd() < p) X.a.push(neu(fr)); return X; };
+  const frisch = () => { const X = L(), S = G.s; X.a = X.a.filter(o => o.alt && o.bis > S.turn); for (const [fr, p] of [['k', 1], ['k', .5], ['m', .8], ['l', .65]]) if (rnd() < p) X.a.push(wunsch(fr)); return X; };
   const next = G.next; G.next = () => { const ev = next(), S = G.s, X = L(); for (const o of [...X.m]) if (o.bis <= S.turn) { weg(o, o.fr === 'k' ? -2 : -5, 'Wunsch nicht erfüllt'); ev.push({ k: 'bad', t: `${D.npcBy[o.npc].name} konnte nicht länger warten und hat sich woanders umgesehen.` }); }
-    frisch(); const own = new Set(S.horses.filter(h => !h.guest).map(h => h.breed)), p = X.a.find(o => o.fr !== 'k' && !o.alt && o.c[0].k === 'b' && own.has(o.c[0].b)); if (p && rnd() < .55) ev.push({ k: 'inq', t: `${D.npcBy[p.npc].name} sucht: ${p.c.map(G.wC).join(', ')}. Das könnte zu deinem Hof passen.` }); return ev; };
+    frisch(); const own = new Set(S.horses.filter(h => !h.guest).map(h => h.breed)), p = X.a.find(o => o.fr !== 'k' && !o.alt && o.c[0].k === 'b' && own.has(o.c[0].b)); if (p && rnd() < .55) ev.push({ k: 'inq', t: `${D.npcBy[p.npc].name} sucht: ${p.c.map(G.wC).join(', ')}. Dafür gibt es ${p.pz} % über Marktwert.` }); return ev; };
   const today = G.today; G.today = () => { const T = today(), X = L(), add = (p, t, s) => { const i = T.findIndex(x => x.p < p); T.splice(i < 0 ? T.length : i, 0, { p, i: 'markt', t, s, a: 'open', d: { v: 'markt', s: 'wunsch' } }); }; let n = 0; for (const o of [...X.m, ...X.a]) { const F = G.wFit(o); if (F.length && n++ < 3) add(2, 'Du kannst einen Wunsch erfüllen', `${F[0].name} ist genau das Pferd für ${D.npcBy[o.npc].name}`); else if (!F.length && X.m.includes(o) && o.fr !== 'k' && G.wRest(o) <= 2) add(1, `Bald ist die Frist um`, `Wunsch von ${D.npcBy[o.npc].name}: ${o.c.map(G.wC).slice(0, 2).join(', ')}`); } return T; };
 })(Game);
 if (typeof module !== 'undefined') module.exports = Game;
