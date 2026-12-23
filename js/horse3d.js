@@ -95,7 +95,7 @@ function horseBuilder() {
     };
     const kc = H(.20, -.20), kd = at(.90, 0), kl = Math.hypot(kd[0] - kc[0], kd[1] - kc[1]); // Richtung, in die sich die Kehle einzieht
     let top = cy + .37 * br;
-    return { P, J, hd, hf, hs, hl, P0, N0, zl, L, elbow: G(.90), top, lt, nt, br, wd, loft, hj, kehl: [(kd[0] - kc[0]) / kl * .085 * hs, (kd[1] - kc[1]) / kl * .085 * hs], muz: p2(H(.628, -.060)), bit: p2(H(.470, -.066)), seat: [X(.06), Y(1.49)], half: .31 * br * .88 * wd, foal: f, na, nl, at, H, G, X, Y };
+    return { P, J, hd, hf, hs, hl, P0, N0, zl, L, elbow: G(.90), top, lt, nt, br, wd, loft, hj, brust: [X(.20), Y(1.49), X(.585), Y(1.13)], kehl: [(kd[0] - kc[0]) / kl * .085 * hs, (kd[1] - kc[1]) / kl * .085 * hs], muz: p2(H(.628, -.060)), bit: p2(H(.470, -.066)), seat: [X(.06), Y(1.49)], half: .31 * br * .88 * wd, foal: f, na, nl, at, H, G, X, Y };
   }
 
   function build(s, c = .025) {
@@ -213,7 +213,7 @@ const Horse3D = (() => {
   const keyOf = s => JSON.stringify(s), has = s => cache.has(keyOf(s));
   function prepare(shape, cb) { const k = keyOf(shape); if (cache.has(k)) return cb?.(); const q = wait.get(k); if (q) { if (cb) q.cb.push(cb); return; } if (!tried) start(); wait.set(k, { s: shape, cb: cb ? [cb] : [] }); if (worker) worker.postMessage({ k, s: shape, c: O.cell }); else setTimeout(() => wait.has(k) && store(k, local.build(shape, O.cell)), 0); }
 
-  const FUR = `uniform vec3 uBase,uPt,uMane,uSkin,uEye,uHal,uBri;uniform vec4 uSock,uFace,uG1,uG2,uG3,uG4;uniform float uSeed,uBlink,uTack,uWetP,uApf;`;
+  const FUR = `uniform vec3 uBase,uPt,uMane,uSkin,uEye,uHal,uBri;uniform vec4 uSock,uFace,uG1,uG2,uG3,uG4,uBein,uHaube,uBrust,uBrL;uniform float uSeed,uBlink,uTack,uWetP,uApf,uHuf,uZaum;`;
   // uG1: points, mealy, dun, dapple | uG2: roan, tobi, leopard, blanket | uG3: sheen, curly, -, fleck
   const FURMAIN = `
    float part=vP.x; ao=vP.z; vec3 q=vR+uSeed*3.7; float lt=vC.x, ht=vC.y, hw=vC.w;
@@ -265,8 +265,15 @@ const Horse3D = (() => {
      if(vR.y<.070+nz*.005){ c=mix(vec3(.25,.22,.22),vec3(.80,.70,.58),step(.02,legI)); c*=1.-.12*smoothstep(.3,.8,sin(vR.y*300.)); }
      else if(vR.y<.080) c*=.86;
      if(uTack>.1&&uTack<.5&&hw>.45){ float nb=step(abs(ht-.60+vC.z*.10),.026),cr=step(abs(ht-.075+vC.z*.55),.024)*step(-.16,vC.z),ck=step(abs(vC.z+.030+(ht-.60)*.10),.014)*step(.12,ht)*step(ht,.61),th=step(abs(ht-.30-(vC.z+.10)*.8),.020)*step(vC.z,-.045); float hl=max(max(nb,cr),max(ck,th)); if(hl>.5){ c=uHal*(.86+.24*vn(vR*vec3(150.,150.,150.))); float ri=length(vec2((ht-.60)*.62,vC.z+.030)); if(ri<.020) c=vec3(.78,.66,.40); } }
-     if(uTack>.5&&hw>.45){ float nb=step(abs(ht-.62),.022),bb=step(abs(ht-.10+vC.z*.4),.020)*step(-.04,vC.z),ck=step(abs(vC.z+.010+(ht-.62)*.06),.010)*step(.08,ht)*step(ht,.86); if(max(nb,max(bb,ck))>.5) c=uBri; }
+     if(uTack>.5&&hw>.45){ float gl=step(1.5,uZaum),ka=step(.5,uZaum)*(1.-gl),nb=step(abs(ht-mix(.62,.68,gl)),mix(.022,.030,gl)),bb=step(abs(ht-.10+vC.z*.4),.020)*step(-.04,vC.z),ck=step(abs(vC.z+.010+(ht-.62)*.06),.010)*step(.08,ht)*step(ht,mix(.86,.68,gl)),k2=ka*step(abs(vC.z+.034+(ht-.62)*.05),.007)*step(.16,ht)*step(ht,.90); if(max(max(nb,k2),max(bb,ck))>.5) c=uBri; if(ka>.5&&length(vec2((ht-.88)*.55,vC.z+.050))<.014) c=vec3(.74,.76,.80); }
+     // Bandagen und Gamaschen liegen am Röhrbein, Glocken am Kronrand, Hufschuhe am Huf
+     if(uBein.w>.5&&hw<.1&&lt<.62){ float lo=uBein.w>1.5?.19:.225,hi=vR.x>0.?.505:.585,u=(lt-lo)/(hi-lo); if(u>0.&&u<1.){ c=uBein.rgb*(.88+.22*vn(vR*vec3(130.,60.,130.))); if(uBein.w>1.5){ float r=fract(u*7.+vR.x*5.*sign(vR.z)); c*=1.-.30*smoothstep(.84,.97,r); if(u<.055||u>.945) c=vec3(.96,.95,.91); } else { c*=1.-.42*smoothstep(.36,.42,abs(fract(u*3.)-.5)); c*=.88+.20*step(.02,abs(vR.z)); } }
+       if(uBein.w<1.5&&vR.y>.066&&vR.y<.118) c=uBein.rgb*(.62+.34*smoothstep(.068,.11,vR.y)); }
+     if(uHuf>.5&&hw<.1&&vR.y<.088){ c=vec3(.20,.20,.22)*(.9+.25*vn(vR*90.)); if(abs(vR.y-.060)<.007) c=vec3(.42,.43,.46); if(vR.y<.014) c*=.6; }
+     if(uBrust.w>.5&&hw<.5){ vec2 a=uBrL.xy,d=uBrL.zw-a,p=vR.xy-a; float t=clamp(dot(p,d)/dot(d,d),0.,1.),s=step(length(p-d*t),.013)*step(.03,abs(vR.z)),m=step(abs(vR.z),.014)*step(uBrL.z-.16,vR.x)*step(vR.y,uBrL.w+.03)*step(uBrL.w-.30,vR.y),q=step(abs(vR.y-uBrL.w),.013)*step(uBrL.z-.02,vR.x); if(max(s,max(m,q))>.5) c=uBrust.rgb*(.9+.2*vn(vR*60.)); }
+     if(uHaube.w>.5&&hw>.4&&vC.z>.030&&ht>-.05){ float e=.37-abs(vR.z)*1.5-ht; if(e>0.){ c=uHaube.rgb*(.90+.20*vn(vR*170.)); if(e<.026) c=mix(uHaube.rgb,vec3(1.),.62); } }
    }
+   if(uHaube.w>.5&&part>3.5&&part<4.5) c=uHaube.rgb*(.86+.24*vn(vR*150.));
    if(hairy){ float tob=uG2.y>0.?smoothstep(.49,.51,fbm(vR*vec3(1.75,1.,1.5)+uSeed*3.7+3.)):0.; if(uG2.z>0.&&vR.x<0.) tob=max(tob,.55); c=mix(uMane,w,clamp(tob*uG2.y+(uG2.z>0.?tob*.8:0.)+uG4.w+uG4.x*step(vR.x,0.)*smoothstep(1.0,.7,vR.y),0.,1.)); float hs=vC.x>1.5?vn(vec3(vC.z*1.7,vC.w*1.6,5.))*.5+vn(vec3(vC.z*4.6,vC.w*3.,9.))*.5:vn(vec3(vR.x*95.+vR.y*5.,vR.y*5.,vR.z*95.))*.55+vn(vec3(vR.x*260.+vR.y*9.,vR.y*7.,vR.z*260.))*.45; c*=.52+.86*hs; lift=.04; soft=.22; sh=mix(sh,1.,.30); ao*=.55+.45*smoothstep(.15,.55,hs);}
    if(uG3.y>0.&&part<.5&&hw<.3){vec3 cq=vR*vec3(46.,62.,46.)+vec3(vn(vR*13.),vn(vR*13.+9.),vn(vR*13.+4.))*3.4; float cu=abs(vn(cq)-.5)*2.; c*=mix(1.,mix(.80,1.06,smoothstep(.02,.42,cu)),smoothstep(.40,.7,lt)*.55); ao*=.92+.08*cu;}
    vec3 Vw=normalize(cameraPosition-vW),H=normalize(Vw+uL); float nh=max(dot(N,H),0.),lum=dot(c,vec3(.33));
@@ -289,7 +296,7 @@ const Horse3D = (() => {
   function create(look, shadowMat) {
     const key = keyOf(look.shape); if (!cache.has(key)) store(key, local.build(look.shape, O.cell)); const e = cache.get(key); e.n++; e.used = ++tick;
     const { K } = e, c = look.coat, V4 = (...a) => ({ value: new THREE.Vector4(...a) });
-    const U = { uBase: { value: col(c.base) }, uPt: { value: col(c.pt) }, uMane: { value: col(c.mane) }, uSkin: { value: col(c.skin) }, uEye: { value: col(c.eye) }, uSock: V4(...c.socks), uFace: V4(c.face.w, c.face.a, c.face.b, c.face.star), uG1: V4(c.points, c.mealy, c.dun, c.dapple), uG2: V4(c.roan, c.tobi, c.lp, c.blanket), uG3: V4(c.sheen, c.curly, c.sooty || 0, c.fleck), uApf: { value: c.apfel || 0 }, uG4: V4(...(c.white || [0, 0, 0, 0])), uSeed: { value: look.seed }, uBlink: { value: 0 }, uTack: { value: 0 }, uHal: { value: col('#8e2f45') }, uBri: { value: new THREE.Color(.23, .14, .11) }, uWetP: Ink.wet }, flow = { value: new THREE.Vector4() }, kehl = { value: new THREE.Vector3(...K.kehl, 0) };
+    const U = { uBase: { value: col(c.base) }, uPt: { value: col(c.pt) }, uMane: { value: col(c.mane) }, uSkin: { value: col(c.skin) }, uEye: { value: col(c.eye) }, uSock: V4(...c.socks), uFace: V4(c.face.w, c.face.a, c.face.b, c.face.star), uG1: V4(c.points, c.mealy, c.dun, c.dapple), uG2: V4(c.roan, c.tobi, c.lp, c.blanket), uG3: V4(c.sheen, c.curly, c.sooty || 0, c.fleck), uApf: { value: c.apfel || 0 }, uG4: V4(...(c.white || [0, 0, 0, 0])), uSeed: { value: look.seed }, uBlink: { value: 0 }, uTack: { value: 0 }, uHal: { value: col('#8e2f45') }, uBri: { value: new THREE.Color(.23, .14, .11) }, uZaum: { value: 0 }, uHuf: { value: 0 }, uBein: V4(0, 0, 0, 0), uHaube: V4(0, 0, 0, 0), uBrust: V4(0, 0, 0, 0), uBrL: V4(...K.brust), uWetP: Ink.wet }, flow = { value: new THREE.Vector4() }, kehl = { value: new THREE.Vector3(...K.kehl, 0) };
     const mat = Ink.mat({ hair: true, pars: FUR, frag: FURMAIN, uniforms: { ...U, uFlow: flow, uKehl: kehl } });
     const bones = [], mk = (par, j, z = 0) => { const b = new THREE.Bone(); b.userData.w = [j[0], j[1], z]; const p = par ? par.userData.w : [0, 0, 0]; b.position.set(j[0] - p[0], j[1] - p[1], z - p[2]); b.userData.r = b.position.clone(); if (par) par.add(b); bones.push(b); return b; }, J = K.J;
     const root = mk(null, J.root), pel = mk(root, J.pelvis); let nk = root; for (const n of J.neck) nk = mk(nk, n); const mid = bones.splice(3, 1)[0]; const hd = mk(nk, J.head);
