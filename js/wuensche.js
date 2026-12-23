@@ -36,10 +36,10 @@ if (typeof require !== 'undefined' && typeof Game === 'undefined') globalThis.Ga
   G.wNeu = neu;
   const ok = { b: (h, c) => h.breed === c.b, f: (h, c) => Gen.features(h).includes(c.f), d: (h, c) => !G.isHand(h) && !h.unfit && kraft(h, c.d) >= c.min, s: (h, c) => h.sex === c.s, ko: h => (h.ko?.r || 0) >= 1, e: h => !!(h.sire && h.dam), hx: (h, c) => G.age(h) >= G.ADULT && G.cm(h) <= c.v, hn: (h, c) => G.age(h) >= G.ADULT && G.cm(h) >= c.v, sk: (h, c) => G.age(h) >= G.ADULT && G.lvl(h, c.s) >= c.min };
   G.wCheck = (o, h) => o.c.map(c => !!ok[c.k](h, c)); G.wFit = o => G.s.horses.filter(h => !G.sellCheck(h) && G.wCheck(o, h).every(Boolean));
-  G.wNah = o => { const E = G.s.horses.filter(h => !h.guest).map(h => { const Z = G.wCheck(o, h); return { h, L: Z, n: Z.filter(Boolean).length + (Z[0] ? 1 : 0) }; }).sort((a, b) => b.n - a.n)[0]; return E?.n ? E : null; };
   G.wC = c => c.k === 'b' ? `Rasse ${D.breed[c.b].name}` : c.k === 'f' ? `${D.baseColors.includes(c.f) ? 'Farbe' : 'Merkmal'} ${c.f}` : c.k === 'd' ? `${c.d === 'fahren' ? 'Fahren' : D.disc[c.d].name} mindestens ${c.min}` : c.k === 'sk' ? `${D.stats.find(s => s[0] === c.s)[1]} mindestens ${c.min}` : c.k === 'hx' ? `höchstens ${c.v} cm groß` : c.k === 'hn' ? `mindestens ${c.v} cm groß` : c.k === 's' ? (c.s === 's' ? 'Stute' : 'Hengst') : c.k === 'ko' ? 'gekört oder im Stutbuch' : 'bei dir geboren';
   G.wLohn = (o, h) => rd(Math.max(o.geld, h ? G.value(h) * (o.fr === 'k' ? 1.1 : 1.25) : 0), 10);
   G.wRest = o => o.bis === undefined ? o.jz : o.bis - G.s.turn;
+  G.wBis = o => G.bisJz(G.wRest(o));
   const findA = i => { const X = L(); return X.m.find(o => o.id === i) || X.a.find(o => o.id === i); }; G.wFind = findA;
   G.wJa = i => { const X = L(), o = X.a.find(o => o.id === i); if (!o) return 'Diesen Wunsch gibt es nicht mehr.'; if (X.m.length >= G.WMAX) return `Mehr als ${G.WMAX} Wünsche auf einmal sind zu viel.`; X.a = X.a.filter(x => x !== o); o.bis ??= G.s.turn + o.jz; delete o.alt; X.m.push(o); G.log(`Wunsch von ${D.npcBy[o.npc].name} angenommen.`); return { ok: true, o }; };
   const weg = (o, d, grund) => { const X = L(); X.m = X.m.filter(x => x !== o); G.npcRel(o.npc, d, grund); };
