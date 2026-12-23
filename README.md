@@ -75,6 +75,16 @@ Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zus�
 
 Neue Rassen, Gebäude oder Nachbarn lassen sich meist allein in `js/data.js` ergänzen. Ein neues Gebäude braucht dazu eine Figur in `W.setYard` in `js/world.js` und seine Wirkung in `js/game.js`.
 
+## Eine Neuerung zurücknehmen
+
+Jede Neuerung hat einen eigenen Pull Request. Gefällt dir eine nicht, nimmst du nur diese zurück, alles andere bleibt:
+
+1. Auf GitHub oben **Pull requests** öffnen und auf **Closed** tippen.
+2. Die Neuerung auswählen und unten auf **Revert** tippen.
+3. Den neuen Pull Request mit **Create pull request** anlegen und mit **Merge pull request** bestätigen.
+
+Nach ein bis zwei Minuten ist das Spiel wieder ohne diese Neuerung online. Dein Spielstand bleibt erhalten. Im Browser klappt das auch auf dem Handy.
+
 ## Tonquellen
 
 Alle Aufnahmen wurden gekürzt, gefiltert, in der Lautstärke angepasst und neu gespeichert. Zusammengestellt mit Hilfe von [Sounds for Luanti](https://github.com/AntumLuanti/mod-sounds) und [ESC-50](https://github.com/karolpiczak/ESC-50), verwendet wurden nur Aufnahmen mit freier Lizenz.
