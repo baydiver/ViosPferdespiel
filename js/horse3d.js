@@ -35,31 +35,32 @@ function horseBuilder() {
     const nl = mix(.90, .67, f) * mix(1.03, .93, bk), na = mix(.80, .99, s.arch) + f * .10;
     const N0 = [X(.46), Y(1.27)], P0 = [N0[0] + Math.cos(na) * nl, N0[1] + Math.sin(na) * nl], dir = [Math.cos(na), Math.sin(na)], up = [-dir[1], dir[0]], hump = .022 + s.arch * .050 + bk * .008 - f * .015, swan = .030 + s.arch * .012;
     const at = (t, q, z = 0) => { const c = q + Math.sin(cl(t) * Math.PI) * hump - Math.sin(cl(t) * 2 * Math.PI) * swan; return [N0[0] + dir[0] * nl * t + up[0] * c, N0[1] + dir[1] * nl * t + up[1] * c, z]; };
-    const NR = [[0, .285 * br], [.20, .236 * mix(br, nt, .5)], [.40, .200 * nt], [.60, .172 * nt], [.80, .152 * nt], [.915, .136 * nt]], NQ = [-.01, -.004, -.012, -.022, -.030, -.040]; // Mitte rückt nach unten, was unten dazukommt
+    const NR = [[0, .285 * br], [.20, .236 * mix(br, nt, .5)], [.40, .200 * nt], [.60, .163 * nt], [.80, .122 * nt], [.915, .088 * nt]], NQ = [-.01, -.004, -.012, -.016, -.002, .010]; // Mitte rückt nach unten, was unten dazukommt
     for (let i = 0; i < 5; i++) add(i < 2 ? 2 : i < 3 ? 3 : 4, at(NR[i][0], NQ[i] * (i ? nt : 1)), at(NR[i + 1][0], NQ[i + 1] * nt), NR[i][1], NR[i + 1][1], [.50, .52, .53, .52, .52][i], i > 3 ? .034 : i ? .05 : .10);
     add(4, at(.86, .030 * nt), at(.985, .012), .078 * nt, .070 * nt, .62, .03); // Genick
     add(3, at(.24, .150 * nt), at(.72, .088 * nt), .058 * nt, .050 * nt, .70, .08); // Kammlinie
     add(4, at(.70, .090 * nt), at(.98, .040), .050 * nt, .046 * nt, .70, .07);
-    add(3, at(.78, -.062 * nt, .030), at(.16, -.150 * nt, .082 * nt), .036 * nt, .068 * nt, .80, .022); // Kopf-Arm-Muskel über der Drosselrinne
+    add(3, at(.78, -.040 * nt, .030), at(.16, -.150 * nt, .082 * nt), .036 * nt, .068 * nt, .80, .022); // Kopf-Arm-Muskel über der Drosselrinne
     // Kopf
     const hs = mix(mix(.95, 1.07, bk), .84, f), ha = -mix(.90, 1.10, s.arch), hd = [Math.cos(ha), Math.sin(ha)], hf = [-hd[1], hd[0]];
-    const hl = .94; // Kopflänge im Verhältnis zu den Quermaßen
+    const hl = .885; // Kopflänge im Verhältnis zu den Quermaßen
     const H = (t, q, z = 0) => [P0[0] + (hd[0] * t * hl + hf[0] * q) * hs, P0[1] + (hd[1] * t * hl + hf[1] * q) * hs, z * hs];
     const dsh = mix(.010, -.022, s.dish) + bk * .006 - f * .010, hh = q => q * hs, fc = 1 - f * .10, hb = mix(1.04, 1.12, bk);
     /* Der Kopf entsteht aus Querschnitten längs der Kopfachse, Maße nach echten Pferden (Kopflänge .60):
-       t = Lage, o = Nasenlinie, u = Unterkante, m = Höhe der breitesten Stelle, w = halbe Breite, e/g = Rundung oben/unten */
+       t = Lage, o = Nasenlinie, u = Unterkante, m = Höhe der breitesten Stelle, w = halbe Breite, e/g = Rundung oben/unten.
+       Große runde Ganasche, gerade Nasenlinie, zum Maul hin wieder etwas voller */
     const loft = [ // t, o, u, m, w, e, g
-      [.020, .080, -.092, .010, .080, 2.2, 2.0], [.075, .096, -.144, .020, .098, 2.4, 1.9], [.130, .103, -.181, .026, .112, 2.7, 1.9], [.185, .102, -.191, .028, .121, 2.9, 1.8], [.240, .093 + dsh * .3, -.181, .020, .116, 2.9, 1.8],
-      [.300, .080 + dsh * .8, -.160, .008, .102, 2.7, 1.9], [.360, .069 + dsh, -.139, -.006, .091, 2.6, 2.0], [.420, .061 + dsh * .8, -.125, -.014, .084, 2.6, 2.1], [.480, .056 + dsh * .3, -.119, -.018, .083, 2.6, 2.2], [.530, .050, -.116, -.022, .084, 2.6, 2.3]
+      [.020, .080, -.096, .010, .080, 2.2, 2.0], [.075, .096, -.156, .018, .099, 2.4, 1.9], [.130, .103, -.196, .022, .113, 2.7, 1.9], [.185, .102, -.211, .024, .121, 2.9, 1.8], [.240, .095 + dsh * .3, -.206, .016, .117, 2.9, 1.8],
+      [.300, .085 + dsh * .8, -.189, .004, .105, 2.7, 1.9], [.360, .077 + dsh, -.169, -.008, .091, 2.5, 2.0], [.420, .070 + dsh * .8, -.151, -.014, .080, 2.4, 2.0], [.480, .066 + dsh * .3, -.137, -.018, .075, 2.3, 2.0], [.535, .058, -.128, -.022, .073, 2.2, 2.1]
     ].map(q => [q[0], q[1], q[2] * (q[0] < .3 ? fc : 1), q[3], q[4] * hb * (1 + f * .05), q[5], q[6]]);
     const hj = P.length;
-    add(5, H(.150, -.088, .040), H(.192, -.080, .043), hh(.102), hh(.097), .50, .007); // Ganasche: runde Kaumuskelplatte
+    add(5, H(.160, -.098, .052), H(.212, -.088, .056), hh(.106), hh(.100), .60, .007); // Ganasche: runde Kaumuskelplatte
     add(5, H(.150, .054, .076), H(.236, .042, .090), hh(.036), hh(.026), 1.0, .026); // Augenbogen
     add(5, H(.050, .050, .036), H(.120, .058, .050), hh(.050), hh(.044), 1.0, .030); // Schläfe
-    add(5, H(.235, -.012, .099), H(.390, -.026, .080), hh(.018), hh(.012), 1.0, .020); // Jochbeinleiste
-    add(5, H(.510, .012, .054), H(.562, -.004, .053), hh(.031), hh(.029), 1.0, .016); // Nüstern
-    add(5, H(.556, -.022, .022), H(.580, -.040, .020), hh(.048), hh(.038), 1.0, .018); // Oberlippe
-    add(5, H(.488, -.100), H(.548, -.098), hh(.034), hh(.030), 1.35, .010); // Unterlippe und Kinn
+    add(5, H(.235, -.012, .100), H(.400, -.022, .084), hh(.019), hh(.013), 1.0, .020); // Jochbeinleiste
+    add(5, H(.500, .022, .048), H(.560, .006, .052), hh(.031), hh(.031), 1.0, .014); // Nüstern
+    add(5, H(.560, -.006, .014), H(.592, -.038, .014), hh(.048), hh(.040), 1.0, .018); // Oberlippe
+    add(5, H(.490, -.104), H(.560, -.102), hh(.033), hh(.030), 1.25, .012); // Unterlippe und Kinn
     // Vorderbein
     const zl = mix(.150, .195, bk) * mix(1, .72, f) , g = (x, y) => [X(.47) + (x - .47) * mix(1, .85, f), G(y), zl];
     add(F(0), [X(.36), Y(1.43), .115 * wd], [X(.58), Y(1.17), .135 * wd], .105 * br, .118 * br, .58, .035);
@@ -93,7 +94,7 @@ function horseBuilder() {
       H: [[X(-.54), Y(1.28)], p2(h(-.425, .97)), p2(h(-.706, .605)), p2(h(-.668, .19)), [h(-.612, 0)[0], .080]]
     };
     let top = cy + .37 * br;
-    return { P, J, hd, hf, hs, hl, P0, N0, zl, L, elbow: G(.90), top, lt, nt, br, wd, loft, hj, muz: p2(H(.612, -.062)), bit: p2(H(.470, -.066)), seat: [X(.06), Y(1.49)], half: .31 * br * .88 * wd, foal: f, na, nl, at, H, G, X, Y };
+    return { P, J, hd, hf, hs, hl, P0, N0, zl, L, elbow: G(.90), top, lt, nt, br, wd, loft, hj, muz: p2(H(.628, -.060)), bit: p2(H(.470, -.066)), seat: [X(.06), Y(1.49)], half: .31 * br * .88 * wd, foal: f, na, nl, at, H, G, X, Y };
   }
 
   function build(s, c = .025) {
@@ -169,8 +170,8 @@ function horseBuilder() {
       const arc = (f, n) => Array.from({ length: n }, (_, i) => f(i / (n - 1))), skn = p => coat(p[0], p[1], 1), loc = (a, b, lift) => { const x = e[0] + Ed[0] * a + Ef[0] * b, y = e[1] + Ed[1] * a + Ef[1] * b; return [x, y, sg * (Math.max(surfZ(x, y), ez - .0085 + .0170 * Math.sqrt(Math.max(0, 1 - (a / er) ** 2 - (b / eh) ** 2))) + lift)]; };
       tube(arc(t => { const a = Math.PI * (1.04 - 1.08 * t); return loc(Math.cos(a) * er * 1.06, Math.sin(a) * eh * .80 + .0010, .0010); }, 9), [.002, .0052, .0068, .0076, .0078, .0074, .0064, .0048, .002].map(q => q * hs * 1.12), [0, 0, 1], .72, 8, 0, headSkin, skn);
       tube(arc(t => { const a = Math.PI * (1 + t); return loc(Math.cos(a) * er * 1.02, Math.sin(a) * eh * .82, -.0008); }, 8), [.002, .0040, .0048, .0052, .0052, .0046, .0036, .002].map(q => q * hs * 1.12), [0, 0, 1], .7, 8, 0, headSkin, skn);
-      const no = K.H(.557, .004), nq = (a, b) => { const x = no[0] + K.hd[0] * a + K.hf[0] * b, y = no[1] + K.hd[1] * a + K.hf[1] * b; return [x, y, sg * surfZ(x, y)]; }; { const p = nq(0, 0); ball([p[0], p[1], p[2] - sg * .0050], .0165 * hs, .0215 * hs, .0085, 6, 0); }
-      tube(arc(t => { const a = t * 5.3 - .9, p = nq(Math.cos(a) * .0190 * hs, Math.sin(a) * .0245 * hs); p[2] += sg * .0012; return p; }, 12), [.001, .0035, .0052, .0060, .0062, .0062, .0060, .0056, .0050, .0044, .0032, .001].map(q => q * hs), [0, 0, 1], .8, 0, 0, headSkin, skn);
+      const no = K.H(.553, .006), na = .42, Nd = [K.hd[0] * Math.cos(na) + K.hf[0] * Math.sin(na), K.hd[1] * Math.cos(na) + K.hf[1] * Math.sin(na)], Nf = [-Nd[1], Nd[0]], nq = (a, b) => { const x = no[0] + Nd[0] * a + Nf[0] * b, y = no[1] + Nd[1] * a + Nf[1] * b; return [x, y, sg * surfZ(x, y)]; }; { const p = nq(0, 0); ball([p[0], p[1], p[2] - sg * .0045], .0180 * hs, .0255 * hs, .0085, 6, 0, Nd, Nf); }
+      tube(arc(t => { const a = t * 5.3 - .9, p = nq(Math.cos(a) * (.0200 - .0045 * Math.sin(a)) * hs, Math.sin(a) * .0285 * hs); p[2] += sg * .0012; return p; }, 12), [.001, .0035, .0052, .0060, .0062, .0062, .0060, .0056, .0050, .0044, .0032, .001].map(q => q * hs), [0, 0, 1], .8, 0, 0, headSkin, skn);
       const ea = K.H(.030, .070), z = sg * .050 * hs, el = .205 * hs * mix(1, .88, s.bulk) * (1 + s.foal * .15), eb = sg > 0 ? 29 : 30; ears.push([ea[0], ea[1], z]);
       const Fw = norm([.80, .10, sg * .52]), NU = 9, NV = 10, wd = u => (.0335 * Math.pow(Math.sin(Math.PI * (.20 + .80 * u)), .75) * (1 - .10 * u) + .0012) * hs * (1 + s.bulk * .08); for (const inn of [0, 1]) { const b0 = pos.length / 3; for (let i = 0; i <= NU; i++) { const u = i / NU, c = [ea[0] - .010 + u * el * .16 - u * u * .010, ea[1] - .026 + u * el, z + sg * (Math.sin(u * 2.6) * .016 - u * .006)], Up = norm([.14, 1, 0]), Rt = norm(cross(Up, Fw)), Fo = cross(Rt, Up), w = wd(u) - inn * .0035, open = mix(2.75, 2.05, Math.min(1, u * 1.6)); for (let q = 0; q <= NV; q++) { const a = (q / NV * 2 - 1) * open, sa = Math.sin(a), ca = -Math.cos(a), d = V(V([0, 0, 0], Rt, sa), Fo, ca * .82); push(V(c, d, w), norm(inn ? d.map(v => -v) : d), 4, 0, [[eb, 5, 0, 0], [Math.min(1, .35 + u * 1.6), Math.max(0, .65 - u * 1.6), 0, 0]], [2, -.1, 0, 0], inn ? .20 + .25 * u : .55 + .45 * Math.min(1, u * 2.5)); } }
         for (let i = 0; i < NU; i++) for (let q = 0; q < NV; q++) { const a = b0 + i * (NV + 1) + q, b = a + 1, c = a + NV + 1, d = c + 1; inn ? idx.push(a, b, c, b, d, c) : idx.push(a, c, b, b, c, d); } }
