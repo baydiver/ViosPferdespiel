@@ -45,7 +45,7 @@ Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zus�
 - **Ausritt:** Unter Pflege geht es ins Gelände, mit drei zufälligen Begegnungen und Entscheidungen. Je nach Jahreszeit wartet Bach, Apfelbaum, Neuschnee oder eine Galoppwiese. Auch Distanzritte führen durch den Wald.
 - **Stallüberblick:** Pferde filtern, sortieren und als Liebling markieren. „Vergleichen“ stellt zwei Pferde nebeneinander, auch ein eigenes und ein Angebot vom Markt.
 - **Wunschfohlen:** Farbe, Zeichnung, Stärke oder Rasse festlegen, und das Spiel zeigt die besten Paarungen mit Chance in Prozent. Kommt das Wunschfohlen zur Welt, steigt das Ansehen.
-- **Gezielt suchen:** Nach Rasse, Stärke, Farbe und Geschlecht suchen, für Kauf, Auktion, Deckhengste und Leihstuten. Das Gesuch bleibt bestehen, bis du es löschst. Neue Angebote gibt es je Bereich einmal pro Jahreszeit umsonst, danach für eine steigende Gebühr.
+- **Gezielt suchen:** Nach Rasse, Stärke, Farbe und Geschlecht suchen, für Kauf, Auktion, Deckhengste und Leihstuten. Das Gesuch bleibt bestehen, bis du es löschst. Neue Angebote kosten ohne Suche jedes Mal 10 Taler, mit Suche 20 Taler und in derselben Jahreszeit jedes Mal das Doppelte.
 - **Markt:** Wer in einem Jahr sehr viele Pferde abgibt, drückt seine eigenen Preise.
 - **Kamera:** ziehen dreht rundum, zwei Finger oder die rechte Maustaste verschieben, Mausrad oder Finger zoomen. Pferde außerhalb des Bildes stehen als Schild am Rand, ein Tipp darauf führt hin.
 - **Körung und Stutbuchaufnahme:** einmal im Leben, zwischen zwei und sechs Jahren, im Frühling oder Herbst. Das Ergebnis wirkt auf Wert, Decktaxe und Auktion.

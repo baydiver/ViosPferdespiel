@@ -149,8 +149,11 @@ const Game = (() => {
   // Angebote des Zuchtpartners stehen immer oben
   function partnerFor(k) { if (!S.zg) return; const keep = S[k === 'stud' ? 'lease' : 'stud']; mkPartner(); S[k === 'stud' ? 'lease' : 'stud'] = keep; }
   const MK = { sale: mkSale, stud: mkStud, lease: mkLease, lots: mkLots };
-  // Neue Angebote holen: je Bereich einmal pro Jahreszeit umsonst, danach jedes Mal 20 Taler mehr
-  G.rollCost = k => (S.roll.t === S.turn ? S.roll[k] || 0 : 0) * 20; G.reroll = k => { if (k === 'stud' && !G.breedTime()) return 'Im Winter ruht die Deckzeit.'; const c = G.rollCost(k); if (S.money < c) return 'Dafür reichen deine Taler nicht.'; if (c) G.pay(c, 'Marktgebühr'); if (S.roll.t !== S.turn) S.roll = { t: S.turn }; S.roll[k] = (S.roll[k] || 0) + 1; MK[k](true); return { ok: true, c }; };
+  /* Neue Angebote holen: ohne Suchkriterien jedes Mal 10 Taler. Mit Suche 20, 40, 80, 160 und so weiter, je Bereich; in der nächsten Jahreszeit
+     geht es wieder bei 20 los. */
+  G.rollSearch = k => { const w = S.want || {}; return !!(w.b || w.d || w.c || w.x && (k === 'sale' || k === 'lots')); }; // Geschlecht zählt nur bei Kauf und Auktion
+  G.rollCost = k => G.rollSearch(k) ? 20 * 2 ** (S.roll.t === S.turn ? S.roll.such?.[k] || 0 : 0) : 10;
+  G.reroll = k => { if (k === 'stud' && !G.breedTime()) return 'Im Winter ruht die Deckzeit.'; const c = G.rollCost(k), such = G.rollSearch(k); if (S.money < c) return 'Dafür reichen deine Taler nicht.'; G.pay(c, 'Marktgebühr'); if (S.roll.t !== S.turn) S.roll = { t: S.turn }; if (such) (S.roll.such ||= {})[k] = (S.roll.such[k] || 0) + 1; MK[k](true); return { ok: true, c, next: such ? G.rollCost(k) : 0 }; };
   G.setWant = (k, v) => { S.want[k] = v || ''; if (k === 'b' && S.want.c && !G.wantColors(S.want.b).some(e => e[0] === S.want.c)) S.want.c = ''; }; G.wantText = () => { const w = S.want; return [w.b ? D.breed[w.b].name : '', w.d ? `stark in ${({ fahren: 'Fahren', schau: 'Zuchtschau' })[w.d] || D.disc[w.d].name}` : '', w.c, w.x ? w.x === 's' ? 'Stuten' : 'Hengste' : ''].filter(Boolean).join(', '); }; G.wantHit = h => { const w = S.want; return wantOn() && (!w.b || h.breed === w.b) && (!w.c || cols(h).includes(w.c)) && (!w.x || h.sex === w.x) && (!w.d || G.suit(h).slice(0, 2).some(e => e[0] === w.d)); };
   function market() {
     mkSale(); mkStud(); mkLease(); mkLots();
