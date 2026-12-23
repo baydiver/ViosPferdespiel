@@ -154,7 +154,8 @@ const Game = (() => {
   /* Neue Angebote holen: ohne Suchkriterien jedes Mal 10 Taler. Mit Suche 20, 40, 80, 160 und so weiter, je Bereich; in der nächsten Jahreszeit
      geht es wieder bei 20 los. */
   G.rollSearch = k => { const w = S.want || {}; return !!(w.b || w.d || w.c || w.x && (k === 'sale' || k === 'lots')); }; // Geschlecht zählt nur bei Kauf und Auktion
-  G.rollCost = k => G.rollSearch(k) ? 20 * 2 ** (S.roll.t === S.turn ? S.roll.such?.[k] || 0 : 0) : 10;
+  // Je genauer die Suche, desto teurer; jede weitere in derselben Jahreszeit kostet das Doppelte
+  G.rollStart = k => { const w = S.want || {}; return [0, 20, 20, 50, 90][[w.b, w.d, w.c, (k === 'sale' || k === 'lots') && w.x].filter(Boolean).length]; }; G.rollCost = k => G.rollSearch(k) ? G.rollStart(k) * 2 ** (S.roll.t === S.turn ? S.roll.such?.[k] || 0 : 0) : 10;
   G.reroll = k => { if (k === 'stud' && !G.breedTime()) return 'Im Winter ruht die Deckzeit.'; const c = G.rollCost(k), such = G.rollSearch(k); if (S.money < c) return 'Dafür reichen deine Taler nicht.'; G.pay(c, 'Marktgebühr'); if (S.roll.t !== S.turn) S.roll = { t: S.turn }; if (such) (S.roll.such ||= {})[k] = (S.roll.such[k] || 0) + 1; MK[k](true); return { ok: true, c, next: such ? G.rollCost(k) : 0 }; };
   G.setWant = (k, v) => { S.want[k] = v || ''; if (k === 'b' && S.want.c && !G.wantColors(S.want.b).some(e => e[0] === S.want.c)) S.want.c = ''; }; G.wantText = () => { const w = S.want; return [w.b ? D.breed[w.b].name : '', w.d ? `stark in ${({ fahren: 'Fahren', schau: 'Zuchtschau' })[w.d] || D.disc[w.d].name}` : '', w.c, w.x ? w.x === 's' ? 'Stuten' : 'Hengste' : ''].filter(Boolean).join(', '); }; G.wantHit = h => { const w = S.want; return wantOn() && (!w.b || h.breed === w.b) && (!w.c || cols(h).includes(w.c)) && (!w.x || h.sex === w.x) && (!w.d || G.suit(h).slice(0, 2).some(e => e[0] === w.d)); };
   function market() {

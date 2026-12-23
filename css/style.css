@@ -158,3 +158,4 @@ textarea.code{width:100%;font:13px/1.35 ui-monospace,monospace;border:1px solid 
 #modal .st{grid-template-columns:104px minmax(0,1fr) 94px}
 .wahl{margin:4px 0 10px}.wahl small{display:block;color:var(--soft);margin-bottom:5px}.wahl>div{display:flex;flex-wrap:wrap;gap:6px}.wahl button{min-height:40px;padding:6px 13px;border-radius:20px;font-size:15px}.wahl button[aria-pressed=true]{background:#dcebcb;border-color:#8fb86a;font-weight:600}.traegt{background:#f1f6e6;border-radius:14px;padding:8px 12px 10px;margin:8px 0 4px}.traegt p{margin:0 0 6px}
 #foto [data-a=fotokleid]{justify-self:end;font-size:15px;line-height:1.2}
+.acts button small{display:block;font-weight:400;font-size:13px;opacity:.88}
