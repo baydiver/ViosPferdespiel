@@ -9,7 +9,7 @@ function horseBuilder() {
   // Knochen: 0 Rumpf, 1 Becken, 2-4 und 31 Hals, 5 Kopf, 6-10 vorn rechts, 11-15 vorn links, 16-20 hinten rechts, 21-25 hinten links, 26-28 Schweif, 29/30 Ohren
   const F = i => 100 + i, H_ = i => 200 + i, boneId = (c, z) => c < 100 ? c : c < 200 ? (z >= 0 ? 6 : 11) + c - 100 : (z >= 0 ? 16 : 21) + c - 200;
 
-  // s: {bulk, legs, arch, dish, mane, feather, curl, stand} je 0..1, foal 0..1
+  // s: {bulk, legs, arch, dish, mane, feather, curl, stand} je 0..1, foal 0..1, dazu ram (Ramskopf) und ohr (gebogene Ohren) 0..1
   function shapeOf(s) {
     const f = s.foal, bk = s.bulk, L = mix(mix(.92, 1.11, s.legs) - bk * .055, 1.17, f), len = mix(mix(.975, 1.06, bk), .76, f);
     const o = (L - 1) * .9, br = mix(mix(.89, 1.18, bk), .73, f), wd = mix(mix(.85, 1.22, bk), .80, f), lt = mix(mix(.80, 1.56, bk), .82, f), nt = mix(mix(.80, 1.46, bk), .70, f);
@@ -49,7 +49,7 @@ function horseBuilder() {
     const hs = mix(mix(.95, 1.07, bk), .84, f), ha = -mix(.90, 1.10, s.arch), hd = [Math.cos(ha), Math.sin(ha)], hf = [-hd[1], hd[0]];
     const hl = .885; // Kopflänge im Verhältnis zu den Quermaßen
     const H = (t, q, z = 0) => [P0[0] + (hd[0] * t * hl + hf[0] * q) * hs, P0[1] + (hd[1] * t * hl + hf[1] * q) * hs, z * hs];
-    const dsh = mix(.010, -.022, s.dish) + bk * .006 - f * .010, hh = q => q * hs, fc = 1 - f * .10, hb = mix(1.04, 1.12, bk);
+    const dsh = mix(.010, -.022, s.dish) + bk * .006 - f * .010 + (s.ram || 0) * .026 * (1 - f * .5), hh = q => q * hs, fc = 1 - f * .10, hb = mix(1.04, 1.12, bk);
     /* Der Kopf entsteht aus Querschnitten längs der Kopfachse, Maße nach echten Pferden (Kopflänge .60):
        t = Lage, o = Nasenlinie, u = Unterkante, m = Höhe der breitesten Stelle, w = halbe Breite, e/g = Rundung oben/unten.
        Große runde Ganasche, gerade Nasenlinie, zum Maul hin wieder etwas voller */

@@ -14,7 +14,7 @@ const Gen = (() => {
   function fresh(bid, boost = 0) { // neues Pferd einer Rasse
     const b = D.breed[bid], g = {}, q = {}, st = {};
     for (const l of KE) { const f = b.genes[l] ?? (l === 'P' ? .5 : l === 'Fl' ? .1 : 0); g[l] = [rnd() < f ? 1 : 0, rnd() < f ? 1 : 0]; } for (const l of LETHAL) if (n(g, l) === 2) g[l] = [1, 0]; // reinerbig nicht lebensfähig
-    D.shape.forEach((k, i) => { const m = b.shape[i], s = k === 'h' ? m * .022 : k === 'stand' ? 0 : ['sock', 'face', 'shade'].includes(k) ? .2 : .07, lim = v => k === 'h' ? v : cl(v); q[k] = [lim(m + gauss(s)), lim(m + gauss(s))]; });
+    D.shape.forEach((k, i) => { const m = b.shape[i], s = k === 'h' ? m * .022 : k === 'stand' ? 0 : k === 'sock' && !m || k === 'face' && m <= .05 ? .03 : ['sock', 'face', 'shade'].includes(k) ? .2 : .07, lim = v => k === 'h' ? v : cl(v); q[k] = [lim(m + gauss(s)), lim(m + gauss(s))]; });
     const bf = fitOf(shapeOf({ [bid]: 1 })); SK.forEach((k, i) => st[k] = [0, 0].map(() => cl((b.stats[i] * .88 + boost + gauss(7)) / bf[k], 5, 99)));
     const x = {}; for (const k of D.xkeys) x[k] = [0, 0].map(() => +cl((k === 'ekz' ? D.ekz[bid] ?? .34 : .5) + gauss(.16)).toFixed(3));
     return { g, q, st, x, breed: bid, comp: { [bid]: 1 }, gen: 0, ...marks() };
@@ -79,6 +79,8 @@ const Gen = (() => {
     Silberbuckskin: ['#a08a6b', '#dad0bc', '#6d5948', .7], 'Silber-Rauchrappe': ['#4b3d35', '#cfc4b3', '#463933', 0]
   };
   // Aussehen für das 3D-Modell; age in Jahreszeiten
+  // Ramskopf: gewölbtes Nasenprofil, vor allem beim Kladruber
+  const ram = h => Math.round(Math.min(1, share(h, ['kladruber']) + share(h, ['berber', 'lusitano']) * .45) * 4) / 4;
   function look(h, age = 20) {
     const c = color(h.g), q = {}, f = cl(1 - age / 8); for (const k of D.shape) q[k] = avg(h.q[k]);
     let [base, mane, pt, points] = PAL[c.base]; const has = p => c.pat.includes(p), dark = (q.shade - .5) * (q.shade < .5 ? 1 : .5) * (/Fuchs|fuchs/.test(c.base) ? 1.1 : .75);
@@ -95,7 +97,7 @@ const Gen = (() => {
     if (fv > .02) face.star = 1; if (fv > .22) { face.w = .012 + (fv - .22) * .05; face.a = .2; face.b = .5 + h.mk[5] * .5; } if (fv > .5) { face.w = .034 + (fv - .5) * .04; face.a = .05; face.b = 1.05; }
     const lp = h.g.Lp[0] + h.g.Lp[1], r2 = v => Math.round(v * 50) / 50;
     const coat = { base, pt, mane, skin, eye: c.tr.includes('Blaue Augen') || n(h.g, 'Cr') === 2 ? '#6fa3c8' : '#2c1b16', points, mealy, dun: n(h.g, 'D') ? 1 : 0, dapple, roan: has('Stichelhaar') ? 1 : 0, tobi: has('Schecke') ? 1 : 0, lp, blanket: lp ? (n(h.g, 'P') ? 9 : -.12 + h.mk[4] * .35) : 0, sooty: +sooty.toFixed(2), apfel: +apfel.toFixed(2), sheen: c.tr.includes('Metallglanz') ? 1 : 0, curly: c.tr.includes('Locken') ? 1 : 0, fleck, socks, face, white: [sp === 2 ? 1 : 0, fr ? 1 : 0, sb === 1 ? 1 : 0, sb === 2 ? 1 : 0] };
-    return { shape: { bulk: r2(q.bulk), legs: r2(q.legs), arch: r2(q.arch), dish: r2(q.dish), mane: r2(q.mane), feather: r2(q.fea), curl: coat.curly, stand: q.stand > .45 ? 1 : 0, foal: Math.round(f * 8) / 8, ...(h.comp?.marwari >= .25 ? { ohr: Math.round(h.comp.marwari * 4) / 4 } : {}) }, h: q.h / 100 * (.62 + .38 * Math.pow(1 - f, .75)), coat, seed: h.seed };
+    return { shape: { bulk: r2(q.bulk), legs: r2(q.legs), arch: r2(q.arch), dish: r2(q.dish), mane: r2(q.mane), feather: r2(q.fea), curl: coat.curly, stand: q.stand > .45 ? 1 : 0, foal: Math.round(f * 8) / 8, ...(ram(h) ? { ram: ram(h) } : {}), ...(h.comp?.marwari >= .25 ? { ohr: Math.round(h.comp.marwari * 4) / 4 } : {}) }, h: q.h / 100 * (.62 + .38 * Math.pow(1 - f, .75)), coat, seed: h.seed };
   }
   // Farbvorschau: exakte Wahrscheinlichkeiten nach Mendel, kein Schätzen aus Stichproben
   const GRP = [['E', 'A', 'Cr', 'D', 'Ch', 'Z', 'Fl', 'Mu'], ['G'], ['Rn'], ['To'], ['Lp', 'P'], ['Sb'], ['Fr'], ['Cu'], ['Sh'], ['Sp', 'Bl']], ZERO = Object.fromEntries(KE.map(l => [l, [0, 0]]));

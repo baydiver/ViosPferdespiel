@@ -218,6 +218,15 @@ if (typeof require !== 'undefined' && typeof Game === 'undefined') globalThis.Ga
     ['Der Belgier Brooklyn Supreme wog rund 1.450 Kilo, so viel wie ein Auto.', 'belgier'],
     ['Paso Fino bedeutet feiner Schritt. Bei Prüfungen laufen die Pferde über ein Holzbrett, damit man jeden Hufschlag hört.', 'paso'],
     ['Quarter Horses mit zu viel Weiß durften früher nicht ins Stutbuch. Ihre Freunde gründeten deshalb einen eigenen Verband, so entstand das Paint Horse.', 'paint'],
+    ['Kladruber zogen die Kutschen der Kaiser. Die Schimmel waren für den Hof da, die Rappen für hohe Geistliche.', 'kladruber'],
+    ['Das Gestüt der Kladruber in Tschechien gehört seit 2019 zum Welterbe der UNESCO.', 'kladruber'],
+    ['Im Merfelder Bruch bei Dülmen leben Wildpferde. Einmal im Jahr, Ende Mai, werden dort die jungen Hengste herausgefangen.', 'duelmen'],
+    ['Alle Suffolk Punch sind Füchse. Ihre Stammbäume führen auf einen einzigen Hengst zurück, der 1768 geboren wurde.', 'suffolk'],
+    ['Cleveland Bays sind immer braun. Sie ziehen bis heute Kutschen der britischen Königsfamilie.', 'cleveland'],
+    ['Beim Running Walk setzt der Tennessee Walker die Hinterhufe weit vor die Spuren der Vorderhufe und nickt dazu mit dem Kopf.', 'tennessee'],
+    ['Der Orlow-Traber heißt nach Graf Alexei Orlow, der ihn im 18. Jahrhundert in Russland züchtete.', 'orlow'],
+    ['Ein Welsh-Mountain-Pony darf höchstens etwa 122 Zentimeter groß werden.', 'welsha'],
+    ['Das Süddeutsche Kaltblut stammt vom Noriker ab. In Bayern ziehen die Pferde im Herbst geschmückt beim Leonhardiritt mit.', 'sueddt'],
     ['Graf Anton Günther von Oldenburg war im 17. Jahrhundert für seine Pferde berühmt. Auf sie gehen die Oldenburger zurück.', 'oldenburg']
   ];
   const ALT = ['Einem geschenkten Gaul schaut man nicht ins Maul. Am Gebiss erkennt man nämlich sein Alter.', 'Das Glück der Erde liegt auf dem Rücken der Pferde.', 'Das Pferd, das den Hafer verdient, bekommt ihn nicht.', 'Das Auge des Herrn macht das Vieh fett.', 'Man soll das Pferd nicht beim Schwanz aufzäumen.', 'Immer langsam mit den jungen Pferden!', 'Man hat schon Pferde vor der Apotheke kotzen sehen. In Wahrheit können sie das gar nicht.',
