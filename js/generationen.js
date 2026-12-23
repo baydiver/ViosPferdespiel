@@ -1,0 +1,22 @@
+/* Generationen: Mit jeder neuen Generation aus eigener Zucht wächst die Geschichte des Hofs. Dafür gibt es einen Titel und einen Meisterpunkt. Mit einem
+   Meisterpunkt, Talern und einer halben Parzelle bekommt eine voll ausgebaute Anlage eine Meisterstufe: Wirkung +10 %. So bleibt immer etwas zu tun.
+   Gespeichert in S.gen { g: höchste Generation, L: [{ g, id, n, b, t }], m: { Anlage: Stufe } }, hängt sich an die Spielregeln an. Ohne Grafik. */
+if (typeof require !== 'undefined' && typeof Game === 'undefined') { globalThis.Game = require('./game.js'); require('./hallen.js'); require('./bauland.js'); }
+(G => {
+  G.MEISTER = ['platz', 'parcours', 'bahn', 'halle', 'aqua', 'fuehr', 'solarium', 'apotheke', 'scheune', 'fohlen', 'station', 'schule']; const MAX = 5; G.MEISTERMAX = MAX;
+  const TITEL = [[15, 'Lebende Legende'], [12, 'Königliches Gestüt'], [10, 'Hauptgestüt'], [9, 'Landgestüt'], [8, 'Stammgestüt'], [7, 'Traditionsgestüt'], [6, 'Angesehenes Gestüt'], [5, 'Gestüt mit Geschichte'], [4, 'Kleines Gestüt'], [3, 'Familiengestüt'], [2, 'Familienzucht'], [1, 'Hobbyzucht'], [0, 'Pferdehof']]; G.genTitel = g => TITEL.find(t => g >= t[0])[1];
+  const eigen = h => h.sire && h.dam && !h.guest, neu = h => ({ g: h.gen, id: h.id, n: h.name || '', b: G.breedName(h), t: Math.max(0, h.born) });
+  // Alte Spielstände: Es zählt, was gerade auf dem Hof steht
+  G.genS = () => { const S = G.s; if (!S.gen) { S.gen = { g: 0, L: [], m: {} }; for (const h of S.horses.filter(eigen).sort((a, b) => a.born - b.born)) if (h.gen > S.gen.g) { S.gen.L.push(neu(h)); S.gen.g = h.gen; } } return S.gen; };
+  const summe = () => Object.values(G.s.gen?.m || {}).reduce((a, b) => a + b, 0);
+  G.meisterLv = k => G.s.gen?.m[k] || 0; G.meister = k => 1 + .1 * (G.s.gen?.m[k] || 0); G.meisterFrei = () => Math.max(0, G.genS().g - 1) - summe(); G.landExtra = summe;
+  G.meisterPreis = () => Math.round(6000 * Math.pow(1.22, summe()) / 100) * 100;
+  G.meisterCheck = k => { G.genS(); return !G.MEISTER.includes(k) || G.s.build[k] < D.build[k].cost.length ? 'Erst voll ausbauen.' : G.meisterLv(k) >= MAX ? 'Mehr geht nicht.' : G.meisterFrei() < 1 ? 'Einen Meisterpunkt gibt es für jede neue Generation deiner Zucht.' : G.landFrei() < 1 ? 'Dafür fehlt eine halbe Parzelle Bauland.' : G.s.money < G.meisterPreis() ? 'Dafür reichen deine Taler nicht.' : ''; };
+  G.meisterBau = k => { const e = G.meisterCheck(k); if (e) return e; G.pay(G.meisterPreis(), 'Ausbau'); const m = G.genS().m; m[k] = (m[k] || 0) + 1; G.log(`${D.build[k].name}: Meisterstufe ${m[k]}.`); return { ok: true, l: m[k] }; };
+  const shrink = G.shrink; G.shrink = k => { const o = shrink(k); if (typeof o !== 'string' && G.s.gen?.m[k]) delete G.s.gen.m[k]; return o; };
+  const next = G.next; G.next = () => { G.genS(); const ev = next(), X = G.genS(), h = G.s.horses.filter(h => eigen(h) && G.age(h) < 1).sort((a, b) => b.gen - a.gen)[0]; if (h && h.gen > X.g) { X.g = h.gen; X.L.push(neu(h)); X.L = X.L.slice(-40); G.s.rep += 2 * h.gen; ev.push({ k: 'gen', g: h.gen, id: h.id }); } return ev; };
+  // Ziele für die lange Strecke
+  D.goals.push(['gen3', 'Die dritte Generation aus eigener Zucht', 800, s => (s.gen?.g || 0) >= 3], ['w10', '10 Wünsche erfüllen', 1500, s => s.count.orders >= 10], ['gna5', 'Fünf Pferden einen schönen Lebensabend schenken', 1000, s => (s.retired || []).filter(r => r.l && !r.l.pet).length >= 5], ['win50', '50 Turniersiege', 3000, s => s.count.wins >= 50], ['gen5', 'Die fünfte Generation aus eigener Zucht', 2500, s => (s.gen?.g || 0) >= 5], ['mei1', 'Die erste Meisterstufe', 1000, s => Object.keys(s.gen?.m || {}).length > 0], ['hal3', 'Drei Spezialhallen besitzen', 3000, s => (s.hallen || []).length >= 3],
+    ['w40', '40 Wünsche erfüllen', 6000, s => s.count.orders >= 40], ['rar8', 'Acht verschiedene Raritäten züchten', 10000, s => (s.dex.r || []).length >= 8], ['win200', '200 Turniersiege', 8000, s => s.count.wins >= 200], ['gen10', 'Die zehnte Generation aus eigener Zucht', 10000, s => (s.gen?.g || 0) >= 10], ['br24', 'Alle Rassen im Zuchtbuch', 10000, s => D.breeds.every(b => s.dex.b.includes(b.id))], ['hal5', 'Alle fünf Spezialhallen besitzen', 8000, s => (s.hallen || []).length >= 5], ['mei10', 'Zehn Meisterstufen', 15000, s => Object.values(s.gen?.m || {}).reduce((a, b) => a + b, 0) >= 10], ['gen15', 'Die fünfzehnte Generation aus eigener Zucht', 20000, s => (s.gen?.g || 0) >= 15]);
+})(Game);
+if (typeof module !== 'undefined') module.exports = Game;
