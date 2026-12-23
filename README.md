@@ -42,6 +42,7 @@ Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zus�
 - **Nachbarn:** Freundschaften wachsen durch Besuche, Geschenke, Hilfe und das jährliche Hoffest und lassen nach, wenn man sich nicht kümmert. Freunde geben Rabatt, packen mit an und leihen Zuchtpferde umsonst. Mit genau einem engen Freund kann man eine Zuchtgemeinschaft gründen.
 - **Jungpferde:** Unter drei Jahren gibt es keinen Reiter, sondern Bodenarbeit, ab zwei Jahren auch Freispringen und Freilaufen.
 - **Dranbleiben:** Was ein Pferd ein ganzes Jahr nicht übt, lässt danach langsam nach, Kondition schneller als Gelerntes. Ein Rest bleibt immer, und Zurückholen geht leichter als neu lernen. Bis 85 % hält auch das Autotraining ein Pferd in Übung, für die Spitzenform darüber trainiert oder startet man selbst.
+- **Langzeitwünsche:** Nachbarn suchen ein besonderes Pferd und lassen dir drei bis fünf Jahre Zeit, etwa eine bestimmte Rasse in einer bestimmten Farbe mit einer Mindeststärke. Je schwieriger, desto höher die Belohnung. Zur Annahme gibt es eine Anzahlung, höchstens drei gehen gleichzeitig.
 - **Gasttrainer:** Zu Beginn jeder Jahreszeit bietet ein Trainer mit zufälligem Fach seinen Besuch an, für eine feste Gebühr und ein bis fünf Pferde, im Schnitt drei. Du sagst Ja oder Nein und wählst die Pferde aus.
 - **Spezialhallen:** Dressur-, Spring-, Fahr-, Lauf- und Jungpferdehalle, höchstens zwei auf dem Hof. Sie verbessern Training und Turnierleistung in ihrer Sparte, und das Training findet sichtbar in der Halle statt.
 - **Fotos und Album:** Über die Kamera beim Pferd Fotos machen, frei drehen und zoomen, ins Album kleben, speichern oder teilen. Das Album bleibt auf dem Gerät und gehört nicht zum Spielstand.
@@ -84,6 +85,7 @@ Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zus�
 | `js/bilder.js` | Vorschaubilder für Ausrüstung und Hofausstattung |
 | `js/gasttrainer.js` | Gasttrainer zu Beginn jeder Jahreszeit |
 | `js/dranbleiben.js` | Nachlassen ohne Übung |
+| `js/langwunsch.js` | Langzeitwünsche der Nachbarn |
 | `js/gnadenhof.js` | Gnadenhof und Besuche |
 | `js/hallen.js`, `js/halle3d.js` | Spezialhallen: Wirkung, Gebäude und Innenräume |
 | `js/foto.js` | Fotos und Album |
