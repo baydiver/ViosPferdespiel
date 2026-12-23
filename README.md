@@ -44,7 +44,8 @@ Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zus�
 - **Dranbleiben:** Was ein Pferd ein ganzes Jahr nicht übt, lässt danach langsam nach, Kondition schneller als Gelerntes. Ein Rest bleibt immer, und Zurückholen geht leichter als neu lernen. Bis 85 % hält auch das Autotraining ein Pferd in Übung, für die Spitzenform darüber trainiert oder startet man selbst.
 - **Wünsche:** Nachbarn suchen bestimmte Pferde, kurzfristig, mittelfristig oder über drei bis fünf Jahre. Jede Jahreszeit kommen neue. Was man nicht annimmt, ist danach wieder weg. Bezahlt wird nur bei Erfolg, je schwieriger, desto mehr. Am meisten lohnt sich, was zum eigenen Hof passt.
 - **Gasttrainer:** Zu Beginn jeder Jahreszeit bietet ein Trainer mit zufälligem Fach seinen Besuch an, für eine feste Gebühr und ein bis fünf Pferde, im Schnitt drei. Du sagst Ja oder Nein und wählst die Pferde aus.
-- **Spezialhallen:** Dressur-, Spring-, Fahr-, Lauf- und Jungpferdehalle, höchstens zwei auf dem Hof. Sie verbessern Training und Turnierleistung in ihrer Sparte, und das Training findet sichtbar in der Halle statt.
+- **Bauland:** Jedes Gebäude braucht Fläche, größere Stufen mehr. Neue Parzellen werden nach und nach teurer. Im Winter finden nur so viele Pferde Platz in den Hallen, wie sie fassen.
+- **Spezialhallen:** Dressur-, Spring-, Fahr-, Lauf- und Jungpferdehalle. Jede weitere kostet mehr und braucht Bauland. Sie verbessern Training und Turnierleistung in ihrer Sparte, und das Training findet sichtbar in der Halle statt.
 - **Fotos und Album:** Über die Kamera beim Pferd Fotos machen, frei drehen und zoomen, ins Album kleben, speichern oder teilen. Das Album bleibt auf dem Gerät und gehört nicht zum Spielstand.
 - **Jahreswertung:** Neun Gestüte sammeln übers Jahr Punkte bei Turnieren, Körungen und in der Zucht. Zum Jahreswechsel gibt es Siegerehrung, Preisgeld und Pokale.
 - **Ausritt:** Unter Pflege geht es ins Gelände, mit drei zufälligen Begegnungen und Entscheidungen. Je nach Jahreszeit wartet Bach, Apfelbaum, Neuschnee oder eine Galoppwiese. Auch Distanzritte führen durch den Wald.
@@ -88,6 +89,7 @@ Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zus�
 | `js/wissen.js` | Fakten, Sprichwörter, Stallsprüche und Tipps |
 | `js/wuensche.js` | Wünsche der Nachbarn |
 | `js/gnadenhof.js` | Gnadenhof und Besuche |
+| `js/bauland.js` | Bauland und Hallenplätze |
 | `js/hallen.js`, `js/halle3d.js` | Spezialhallen: Wirkung, Gebäude und Innenräume |
 | `js/foto.js` | Fotos und Album |
 | `js/klang.js`, `js/toene.js` | Geräusche und die verpackten Aufnahmen |
