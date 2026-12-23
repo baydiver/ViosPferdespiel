@@ -1,5 +1,5 @@
 /* Macht das Spiel als App ohne Internet spielbar: Mit Netz kommt immer die neueste Fassung, sonst die zuletzt geladene. */
-const CACHE = 'pferde', FILES = ['./', 'css/style.css', 'manifest.webmanifest', 'img/icon-192.png', 'img/icon-512.png', ...['three.min', 'ink', 'horse3d', 'data', 'pets', 'genetics', 'game', 'wunsch', 'bilder', 'world', 'toene', 'klang', 'ui'].map(n => `js/${n}.js`)];
+const CACHE = 'pferde', FILES = ['./', 'css/style.css', 'manifest.webmanifest', 'img/icon-192.png', 'img/icon-512.png', ...['three.min', 'ink', 'horse3d', 'data', 'pets', 'genetics', 'game', 'wunsch', 'ausritt', 'bilder', 'world', 'gelaende', 'toene', 'klang', 'ui'].map(n => `js/${n}.js`)];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
