@@ -40,6 +40,7 @@ Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zus�
 - **Kraft:** Sie wächst mit Wohnhaus, Stallstiefeln, Hofquad, Hoflader, Erfahrung und Freunden. Ein Tipp auf den Blitz zeigt, woher sie kommt und was noch möglich ist.
 - **Nachbarn:** Freundschaften wachsen durch Besuche, Geschenke, Hilfe und das jährliche Hoffest und lassen nach, wenn man sich nicht kümmert. Freunde geben Rabatt, packen mit an und leihen Zuchtpferde umsonst. Mit genau einem engen Freund kann man eine Zuchtgemeinschaft gründen.
 - **Jungpferde:** Unter drei Jahren gibt es keinen Reiter, sondern Bodenarbeit, ab zwei Jahren auch Freispringen und Freilaufen.
+- **Ausritt:** Unter Pflege geht es ins Gelände, mit drei zufälligen Begegnungen und Entscheidungen. Je nach Jahreszeit wartet Bach, Apfelbaum, Neuschnee oder eine Galoppwiese. Auch Distanzritte führen durch den Wald.
 - **Stallüberblick:** Pferde filtern, sortieren und als Liebling markieren. „Vergleichen“ stellt zwei Pferde nebeneinander, auch ein eigenes und ein Angebot vom Markt.
 - **Wunschfohlen:** Farbe, Zeichnung, Stärke oder Rasse festlegen, und das Spiel zeigt die besten Paarungen mit Chance in Prozent. Kommt das Wunschfohlen zur Welt, steigt das Ansehen.
 - **Gezielt suchen:** Nach Rasse, Stärke, Farbe und Geschlecht suchen, für Kauf, Auktion, Deckhengste und Leihstuten. Das Gesuch bleibt bestehen, bis du es löschst. Neue Angebote gibt es je Bereich einmal pro Jahreszeit umsonst, danach für eine steigende Gebühr.
@@ -70,6 +71,7 @@ Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zus�
 | `js/horse3d.js` | Pferdemodell, Fell und Bewegungen |
 | `js/pets.js` | Hunde und Katzen: Körper, Fell, Bewegungen |
 | `js/wunsch.js` | Wunschfohlen: beste Paarungen für Farbe, Stärke und Rasse |
+| `js/ausritt.js`, `js/gelaende.js` | Ausritt: Begegnungen und Waldlandschaft |
 | `js/bilder.js` | Vorschaubilder für Ausrüstung und Hofausstattung |
 | `js/klang.js`, `js/toene.js` | Geräusche und die verpackten Aufnahmen |
 | `js/world.js` | Hof, Gebäude, Wetter, Turnierplatz, Kamera |
