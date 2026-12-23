@@ -61,18 +61,22 @@ D.patterns = ['Schimmel', 'Stichelhaar', 'Schecke', 'Volltiger', 'Schabrackentig
 D.rarity = { Mushroom: 1.3, Palomino: 1.15, Buckskin: 1.12, Cremello: 1.3, Perlino: 1.3, 'Smoky Cream': 1.35, Mausfalbe: 1.15, Dunalino: 1.3, Dunskin: 1.25, Rauchfalbe: 1.35, 'Gold-Champagner': 1.35, 'Amber-Champagner': 1.35, 'Classic-Champagner': 1.4, 'Ivory-Champagner': 1.6, Silberbrauner: 1.2, Silberrappe: 1.25, Silberfalbe: 1.45, Lichtfuchs: 1.05, Schecke: 1.08, Volltiger: 1.18, Schabrackentiger: 1.12, 'Weißtiger': 1.25, Locken: 1.12, Metallglanz: 1.2, 'Blaue Augen': 1.2, Stichelhaar: 1.08, Silberbuckskin: 1.4, 'Silber-Rauchrappe': 1.35, 'Splash-Schecke': 1.25, Sabino: 1.08, Sabinoweiß: 1.35, Rahmenschecke: 1.2 };
 D.disc = {
   schau: { name: 'Zuchtschau', w: { ext: .55, gang: .3, nerv: .15 }, info: 'Richter bewerten Körperbau und Gang. Ab Landesebene gibt es die Prämierung.', gait: 'trot', v: 2.8, cues: ['Vortraben', 'Halten', 'Aufrichten', 'Mustern', 'Verbeugung'] },
-  springen: { name: 'Springen', w: { spr: .65, nerv: .2, tempo: .15 }, n: { ausd: .4, zug: .4, gang: .2 }, info: 'Fünf Hindernisse, null Fehler ist das Ziel.', gait: 'canter', v: 6, ride: true, cues: ['Steilsprung', 'Oxer', 'Mauer', 'Triplebarre', 'Schlusssprung'] },
+  springen: { name: 'Springen', w: { spr: .65, nerv: .2, tempo: .15 }, n: { ausd: .4, zug: .4, gang: .2 }, info: 'Zehn Hindernisse, null Fehler ist das Ziel.', gait: 'canter', v: 6, ride: true, cues: ['Steilsprung', 'Oxer', 'Mauer', 'Triplebarre', 'Schlusssprung'] },
   dressur: { name: 'Dressur', w: { gang: .65, nerv: .25, ext: .1 }, n: { zug: .5, ausd: .5 }, info: 'Lektionen auf den Punkt reiten.', gait: 'trot', v: 2.2, ride: true, cues: ['Passage', 'Piaffe', 'Traversale', 'Pirouette', 'Levade'] },
   fahren: { name: 'Kutschefahren', w: { zug: .45, nerv: .3, gang: .25 }, n: { ausd: .55, tempo: .45 }, info: 'Mit der Kutsche durch enge Kegeltore. Die Stunde der Kaltblüter.', gait: 'trot', v: 3.1, drive: true, cues: ['Anfahren', 'Kegeltor', 'Slalom', 'Engstelle', 'Schlusstor'] },
   rennen: { name: 'Galopprennen', w: { tempo: .7, ausd: .3 }, n: { nerv: .55, zug: .45 }, info: 'Der Schnellste gewinnt.', gait: 'canter', v: 9, ride: true, cues: ['Start', 'Anziehen', 'Innenbahn', 'Endspurt', 'Zielgerade'] },
   distanz: { name: 'Distanzritt', w: { ausd: .7, nerv: .2, tempo: .1 }, n: { gang: .55, zug: .45 }, info: 'Kräfte einteilen und durchhalten.', gait: 'trot', v: 3.6, ride: true, cues: ['Anreiten', 'Rhythmus', 'Tränke', 'Anstieg', 'Ankunft'] },
   fohlen: { name: 'Fohlenschau', w: { ext: .6, gang: .4 }, info: 'Für Jungpferde unter zwei Jahren.', gait: 'trot', v: 2, cues: ['Vortraben', 'Halten', 'Schauen', 'Hüpfer', 'Schlussbild'], young: true }
 };
+// Was gleich kommt: der letzte Eintrag steht immer am Schluss, die anderen wechseln sich ab. Etikett und Szene fragen beide hier nach
+D.cueAt = (L, i, n) => L.length === n ? L[i] : i === n - 1 ? L[L.length - 1] : L[i % (L.length - 1)];
+// Hindernisse: Art und Name. Jeder Parcours wird neu gemischt, der Schlusssprung bleibt am Ende
+D.hindernis = { kreuz: 'Kreuzsprung', steil: 'Steilsprung', oxer: 'Oxer', mauer: 'Mauer', tripel: 'Triplebarre', wasser: 'Wassergraben', planken: 'Plankensprung', gatter: 'Gatter', birke: 'Birkenoxer', schluss: 'Schlusssprung' };
 /* Jungpferde unter drei Jahren tragen noch keinen Reiter: Übungen vom Boden aus. ab = Alter in Jahreszeiten, lead = eine Person führt */
 D.hand = {
   nerv: { n: 'Vertrauensübungen', t: 'Plane, Ball und Flatterband kennenlernen', ab: 4, gait: 'walk', v: 1.3, lead: 1, cues: ['Plane', 'Flatterband', 'Großer Ball', 'Schirm', 'Loben'] },
   ext: { n: 'Führen und Aufstellen', t: 'Höflich mitgehen, ruhig stehen', ab: 4, gait: 'trot', v: 2.3, lead: 1, cues: ['Antreten', 'Halten', 'Aufstellen', 'Vortraben', 'Loben'] },
-  ausd: { n: 'Spaziergang ins Gelände', t: 'Ohne Reiter die Welt entdecken', ab: 4, gait: 'walk', v: 1.6, lead: 1, cues: ['Losgehen', 'Baumstamm', 'Pfütze', 'Hügel', 'Heimweg'] },
+  ausd: { n: 'Spaziergang ins Gelände', t: 'Ohne Reiter die Welt entdecken', ab: 4, gait: 'walk', v: 1.6, lead: 1, cues: ['Losgehen', 'Baumstamm', 'Pfütze', 'Engstelle', 'Heimweg'] },
   gang: { n: 'Stangenarbeit an der Hand', t: 'Taktgefühl für lockere Bewegungen', ab: 8, gait: 'trot', v: 2.3, lead: 1, cues: ['Stange', 'Im Takt', 'Stange', 'Schwung', 'Loben'] },
   spr: { n: 'Freispringen', t: 'Kleine Sprünge ganz ohne Reiter', ab: 8, gait: 'canter', v: 6, free: 1, cues: ['Kreuzsprung', 'Steilsprung', 'Oxer', 'Mauer', 'Schlusssprung'] },
   tempo: { n: 'Freilaufen', t: 'Sich in der Bahn austoben', ab: 8, gait: 'canter', v: 5.2, free: 1, cues: ['Angaloppieren', 'Lange Seite', 'Wendung', 'Strecken', 'Auslaufen'] },
