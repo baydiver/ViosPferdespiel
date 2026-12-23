@@ -198,6 +198,7 @@ D.dogs = [
   { k: 'dackel', n: 'Dackel', h: .25, leg: .52, bulk: .45, ear: 'hang', fur: .05, sn: .75, tail: .2, coats: [['rot', '#7d4a2e', '#96633f', 'hell'], ['schwarz mit Loh', '#1f1a1a', '#a0602f', 'loh']] },
   { k: 'jack', n: 'Jack Russell', h: .30, leg: .9, bulk: .4, ear: 'kipp', fur: .1, sn: .45, tail: .1, coats: [['weiß mit braunem Kopf', '#f3efe6', '#9a5a2c', 'platte'], ['weiß mit schwarzem Kopf', '#f3efe6', '#2a2426', 'platte']] },
   { k: 'schaefer', n: 'Schäferhund', h: .61, leg: 1, bulk: .55, ear: 'steh', fur: .5, sn: .65, tail: .9, coats: [['schwarz mit Loh', '#2a2422', '#a08058', 'sattel'], ['grau gewolkt', '#6f665c', '#a99d8a', 'sattel']] },
+  { k: 'spitz', n: 'Deutscher Großspitz', h: .46, leg: .96, bulk: .55, ear: 'spitz', fur: 1, sn: .16, tail: 1, coats: [['schwarz', '#332e34', '#332e34', 'uni'], ['weiß', '#f3f0e8', '#f3f0e8', 'uni'], ['schwarz-weiß gescheckt', '#f3f0e8', '#1f1b1e', 'platte']] },
   { k: 'misch', n: 'Mischling', h: .44, leg: .95, bulk: .5, ear: 'kipp', fur: .55, sn: .5, tail: .7, coats: [['braun mit weißer Brust', '#7a4a2a', '#f1ebe0', 'collie'], ['sandfarben', '#c2a074', '#e6d3b0', 'hell'], ['schwarz mit Loh', '#231d1d', '#9c6132', 'loh'], ['gestromt', '#5f452f', '#2b2320', 'streif'], ['weiß gefleckt', '#f0ebe1', '#8a5a34', 'platte']] }
 ];
 // Katzenfarben: Glückskatze und Schildpatt gibt es nur bei Kätzinnen, rote Katzen sind meistens Kater, weil Rot auf dem X-Chromosom liegt
