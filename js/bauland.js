@@ -18,7 +18,7 @@ if (typeof require !== 'undefined' && typeof Game === 'undefined') { globalThis.
   const hc = G.hallCheck; G.hallCheck = k => hc(k) || zuKlein(G.landHalle(k));
 
   // --- Hallenplätze im Winter: Reithalle 5 oder 7, jede Spezialhalle 3 oder 5
-  G.hallPlatz = () => [0, 5, 7][G.on('halle') || 0] + G.hallen().reduce((a, h) => a + [0, 3, 5][h.l], 0);
+  G.hallPlatz = () => (G.on('halle') ? [0, 5, 7][G.s.build.halle] + (G.meisterLv?.('halle') || 0) : 0) + G.hallen().reduce((a, h) => a + [0, 3, 5][h.l], 0);
   const wer = () => G.s.hplatz?.t === G.s.turn ? G.s.hplatz.L : []; G.hallVoll = () => wer().length;
   G.innen = h => !!G.on('halle') && (!h || wer().includes(h.id) || wer().length < G.hallPlatz());
   G.halleRein = h => { const S = G.s; if (S.turn % 4 !== 3 || !G.on('halle')) return; if (S.hplatz?.t !== S.turn) S.hplatz = { t: S.turn, L: [] }; const L = S.hplatz.L; if (!L.includes(h.id) && L.length < G.hallPlatz()) L.push(h.id); };
