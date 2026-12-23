@@ -60,7 +60,7 @@ Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zus�
 - **Ausrüstung:** Sättel, Geschirr, Halfter, Decken und Schutz je Pferd in vier Größen, dazu Ausstattung für den Hof, Anhänger und Kutschen. Kutschfahrten bringen Geld, ein farblich passendes Gespann besonders viel.
 - **Rassen** unterscheiden sich in Körperbau und Eignung. Kaltblüter ziehen gut und springen schlecht, Vollblüter sind schnell und ziehen schlecht.
 - **Zeit:** Das Spiel beginnt im Frühling von Jahr 0. Jede Runde ist eine Jahreszeit, vier sind ein Jahr. Stuten tragen rund elf Monate, rossen im Winter nicht, und Fohlen bleiben ein halbes Jahr bei der Mutter.
-- **Spielhilfe:** Erklärungen stehen hinter dem Fragezeichen oben im Bildschirm und gesammelt im Spielmenü. Kurze Tipps kommen am Ende von Training, Pflege und Turnier.
+- **Spielhilfe:** Erklärungen stehen hinter dem Fragezeichen oben im Bildschirm und gesammelt im Spielmenü. Am Ende von Training, Pflege und Turnier steht etwas Wissenswertes: nachgeprüfte Fakten über Pferde und Rassen, alte Sprichwörter, selbst gereimte Stallsprüche und nur ab und zu ein Tipp.
 - **Takt:** Der Kreis liegt um das Pferd, getippt wird aufs Pferd, im Training und im Turnier je zehnmal. Er zieht sich mal schneller, mal langsamer zusammen (orange heißt schnell, blau langsam), auch die Pausen wechseln. Am Anfang der Ausbildung und auf dem Dorffest geht es ruhig zu, kurz vor dem Höchstwert und in der Weltklasse wird es schnell, unruhig und genau.
 - **Bewegung:** Das Pferd bleibt immer in der Bildmitte. Im Galopp und auf der Distanz wird die Landschaft mit jeder perfekten Serie schneller und verwischt, ein verpasster Takt bremst abrupt. Reißt eine Stange oder fällt ein Ball, zeigt es eine kurze Zeitlupe.
 - **Training** besteht aus zehn Aufgaben. Lauter gute Treffer bringen 78 % Fortschritt, fünf perfekte und fünf gute 100 %. In einer Serie bringt jeder weitere perfekte Treffer mehr als der vorige: fünf in Folge ergeben 110 %, zehn 150 %. Ohne Mitmachen gibt es nichts. Autotraining kostet eine Kleinigkeit statt Kraft und bringt 50 %.
@@ -85,6 +85,7 @@ Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zus�
 | `js/bilder.js` | Vorschaubilder für Ausrüstung und Hofausstattung |
 | `js/gasttrainer.js` | Gasttrainer zu Beginn jeder Jahreszeit |
 | `js/dranbleiben.js` | Nachlassen ohne Übung |
+| `js/wissen.js` | Fakten, Sprichwörter, Stallsprüche und Tipps |
 | `js/langwunsch.js` | Langzeitwünsche der Nachbarn |
 | `js/gnadenhof.js` | Gnadenhof und Besuche |
 | `js/hallen.js`, `js/halle3d.js` | Spezialhallen: Wirkung, Gebäude und Innenräume |
