@@ -244,6 +244,8 @@ D.land = {
   B1: { n: 'Bachwiese', r: [-4.8, 4.1, 7, 20], c: 600, nb: ['A1', 'B2'] }, B2: { n: 'Apfelwiese', r: [4.1, 13, 7, 20], c: 800, need: 'B1', nb: ['A2', 'B1', 'C'] },
   C: { n: 'Langer Schlag', r: [13, 27, 7, 20], c: 1400, need: 'B2', nb: ['B2'] }, D: { n: 'Koppel am Weg', r: [-24, -10.5, 9, 20], c: 1000, nb: [] }
 };
+// Weidefläche in m²: Der Lageplan ist verkleinert gezeichnet. Mit Faktor 80 kommen auf ein Pferd rund 3.500 m², wenn drei auf einer Parzelle stehen
+D.weideM2 = k => { const [a, b, c, d] = D.land[k].r; return Math.round((b - a) * (d - c) * 80 / 100) * 100; };
 // Futter: f Kostenfaktor
 D.feeds = {
   heu: { n: 'Heu und Gras', i: 'Die solide Grundlage für jedes Pferd.', f: 1 }, hafer: { n: 'Hafer und Kraftfutter', i: 'Training +8 %. Macht aber unruhig und begünstigt Hufrehe.', f: 1.35 }, mash: { n: 'Warmes Mash', i: 'Erholung +7 je Jahreszeit, gut für den Bauch.', f: 1.45 },
