@@ -208,6 +208,11 @@ D.dirs = ['dressur', 'springen', 'fahren'];
 D.classes = [[.88, 'S'], [.70, 'M'], [.50, 'L'], [.30, 'A'], [.12, 'E'], [0, 'roh']];
 /* Verletzungen und Krankheiten: Name, Pause in Jahreszeiten (0 = nur diese), Tierarztkosten, Häufigkeit, Erklärung.
    ab: erst ab dieser Müdigkeit, x: Umstände, die es wahrscheinlicher machen. */
+// Sehr selten bei Training und Turnier: heilt gut aus, aber Sport geht danach nicht mehr
+D.schwer = [
+  { n: 'Sehnenriss', t: 'Mit viel Ruhe heilt das gut aus, hält aber keine Belastung im Sport mehr aus.' }, { n: 'Fesselträgerschaden', t: 'Im Alltag wird man später nichts merken, für Sprünge und Rennen reicht es nicht mehr.' },
+  { n: 'Gelenkverletzung', t: 'Das Gelenk bleibt etwas steif. Gemütliche Runden sind genau richtig.' }, { n: 'Rückenverletzung', t: 'Weide, Bewegung und leichte Ausritte tun gut, Leistungssport nicht mehr.' }
+];
 D.injury = [
   { n: 'Verspannter Rücken', d: 0, c: 60, w: 5, t: 'Massage und ein paar ruhige Wochen.' }, { n: 'Hufgeschwür', d: 1, c: 90, w: 4, x: 'hart', t: 'Wird geöffnet und verbunden, dann heilt es gut.' }, { n: 'Prellung', d: 0, c: 45, w: 4, t: 'Kühlen und schonen.' },
   { n: 'Muskelzerrung', d: 1, c: 120, w: 4, t: 'Braucht Schrittführen statt Training.' }, { n: 'Sehnenreizung', d: 1, c: 190, w: 3, ab: 30, x: 'fund', t: 'Ein Warnzeichen für zu viel Belastung.' }, { n: 'Sehnenschaden', d: 2, c: 440, w: 2, ab: 60, x: 'fund', scar: 1, t: 'Langwierig. Das Bein bleibt etwas empfindlicher.' }

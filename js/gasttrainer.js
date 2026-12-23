@@ -19,7 +19,7 @@ if (typeof require !== 'undefined' && typeof Game === 'undefined') globalThis.Ga
   // Anzahl der Pferde: 1 bis 5, um 3 herum glockenförmig (vier Münzwürfe plus eins)
   const zahl = () => 1 + [0, 0, 0, 0].reduce(a => a + (rnd() < .5 ? 1 : 0), 0);
   // Wer mitmachen darf. Richtungen erst ab drei Jahren, Jungpferde nur, was sie vom Boden aus schon üben dürfen
-  G.gastWhy = (h, k) => h.guest ? 'Leihpferd' : h.away ? 'verliehen' : h.unfit ? 'nicht mehr reitbar' : G.isIll(h) ? 'krank' : G.age(h) < G.YOUNG ? 'noch zu klein' : G.isHand(h) && !G.handKeys(h).includes(k) ? 'noch zu jung' : h.preg && h.preg.due - G.s.turn <= 1 ? 'kurz vor der Geburt' : G.fat(h) >= G.TIRED ? 'erschöpft' : '';
+  G.gastWhy = (h, k) => h.guest ? 'Leihpferd' : h.away ? 'verliehen' : h.unfit ? 'Freizeitpferd' : G.isIll(h) ? 'krank' : G.age(h) < G.YOUNG ? 'noch zu klein' : G.isHand(h) && !G.handKeys(h).includes(k) ? 'noch zu jung' : h.preg && h.preg.due - G.s.turn <= 1 ? 'kurz vor der Geburt' : G.fat(h) >= G.TIRED ? 'erschöpft' : '';
   const wert = (h, k) => DIR(k) ? G.showA(h, k) : G.lvl(h, k);
   /* Wirkung: schließt gut die Hälfte der Lücke bis zum Höchstwert, so viel wie mehrere sehr gute eigene Einheiten, ohne Kraft und Energie zu kosten */
   const lernen = (h, k) => { const up = (s, f) => { h.tr[s] = +cl(h.tr[s] + (1.02 - h.tr[s]) * f, 0, 1).toFixed(4); }; if (DIR(k)) { h.edu ||= {}; h.edu[k] = +Math.min(G.eduCap(h, k), G.edu(h, k) + (G.eduCap(h, k) - G.edu(h, k)) * .50).toFixed(4); for (const s in D.disc[k].w) up(s, .45 * Math.min(1, D.disc[k].w[s] + .25)); } else up(k, .55); };

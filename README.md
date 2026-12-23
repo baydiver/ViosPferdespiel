@@ -33,7 +33,8 @@ Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zus�
 - **Wetter:** Jede Jahreszeit bringt ein anderes, von der Hitzewelle bis zum Matschwinter. Es wirkt auf Gras, Erholung, Training, Gesundheit, Besucher und den Turnierboden. Die Vorhersage stimmt meistens, Vorsorge mildert die Nachteile.
 - **Hofhund und Stallkatze** kommen aus dem Tierheim, haben Charakter und eigenes Aussehen (Glückskatzen gibt es nur bei Kätzinnen). Hunde bewachen Tor und Sattelkammer und lernen Tricks, Katzen halten Mäuse vom Futter fern.
 - **Spielmenü** (Zahnrad oben): Spielstand als Datei oder Code sichern und laden, neu starten, den vorherigen Hof zurückholen, umbenennen, Ton.
-- **Rückschläge:** Koliken, frühe Todesfälle, Pferde, die nur noch als Beisteller leben können, und Schäden an den Anlagen. Versicherung, Reparaturen, Kredit und Rückbau helfen.
+- **Rückschläge:** Koliken, Krankheiten, Verletzungen und Schäden an den Anlagen kommen vor. Versicherung, Reparaturen, Kredit und Rückbau helfen. Sehr selten, bei aktiven Pferden mit rund 1,5 % im Jahr, ist eine Verletzung bei Training oder Turnier so schwer, dass ein Pferd nur noch Freizeitpferd sein kann. Müde Pferde trifft es öfter.
+- **Gnadenhof:** Pferde sterben hier nicht. Ab 18 Jahren und als Freizeitpferd dürfen sie auf den Gnadenhof, mit 25 ziehen sie von selbst um. Dort kann man sie besuchen, und manchmal kommt Post.
 - **Anlagen** bauen aufeinander auf, manche brauchen zuerst eine andere.
 - **Weiden:** Land kaufen und verkaufen, Parzellen ruhen lassen, nachsäen. Benachbarte offene Parzellen werden zu einer großen Weide, mit einem Zaun dazwischen bleiben es getrennte Weiden. Jedes Pferd kann einer Weide zugeteilt werden, zum Beispiel Hengste und Stuten getrennt. Jede Weide wird für sich abgegrast. Gutes Gras spart Futter und hilft bei der Erholung.
 - **Geräusche:** Hufe klappern im Takt der Gangart, der Hund bellt freundlich, die Katze schnurrt, dazu gelegentlich Vögel, Wind, Regen oder ein fernes Wiehern. Im Spielmenü gibt es getrennte Regler für Effekte und Hintergrund.
@@ -83,6 +84,7 @@ Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zus�
 | `js/bilder.js` | Vorschaubilder für Ausrüstung und Hofausstattung |
 | `js/gasttrainer.js` | Gasttrainer zu Beginn jeder Jahreszeit |
 | `js/dranbleiben.js` | Nachlassen ohne Übung |
+| `js/gnadenhof.js` | Gnadenhof und Besuche |
 | `js/hallen.js`, `js/halle3d.js` | Spezialhallen: Wirkung, Gebäude und Innenräume |
 | `js/foto.js` | Fotos und Album |
 | `js/klang.js`, `js/toene.js` | Geräusche und die verpackten Aufnahmen |
