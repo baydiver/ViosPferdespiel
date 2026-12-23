@@ -169,7 +169,8 @@ Ink.Pipeline = class {
     // Viertelbild: Lichtschein (o) und weichgezeichneter Hintergrund (o1, mit Gewicht)
     this.mDn = M(`uniform sampler2D tC,tN;uniform vec2 uR;uniform float uNear;void main(){vec2 e=1./uR;vec3 c=vec3(0.);vec4 b=vec4(0.);for(int i=0;i<4;i++){vec2 u=v+(vec2(i&1,i>>1)*2.-1.)*e;vec3 q=min(texture(tC,u).rgb,vec3(6.));float d=1./max(texture(tN,u).w,1e-3),k=smoothstep(uNear,uNear*2.6,d);c+=q*smoothstep(.75,1.7,dot(q,vec3(.3,.5,.2)));b+=vec4(q,1.)*(k+1e-4);}o=vec4(c*.25,1.);o1=b*.25;}`, { tC: T(), tN: T(), uR: V2(), uNear: { value: 20 } }, 1);
     this.mBl = M(`uniform sampler2D tC,tN;uniform vec2 uD;void main(){const float W[5]=float[](.227,.194,.121,.054,.016);vec4 a=texture(tC,v)*W[0],b=texture(tN,v)*W[0];for(int i=1;i<5;i++){vec2 q=uD*float(i);a+=(texture(tC,v+q*1.9)+texture(tC,v-q*1.9))*W[i];b+=(texture(tN,v+q*.85)+texture(tN,v-q*.85))*W[i];}o=a;o1=b;}`, { tC: T(), tN: T(), uD: V2() }, 1);
-    this.mat = M(`uniform sampler2D tC,tN,tA,tG,tB;uniform vec2 uR;uniform float uPx,uNear,uAO,uBrush,uFrame,uFx;
+    this.mat = M(`uniform sampler2D tC,tN,tA,tG,tB;uniform vec2 uR;uniform float uPx,uNear,uAO,uBrush,uFrame,uFx,uSpd;uniform vec4 uFok;
+      bool pferd(vec2 q,float z){vec2 m=(q-uFok.xy)*vec2(uR.x/uR.y,1.)/uFok.z;return z<uFok.w&&dot(m,m)<1.;}
       ${Ink.noise}
       ${Ink.lin}
       vec3 cen;
@@ -185,6 +186,7 @@ Ink.Pipeline = class {
        vec2 e=uPx/uR,px=v*uR/uPx; float fw=smoothstep(7.,30.,1./max(texture(tN,v).w,1e-3)); vec2 wob=(texture(uNz,vec3(px*.10,1.)/64.).rg-.5)*1.1*uBrush*fw; vec2 u=v+wob*e;
        vec4 n=texture(tN,v); float d=1./max(n.w,1e-3); vec3 raw=uFx>.5?smoothEdge(v,1./uR):texture(tC,v).rgb,c=uBrush>.5?mix(raw,brush(u,e),mix(.28,.80,fw)):raw; // In der Nähe bleiben die Formen klar, der Pinselstrich wächst mit der Entfernung
        float ao=uAO>.5?texture(tA,v).r:1.; vec3 aoc=mix(vec3(.16,.12,.17),vec3(1.),ao); c*=mix(aoc,vec3(1.),smoothstep(30.,70.,d)*.8);
+       if(uSpd>.01&&!pferd(v,d)){float L=uSpd*(.012+.34/max(d,4.)),j=fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.0671,.00584))))-.5,ws=0.;vec3 a=vec3(0.);for(int i=-4;i<=4;i++){vec2 q=v+vec2((float(i)+j)*.25*L,0.);if(pferd(q,1./max(texture(tN,q).w,1e-3)))continue;a+=min(texture(tC,q).rgb,vec3(6.));ws+=1.;}if(ws>0.)c=mix(c,a/ws,smoothstep(0.,.2,uSpd));} // Fahrtwind: die Landschaft verwischt
        // hauchzarte Kante in der eigenen Farbe, nur wo etwas Nahes vor etwas Fernem steht
        float D=0.;for(int k=0;k<4;k++){vec2 s=vec2(k==0?1.:k==1?-1.:0.,k==2?1.:k==3?-1.:0.)*e*.9;float z=1./max(texture(tN,u+s).w,1e-3);D=max(D,z-d);} c*=1.-.26*smoothstep(.05,.30,D/max(d,1.)*3.)*smoothstep(34.,8.,d);
        vec4 far=texture(tB,v); float k=smoothstep(uNear,uNear*2.6,d); c=mix(c,far.rgb/max(far.a,1e-4),k*.9*step(1e-3,far.a));
@@ -193,7 +195,7 @@ Ink.Pipeline = class {
        float l=dot(c,vec3(.3,.55,.15)); c=mix(vec3(l),c,.96); c=mix(c,c*c*(3.-2.*c),.24); c+=mix(vec3(-.006,.0,.018),vec3(.014,.006,-.014),smoothstep(.15,.85,l));
        float pig=vn(vec3(px*.020,3.))*.6+vn(vec3(px*.062,7.))*.4,g=vn(vec3(px*.8,px.x*.31))-.5; c*=1.+(pig-.5)*.045*uBrush+g*.022;
        vec2 q=v-.5; c*=1.-uFrame*dot(q,q)*.30; o=vec4(c,1.);
-      }`, { tC: T(), tN: T(), tA: T(), tG: T(), tB: T(), uNz: Ink.nz, uR: V2(), uPx: { value: 1 }, uNear: { value: 20 }, uAO: { value: 1 }, uBrush: { value: 1 }, uFrame: { value: 1 }, uFx: { value: 0 } });
+      }`, { tC: T(), tN: T(), tA: T(), tG: T(), tB: T(), uNz: Ink.nz, uR: V2(), uPx: { value: 1 }, uNear: { value: 20 }, uAO: { value: 1 }, uBrush: { value: 1 }, uFrame: { value: 1 }, uFx: { value: 0 }, uSpd: { value: 0 }, uFok: { value: new THREE.Vector4(.5, .5, .2, 15) } });
     this.quad = new THREE.Scene(); this.q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mat); this.q.frustumCulled = false; this.quad.add(this.q);
   }
   rt(key, w, h, multi = 0, samples = 0, depth = false) {
