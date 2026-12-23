@@ -205,7 +205,20 @@ if (typeof require !== 'undefined' && typeof Game === 'undefined') globalThis.Ga
     ['Der Holsteiner Meteor gewann mit Fritz Thiedemann bei drei Olympischen Spielen Medaillen. In Kiel steht er bis heute, aus Bronze.', 'holsteiner'],
     ['Dass es die spanischen Pferde noch gibt, liegt auch an Mönchen: Die Kartäuser züchteten sie seit dem 15. Jahrhundert.', 'pre'],
     ['In der Königlichen Reitschule von Jerez gibt es eine berühmte Vorführung. Sie heißt: Wie die andalusischen Pferde tanzen.', 'pre'],
-    ['In Studien konnten viele Reiter mit Pferdeallergie nach und nach auf Curly Horses reiten. Woran das liegt, wird noch erforscht.', 'curly']
+    ['In Studien konnten viele Reiter mit Pferdeallergie nach und nach auf Curly Horses reiten. Woran das liegt, wird noch erforscht.', 'curly'],
+    ['Die Ohren der Marwari biegen sich nach innen. Spitzt das Pferd sie, können sich die Spitzen berühren.', 'marwari'],
+    ['Alle Morgan-Pferde gehen auf einen einzigen Hengst zurück. Er hieß Figure und wurde 1789 geboren.', 'morgan'],
+    ['Mit den Criollos Mancha und Gato ritt Aimé Tschiffely ab 1925 von Buenos Aires bis in die USA. Sie waren rund drei Jahre unterwegs.', 'criollo'],
+    ['Konik ist Polnisch und heißt einfach: Pferdchen.', 'konik'],
+    ['Das Wort Mustang kommt vom spanischen mesteño. So nannte man Vieh, das niemandem gehörte.', 'mustang'],
+    ['Der Lusitano ist nach Lusitanien benannt. So hieß Portugal zur Zeit der Römer.', 'lusitano'],
+    ['In der Camargue hüten Reiter auf weißen Pferden schwarze Stiere. Man nennt sie Gardians.', 'camargue'],
+    ['Exmoor-Ponys haben kräftige Lider mit hellem Rand. Züchter nennen das Krötenaugen, sie halten Regen und Schnee ab.', 'exmoor'],
+    ['Clydesdales heißen nach dem Tal des Flusses Clyde in Schottland. Dort zogen sie Kohle und Pflüge.', 'clyde'],
+    ['Der Belgier Brooklyn Supreme wog rund 1.450 Kilo, so viel wie ein Auto.', 'belgier'],
+    ['Paso Fino bedeutet feiner Schritt. Bei Prüfungen laufen die Pferde über ein Holzbrett, damit man jeden Hufschlag hört.', 'paso'],
+    ['Quarter Horses mit zu viel Weiß durften früher nicht ins Stutbuch. Ihre Freunde gründeten deshalb einen eigenen Verband, so entstand das Paint Horse.', 'paint'],
+    ['Graf Anton Günther von Oldenburg war im 17. Jahrhundert für seine Pferde berühmt. Auf sie gehen die Oldenburger zurück.', 'oldenburg']
   ];
   const ALT = ['Einem geschenkten Gaul schaut man nicht ins Maul. Am Gebiss erkennt man nämlich sein Alter.', 'Das Glück der Erde liegt auf dem Rücken der Pferde.', 'Das Pferd, das den Hafer verdient, bekommt ihn nicht.', 'Das Auge des Herrn macht das Vieh fett.', 'Man soll das Pferd nicht beim Schwanz aufzäumen.', 'Immer langsam mit den jungen Pferden!', 'Man hat schon Pferde vor der Apotheke kotzen sehen. In Wahrheit können sie das gar nicht.',
     'Mit guten Freunden kann man Pferde stehlen.', 'Wer gut schmiert, der gut fährt.', 'Übung macht den Meister.', 'Es ist noch kein Meister vom Himmel gefallen.', 'Kräht der Hahn auf dem Mist, ändert sich das Wetter, oder es bleibt, wie es ist.', 'Ist der Mai kühl und nass, füllt es dem Bauern Scheun und Fass.', 'Abendrot, Schönwetterbot. Morgenrot, Schlechtwetter droht.', 'Wenn Schwalben niedrig fliegen, werden wir Regen kriegen.', 'Regnet es am Siebenschläfertag, es noch sieben Wochen regnen mag.'];
