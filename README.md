@@ -85,6 +85,7 @@ Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zus�
 | `js/pets.js` | Hunde und Katzen: Körper, Fell, Bewegungen |
 | `js/wunsch.js` | Wunschfohlen: beste Paarungen für Farbe, Stärke und Rasse |
 | `js/ausritt.js`, `js/gelaende.js` | Ausritt: Begegnungen und Waldlandschaft |
+| `js/platz.js` | Dressurviereck und Fahrplatz: Lektionen, Fahraufgaben, Wege |
 | `js/liga.js` | Jahreswertung der Gestüte |
 | `js/bilder.js` | Vorschaubilder für Ausrüstung und Hofausstattung |
 | `js/gasttrainer.js` | Gasttrainer zu Beginn jeder Jahreszeit |

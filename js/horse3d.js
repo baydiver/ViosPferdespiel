@@ -370,12 +370,12 @@ const Horse3D = (() => {
   const JH = [[-.24, -.60, .08, 0, -1.0, -1.35], [-.08, -.46, .30, 0, -1.15, -1.5], [.08, -.26, .46, 0, -1.05, -1.3], [.24, -.02, .44, 0, -.8, -.95], [.42, .20, .26, 0, -.5, -.5], [.64, .46, .08, 0, -.15, -.1]];
   function airKey(K, t) { const pick = i => K.map(k => [k[0], k[i]]); return [1, 2, 3, 4, 5].map(i => key(pick(i), t)); }
 
-  /* v in m/s. opt: w Drehrate, jump Sekunden zum Scheitelpunkt oder null, T/ph erzwungener Takt */
+  /* v in m/s, rückwärts negativ. opt: vz Tempo seitwärts (nach rechts), bend Stellung im Hals, lead Handgalopp 1 oder -1, w Drehrate, jump Sekunden zum Scheitelpunkt oder null, T/ph erzwungener Takt */
   function animate(h, dt, v = 0, opt = {}) {
-    const g = h.g, sc = h.scale, K = h.K, b = h.bones, J = K.J, vm = v / sc, w = opt.w || 0, jt = opt.jump ?? null, turn = Math.abs(w) * .62, spd = Math.abs(vm) + turn; h.t += dt; const t = h.t;
+    const g = h.g, sc = h.scale, K = h.K, b = h.bones, J = K.J, vm = v / sc, w = opt.w || 0, vq = (opt.vz || 0) / sc, tausch = opt.lead < 0 ? 1 : 0, jt = opt.jump ?? null, turn = Math.abs(w) * .62, spd = Math.hypot(vm, vq) + turn; h.t += dt; const t = h.t;
     const walkG = GN.includes(h.gait) ? h.gait : 'walk'; let gs = 0; for (const n of GN) { g[n] += ((walkG === n ? 1 : 0) - g[n]) * (dt ? Math.min(1, dt * 4.5) : 0); } if (!GN.some(n => g[n] > .001)) g[walkG] = 1; for (const n of GN) gs += g[n]; const ws = GN.map(n => g[n] / gs);
     const moving = spd > .06; h.mv += ((moving ? 1 : 0) - h.mv) * Math.min(1, dt * 5); g.graze += ((h.gait === 'graze' ? 1 : 0) - g.graze) * Math.min(1, dt * 1.7); const mv = h.mv, gz = ss(0, 1, g.graze); h.kehl.value.z = gz;
-    const P = { td: [0, 0, 0, 0], b: 0, T: 0, l0: 0, l1: 0, kn: 0, sink: 0 }; GN.forEach((n, i) => { const q = GAIT[n], a = ws[i]; if (!a) return; for (let k = 0; k < 4; k++) P.td[k] += q.td[k] * a; P.b += q.b * a; P.T += q.T(spd) * a; P.l0 += q.lift[0] * a; P.l1 += q.lift[1] * a; P.kn += q.kn * a; P.sink += q.sink * a; });
+    const P = { td: [0, 0, 0, 0], b: 0, T: 0, l0: 0, l1: 0, kn: 0, sink: 0 }; GN.forEach((n, i) => { const q = GAIT[n], a = ws[i]; if (!a) return; for (let k = 0; k < 4; k++) P.td[k] += q.td[tausch && i > 1 ? k ^ 1 : k] * a; P.b += q.b * a; P.T += q.T(spd) * a; P.l0 += q.lift[0] * a; P.l1 += q.lift[1] * a; P.kn += q.kn * a; P.sink += q.sink * a; });
     const boost = 1 + h.act * (h.rear ? 0 : .9); P.T = opt.T || Math.min(P.T * (1 + h.act * .10), 1.12 * (1 - .30 * K.foal) / (Math.max(.05, spd) * P.b)); if (opt.ph !== undefined) h.ph = opt.ph; else if (moving) h.ph = (h.ph + dt / P.T) % 1; const ph = h.ph, stride = vm * P.T;
     if (O.onStep && dt) { if (jt !== null && jt > -.64 && jt < .74) { if (h.jt0 !== undefined) for (const [q, s] of [[.43, 1.3], [.49, 1.15], [.64, 1], [.69, .9]]) if (h.jt0 < q && jt >= q) O.onStep(h, s, spd); h.jt0 = jt; } else { h.jt0 = undefined; if (moving && mv > .35 && h.ph0 !== undefined) for (let k = 0; k < 4; k++) if ((ph - P.td[k] + 2) % 1 < (h.ph0 - P.td[k] + 2) % 1 - .5) O.onStep(h, k < 2 ? 1 : .88, spd); } h.ph0 = ph; }
 
@@ -400,7 +400,7 @@ const Horse3D = (() => {
     const heel = (th, r = .062) => [r - r * C(th) - .080 * S(th), -r * S(th) + .080 * C(th) - .080]; // Abrollen über die Zehe
     for (let i = 0; i < 4; i++) {
       const f = h.ft[i], fore = i < 2, L = fore ? h.F : h.H, sg = i % 2 ? -1 : 1, x0 = L.co[0], cx = (fore ? -.035 : .045) * (1 - .8 * wt * mv), zo = fore ? 0 : sg * mv * (wt * .085 + wc * .07 + wg * .12 + ww * .015) * (1 + K.foal * .35), S2 = stride * P.b / 2; let p = ((ph - P.td[i]) % 1 + 1) % 1;
-      const stand = gz > .5 && fore ? (i ? -.13 : .17) * (1 - h.gz.pitch * 3.4) : f.st, vxl = (-vm - w * sg * K.zl) * dt; if (f.on) { f.x += vxl; f.z += w * (x0 + f.x) * dt; }
+      const stand = gz > .5 && fore ? (i ? -.13 : .17) * (1 - h.gz.pitch * 3.4) : f.st, vxl = (-vm - w * sg * K.zl) * dt; if (f.on) { f.x += vxl; f.z += (w * (x0 + f.x) - vq) * dt; }
       const airborne = rr > .05 && fore, S2l = cx + S2, forced = jt !== null && jt >= JP.off[i] && jt < JP.land[i];
       let X, Y, th = 0, tp = 0, kap = 0;
       if (forced) {
@@ -417,12 +417,13 @@ const Horse3D = (() => {
       if (f.reared && !airborne) { f.reared = false; f.on = true; f.x = f.st; }
       if (!forced && !airborne) {
         const grab = () => { f.on = false; f.u = 0; f.fx = f.x; f.fz = f.z; f.lth = f.th; f.ltp = f.tp; f.y0 = f.ly || 0; };
-        if (moving) { if (f.on && p >= P.b && p < .97) { grab(); f.step = false; } else if (f.step) { f.fx = f.x - (f.hx = 0); f.fz = f.z; f.lth = f.th; f.ltp = f.tp; f.y0 = f.ly || 0; f.u = 0; f.step = false; } }
+        const weit = Math.abs(f.x - cx) > Math.abs(S2) + .17 || Math.abs(f.z) > .26; // Beim Wechsel der Gangart kann ein Huf sein Abheben verpassen, dann hebt er jetzt ab
+        if (moving) { if (f.on && (p >= P.b && p < .97 || weit)) { grab(); f.step = false; } else if (f.step) { f.fx = f.x - (f.hx = 0); f.fz = f.z; f.lth = f.th; f.ltp = f.tp; f.y0 = f.ly || 0; f.u = 0; f.step = false; } }
         else if (f.on && swing === 0 && !rr && (Math.abs(f.x - stand) > .085 || Math.abs(f.z) > .04)) { grab(); f.step = true; swing++; } else if (!f.on && !f.step) { grab(); f.hx = 0; f.step = true; }
         if (f.on) { const u = !moving ? .4 : p > .9 ? 0 : p / P.b, ld = moving ? S(Math.PI * cl(u)) * mv : 0, off = moving ? ss(cl(.52 + P.b * .45), 1, u) * mv : 0, rest = !moving && i > 1 && rx > .35 ? ss(.35, .7, rx) * (S(t * .06 + 2) > 0 === (i === 2) ? 1 : 0) : 0; f.rs = (f.rs || 0) + (rest - (f.rs || 0)) * Math.min(1, dt * 1.6);
           th = -.62 * off - .52 * f.rs; tp = P.sink * ld - .46 * off * 1 - .30 * f.rs; const q = heel(th); X = x0 + f.x + q[0] + f.rs * .05; Y = L.co[1] + q[1]; f.th = th; f.tp = tp; f.y = q[1]; f.hx = q[0]; }
         else { const dur = (1 - P.b) * P.T, want = p >= P.b ? (p - P.b) / (1 - P.b) : 1; f.u = f.step ? Math.min(1, f.u + dt / .42) : Math.min(Math.max(want, f.u), f.u + dt / dur * (want - f.u > .12 ? 1.9 : 1.25)); const u = f.u, late = p < P.b ? vm * P.T * p : 0;
-          const tx = f.step ? stand : cx + S2 - late, tz = f.step ? 0 : w * x0 * -P.T * P.b / 2; f.tz = tz; const m = f.step ? 0 : -vm * dur * .5, e = hermite(f.fx + (f.hx || 0), m, tx, m, 1, u), lift = f.step ? .055 : (fore ? P.l0 : P.l1) * boost * cl(.45 + spd * .55), bell = Math.pow(S(Math.PI * Math.pow(u, fore ? .82 : .78)), 1.25);
+          const tx = f.step ? stand : cx + S2 - late, tz = f.step ? 0 : (vq - w * x0) * P.T * P.b / 2; f.tz = tz; const m = f.step ? 0 : -vm * dur * .5, e = hermite(f.fx + (f.hx || 0), m, tx, m, 1, u), lift = f.step ? .055 : (fore ? P.l0 : P.l1) * boost * cl(.45 + spd * .55), bell = Math.pow(S(Math.PI * Math.pow(u, fore ? .82 : .78)), 1.25);
           if (u >= 1) { f.on = true; f.step = false; }
           X = x0 + e; f.z = mix(f.fz, tz, ss(0, 1, u)); const y0 = (f.y0 || 0) * (1 - ss(0, .45, u)); Y = L.co[1] + y0 + lift * bell; const k = f.step || !moving ? .45 : 1; f.x = e; if (f.on) { Y = L.co[1]; }
           f.y = f.on ? 0 : f.y; th = key([[0, f.lth || 0], [.28, -1.15 * k], [.62, -.55 * k], [.86, .05], [1, 0]], u); tp = key([[0, f.ltp || 0], [.26, -.95 * k], [.60, -.45 * k], [.86, .10], [1, .04]], u); f.th = th; f.tp = tp; kap = fore ? (f.step ? .5 : P.kn * Math.min(1.35, boost) * cl(.4 + spd * .6)) * Math.pow(S(Math.PI * cl(u * 1.12)), 1.1) : 0; }
@@ -434,7 +435,7 @@ const Horse3D = (() => {
 
     // Rumpf, Hals, Kopf, Ohren, Schweif
     b[0].position.set(Rw[0], Rw[1], 0); b[0].rotation.set(roll, 0, pitch); b[1].rotation.set((h.ft[2].rs || 0) * .035 - (h.ft[3].rs || 0) * .035, 0, pel);
-    const bend = cl(w * .22, -.3, .3) * mv; h.yaw += (bend - h.yaw) * Math.min(1, dt * 2.5); const q = h.gz.n; b[2].rotation.set(0, glance * .10 + h.yaw * .6, n1 * .55 + q[0] * gz); b[31].rotation.set(0, glance * .10 + h.yaw * .5, n1 * .45 + q[1] * gz); b[3].rotation.set(0, glance * .10 + h.yaw * .4, n2 + q[2] * gz); b[4].rotation.set(0, glance * .10, n3 + q[3] * gz); b[5].rotation.set(0, glance * .14 + h.yaw * .3 + S(t * .4) * .10 * gz, hp);
+    const bend = cl(w * .22 + (opt.bend || 0), -.42, .42) * mv; h.yaw += (bend - h.yaw) * Math.min(1, dt * 2.5); const q = h.gz.n; b[2].rotation.set(0, glance * .10 + h.yaw * .6, n1 * .55 + q[0] * gz); b[31].rotation.set(0, glance * .10 + h.yaw * .5, n1 * .45 + q[1] * gz); b[3].rotation.set(0, glance * .10 + h.yaw * .4, n2 + q[2] * gz); b[4].rotation.set(0, glance * .10, n3 + q[3] * gz); b[5].rotation.set(0, glance * .14 + h.yaw * .3 + S(t * .4) * .10 * gz, hp);
     const flick = (a, o) => Math.pow(Math.max(0, S(t * a + o)), 24); b[29].rotation.set(0, -.25 * flick(.9, 1), .10 * S(t * .5) + .35 * flick(1.1, 4) - .28 * mv * (wg + wc * .3)); b[30].rotation.set(0, .25 * flick(.8, 3), .10 * S(t * .43 + 2) + .35 * flick(.7, 0) - .28 * mv * (wg + wc * .3));
     h.U.uBlink.value = flick(.77, 2) > .86 || flick(1.31, 5) > .92 ? 1 : 0;
     const T = h.tail, run = mv * (wt * .22 + wc * .55 + wg * .95) + (jt !== null ? .25 : 0) + rr * .1, sway = S(t * 1.7) * (.05 + .20 * Math.max(0, S(t * .41)) ** 2) + roll * 4, st = 42, dm = 6.5; for (let k = 0, n = Math.max(1, Math.ceil(dt / .017)), d = dt / n; k < n; k++) { T.vz += ((-run - T.z) * st - T.vz * dm - (y - (h.y0 ?? y)) / Math.max(dt, .008) * 3.2 * 0) * d; T.z += T.vz * d; T.vx += ((sway - T.x) * st * .6 - T.vx * dm) * d; T.x += T.vx * d; }
