@@ -30,6 +30,8 @@ const Klang = (() => {
   return { start, setup, get vol() { return vol; }, set(v) { on = v; if (ac) v ? ac.resume() : ac.suspend(); }, sleep(h) { if (ac && on) h ? ac.suspend() : ac.resume(); },
     setVol(k, v) { vol[k] = cl(+v || 0, 0, 100); if (bus[k]) bus[k].gain.value = level(k) * (k === 'bg' ? still : 1); },
     ton(f, d = .25, v = .1, w = 'triangle', at = 0) { if (!start()) return; const t = ac.currentTime + at, g = G(0, bus.fx), o = ac.createOscillator(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.type = w; o.frequency.value = f; o.connect(g); o.start(t); o.stop(t + d + .05); },
+    // Anschlag von Stange, Kegel und Ball, aus den echten Aufnahmen auf hartem Boden
+    klack(k, v = 1) { const [n, s, z] = { stange: [2, 1.7, .95], boden: [1, 1.1, 2.4], kegel: [1, 1.2, 1.2], ball: [1, .45, .7] }[k] || [1, 1, 1]; for (let i = 0; i < n; i++) huf(s * v * (i ? .6 : 1), 'weg', z * (i ? 1.3 : 1), { at: i * .07 }); },
     huf, wiehern: einmal('wiehern', 1.5, wiehern), schnauben: einmal('schnauben', 3, (v = 1) => clip('schnauben', { v, rate: rnd(.96, 1.08) })), kauen: einmal('kauen', 2, kauen), schnurr: einmal('schnurr', 2.5, schnurr), hecheln: einmal('hecheln', 1, hecheln), donner: einmal('donner', 3, (v = 1) => clip('donner', { v: v * 1.6, to: 'bg', rate: rnd(.85, 1.05) })),
     // Hund: große bellen tiefer, kleine heller; Katze: zwei Stimmen
     wuff: einmal('wuff', .7, (size = .5, v = 1, kurz) => clip(size < .42 ? 'welpe' : 'bellen', { v, rate: cl((size < .42 ? .34 : .56) / size, .82, 1.25), len: kurz ? .5 : 0 })), miau: einmal('miau', .8, (v = 1) => clip(Math.random() < .6 ? 'miau1' : 'miau2', { v, rate: rnd(.94, 1.1) })),
