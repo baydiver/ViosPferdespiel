@@ -96,7 +96,7 @@ Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zus�
 | `js/bauland.js` | Bauland und Hallenpl채tze |
 | `js/hallen.js`, `js/halle3d.js` | Spezialhallen: Wirkung, Geb채ude und Innenr채ume |
 | `js/foto.js` | Fotos und Album |
-| `js/klang.js`, `js/toene.js` | Ger채usche und die verpackten Aufnahmen |
+| `js/klang.js`, `js/toene.js` | Ger채usche und die verpackten Aufnahmen, die erst nach dem Start nachgeladen werden |
 | `js/world.js` | Hof, Geb채ude, Wetter, Turnierplatz, Kamera |
 | `js/ui.js` | Oberfl채che, Dialoge, Speichern |
 | `js/three.min.js` | three.js r160 (MIT-Lizenz) |
