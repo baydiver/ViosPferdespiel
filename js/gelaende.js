@@ -12,7 +12,7 @@
     set = { parts, gr, g2, uni, on: 0 };
   }
   // Gelände an- oder ausschalten
-  W.trail = on => { const a = W.kit.arena; if (!on && !set) return; if (!set) build(); if (set.on === on) return; set.on = on; for (const p of [...set.parts, set.gr, set.g2]) p.visible = !!on; for (const g of a.wrap.flat()) g.visible = !on; for (const o of a.people) o.visible = !on; for (const u of set.uni) u.value = on ? 2 : 1; };
+  W.trail = on => { if (on && !Neu.on('ausritt')) return; const a = W.kit.arena; if (!on && !set) return; if (!set) build(); if (set.on === on) return; set.on = on; for (const p of [...set.parts, set.gr, set.g2]) p.visible = !!on; for (const g of a.wrap.flat()) g.visible = !on; for (const o of a.people) o.visible = !on; for (const u of set.uni) u.value = on ? 2 : 1; };
   W.trailAt = x => { if (!set?.on) return; set.parts.forEach((p, k) => p.position.x = k * 30 - 15 + 120 * Math.round((x - k * 30) / 120)); const b = Math.round(x / 50) * 50; set.gr.position.x = b; set.g2.position.x = b + (x > b ? 50 : -50); };
 
   // ---------- Was unterwegs auftaucht ----------

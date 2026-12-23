@@ -74,6 +74,7 @@ Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zus�
 | `js/pets.js` | Hunde und Katzen: Körper, Fell, Bewegungen |
 | `js/wunsch.js` | Wunschfohlen: beste Paarungen für Farbe, Stärke und Rasse |
 | `js/ausritt.js`, `js/gelaende.js` | Ausritt: Begegnungen und Waldlandschaft |
+| `js/neu.js` | Liste der Neuerungen mit Schalter |
 | `js/liga.js` | Jahreswertung der Gestüte |
 | `js/bilder.js` | Vorschaubilder für Ausrüstung und Hofausstattung |
 | `js/foto.js` | Fotos und Album |
@@ -86,13 +87,9 @@ Neue Rassen, Gebäude oder Nachbarn lassen sich meist allein in `js/data.js` erg
 
 ## Eine Neuerung zurücknehmen
 
-Jede Neuerung hat einen eigenen Pull Request. Gefällt dir eine nicht, nimmst du nur diese zurück, alles andere bleibt:
+**Im Spiel:** Zahnrad, dann **Neuerungen**. Dort lässt sich jede neue Funktion einzeln aus- und wieder einschalten. Der Spielstand bleibt erhalten.
 
-1. Auf GitHub oben **Pull requests** öffnen und auf **Closed** tippen.
-2. Die Neuerung auswählen und unten auf **Revert** tippen.
-3. Den neuen Pull Request mit **Create pull request** anlegen und mit **Merge pull request** bestätigen.
-
-Nach ein bis zwei Minuten ist das Spiel wieder ohne diese Neuerung online. Dein Spielstand bleibt erhalten. Im Browser klappt das auch auf dem Handy.
+**Für alle Geräte und dauerhaft:** Jede Neuerung hat einen eigenen Pull Request. Bei den neuesten genügt auf GitHub unter **Pull requests → Closed** der Knopf **Revert**, danach **Create pull request** und **Merge pull request**. Bei älteren, auf denen schon weitere aufbauen, meldet GitHub oft einen Konflikt. Dann hilft Claude: „Nimm die Neuerung X zurück“ genügt.
 
 ## Tonquellen
 
