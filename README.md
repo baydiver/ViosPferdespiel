@@ -40,6 +40,7 @@ Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zus�
 - **Kraft:** Sie wächst mit Wohnhaus, Stallstiefeln, Hofquad, Hoflader, Erfahrung und Freunden. Ein Tipp auf den Blitz zeigt, woher sie kommt und was noch möglich ist.
 - **Nachbarn:** Freundschaften wachsen durch Besuche, Geschenke, Hilfe und das jährliche Hoffest und lassen nach, wenn man sich nicht kümmert. Freunde geben Rabatt, packen mit an und leihen Zuchtpferde umsonst. Mit genau einem engen Freund kann man eine Zuchtgemeinschaft gründen.
 - **Jungpferde:** Unter drei Jahren gibt es keinen Reiter, sondern Bodenarbeit, ab zwei Jahren auch Freispringen und Freilaufen.
+- **Stallüberblick:** Pferde filtern, sortieren und als Liebling markieren. „Vergleichen“ stellt zwei Pferde nebeneinander, auch ein eigenes und ein Angebot vom Markt.
 - **Wunschfohlen:** Farbe, Zeichnung, Stärke oder Rasse festlegen, und das Spiel zeigt die besten Paarungen mit Chance in Prozent. Kommt das Wunschfohlen zur Welt, steigt das Ansehen.
 - **Gezielt suchen:** Nach Rasse, Stärke, Farbe und Geschlecht suchen, für Kauf, Auktion, Deckhengste und Leihstuten. Das Gesuch bleibt bestehen, bis du es löschst. Neue Angebote gibt es je Bereich einmal pro Jahreszeit umsonst, danach für eine steigende Gebühr.
 - **Markt:** Wer in einem Jahr sehr viele Pferde abgibt, drückt seine eigenen Preise.
