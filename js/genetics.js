@@ -29,7 +29,10 @@ const Gen = (() => {
     const mum = (avg(dam.q.h) - avg(sire.q.h)) * .05; // Die Mutter bestimmt die Größe stärker: kleine Stuten bekommen kleinere Fohlen
     for (const k of D.shape) { const s = k === 'h' ? 2 : k === 'stand' ? 0 : .035; f.q[k] = [a.q[k], b.q[k]].map(v => k === 'h' ? cl(v + mum + gauss(s), 80, 195) : cl(v + gauss(s))); }
     const mixed = sire.breed !== dam.breed;
-    for (const k of SK) f.st[k] = [[a, sire], [b, dam]].map(([gm, p]) => { let v = gm.st[k]; if (rnd() < care * .5) v = Math.max(...p.st[k]); return cl(v + gauss(4.5) + 1.2 + (mixed ? 1.3 : 0) - inb * 14, 5, 99.5); });
+    /* Rückkehr zur Mitte: Je außergewöhnlicher eine Anlage schon ist, desto eher liegt das Fohlen etwas darunter. So geht es über viele Generationen voran,
+       das eine perfekte Pferd gibt es aber nicht. */
+    const mitte = v => v > 68 ? Math.pow((v - 68) / 10, 1.6) * 1.05 : 0;
+    for (const k of SK) f.st[k] = [[a, sire], [b, dam]].map(([gm, p]) => { let v = gm.st[k]; if (rnd() < care * .5) v = Math.max(...p.st[k]); return cl(v + gauss(4.5) + 1.2 + (mixed ? 1.3 : 0) - inb * 14 - mitte(v), 5, 99.5); });
     return Object.assign(f, marks(), lineage(sire, dam));
   }
   function lineage(s, d) {
