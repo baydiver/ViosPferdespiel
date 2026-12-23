@@ -354,7 +354,7 @@ const World = (() => {
       if (t === 5) add(G2, cyl(.19, .23, 2.6, 12).rotateZ(Math.PI / 2), M('#7a5a3c', { frag: WOODY }), x, .19, 1.75, SH);
       if (t === 6) { const p = add(G2, new T3.CircleGeometry(1, 26).rotateX(-Math.PI / 2), Ink.mat({ color: '#8fb6c8', unlit: true, frag: 'c=mix(c,vec3(.93,.97,1.),smoothstep(.62,.74,vn(vec3(vW.x*2.4,vW.z*5.,uT*.3)))*.6);' }), x, .018, .1); p.scale.set(1.05, 1, .95); }
       if (t === 7) for (const z of [-2.2, 2.0]) shrub(G2, x, .42, z, .42, ['#6f9a55', '#f4c542', '#d5476a'], SH); }); Ink.bake(G2, SH); }
-  W.hit = (i, q, gap) => { if (!run) return; run.hit[i] = q; run.cueT = run.t; if (run.cones && q < .3) { const b = run.cones[i][Math.random() < .5 ? 0 : 1]; b.go = run.t + run.hs[0].car.len * .55 / run.v; } if (run.jump && q < .3) run.drop[i] = cl(1.02 - run.bars[i].h / run.s0, 0, .42); if (gap) run.hs.slice(1).forEach((h, j) => h.to = gap[j] || 0); else if (run.race || run.disc === 'distanz') run.hs[0].to += (q - .45) * 1.5; arena.cheer = Math.max(arena.cheer, q); };
+  W.hit = (i, q, gap) => { if (!run) return; run.hit[i] = q; run.cueT = run.t; if (run.cones && q < .3) { const b = run.cones[i][Math.random() < .5 ? 0 : 1]; b.go = run.t + run.hs[0].car.len * .55 / run.v; } if (run.jump && q < .3) run.drop[i] = cl(1.02 - run.bars[i].h / run.s0, 0, .42); if (gap) run.hs.slice(1).forEach((h, j) => h.to = gap[j] || 0); arena.cheer = Math.max(arena.cheer, q); };
   W.stopRun = () => { W.indoor?.(null); run?.free?.(); W.trail?.(0); if (run) { run.hs.forEach(h => { h.m.dispose(); if (h.m.rd) Ink.unbake(h.m.obj); }); run = null; Ink.unbake(arena.dyn); arena.dyn.clear(); } cur = 'yard'; fixAt = null; W.focus(focus); };
   W.runTime = () => run ? run.t : 0; W.cueList = () => run ? run.cues : [];
   function tickRun(dt, t) {
@@ -365,7 +365,7 @@ const World = (() => {
     if (r.jump) r.bars.forEach((b, i) => { if (r.drop[i] && !b.fall && r.t > r.apex[i] + .12) { b.fall = 1; b.vy = .6; } if (b.fall) { b.vy -= 9.8 * dt; b.top.position.y += b.vy * dt; const fl = -(b.h - .05); if (b.top.position.y < fl) { b.top.position.y = fl; b.vy *= -.28; b.roll = (b.roll ?? 1.5) * .6; } b.top.position.x += dt * (b.roll ?? 1.5); } });
     if (r.cones) for (const P of r.cones) for (const b of P) { if (b.go && !b.f && r.t > b.go) { b.f = 1; b.vx = .9; b.vy = .5; b.vz = b === P[0] ? -.7 : .7; } if (b.f) { b.vy -= 9.8 * dt; b.b.position.y += b.vy * dt; if (b.b.position.y < .095) { b.b.position.y = .095; b.vy *= -.45; b.vx *= .985; b.vz *= .985; } b.b.position.x += b.vx * dt; b.b.position.z += b.vz * dt; if (b.b.userData.s) b.b.userData.s.position.copy(b.b.position); } }
     if (r.lead) { r.lead.position.set(r.x + a.m.K.J.head[0] * a.m.scale + .15, 0, a.z - .30 - a.m.K.half * a.m.scale - .25); r.lead.rotation.y = 0; walkP(r.lead, dt, v); if (r.rope) { a.m.bones[5].updateWorldMatrix(true, false); const K = a.m.K, q = V(K.bit[0] - K.J.head[0] - .02, K.bit[1] - K.J.head[1] + .02, -.05).applyMatrix4(a.m.bones[5].matrixWorld), p = V(r.lead.position.x + .20, 1.02, r.lead.position.z + .20), dx = q.clone().sub(p); r.rope.position.copy(p).addScaledVector(dx, .5); r.rope.scale.set(1, dx.length(), 1); r.rope.quaternion.setFromUnitVectors(V(0, 1, 0), dx.normalize()); } }
-    C.tx = r.x + (r.X.drive ? -.7 : 1.2); C.ty = 1.35; C.tz = 0; C.x = C.tx; C.h = C.ty; C.z = 0;
+    C.tx = r.x + (r.X.drive ? 0 : .35); C.ty = 1.35; C.tz = 0; C.x = C.tx; C.h = C.ty; C.z = 0;
   }
 
   // ---------- Kamera ----------
