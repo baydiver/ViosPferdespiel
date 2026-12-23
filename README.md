@@ -40,6 +40,7 @@ Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zus�
 - **Kraft:** Sie wächst mit Wohnhaus, Stallstiefeln, Hofquad, Hoflader, Erfahrung und Freunden. Ein Tipp auf den Blitz zeigt, woher sie kommt und was noch möglich ist.
 - **Nachbarn:** Freundschaften wachsen durch Besuche, Geschenke, Hilfe und das jährliche Hoffest und lassen nach, wenn man sich nicht kümmert. Freunde geben Rabatt, packen mit an und leihen Zuchtpferde umsonst. Mit genau einem engen Freund kann man eine Zuchtgemeinschaft gründen.
 - **Jungpferde:** Unter drei Jahren gibt es keinen Reiter, sondern Bodenarbeit, ab zwei Jahren auch Freispringen und Freilaufen.
+- **Gasttrainer:** Zu Beginn jeder Jahreszeit bietet ein Trainer mit zufälligem Fach seinen Besuch an, für eine feste Gebühr und ein bis fünf Pferde, im Schnitt drei. Du sagst Ja oder Nein und wählst die Pferde aus.
 - **Spezialhallen:** Dressur-, Spring-, Fahr-, Lauf- und Jungpferdehalle, höchstens zwei auf dem Hof. Sie verbessern Training und Turnierleistung in ihrer Sparte, und das Training findet sichtbar in der Halle statt.
 - **Fotos und Album:** Über die Kamera beim Pferd Fotos machen, frei drehen und zoomen, ins Album kleben, speichern oder teilen. Das Album bleibt auf dem Gerät und gehört nicht zum Spielstand.
 - **Jahreswertung:** Neun Gestüte sammeln übers Jahr Punkte bei Turnieren, Körungen und in der Zucht. Zum Jahreswechsel gibt es Siegerehrung, Preisgeld und Pokale.
@@ -77,6 +78,7 @@ Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zus�
 | `js/ausritt.js`, `js/gelaende.js` | Ausritt: Begegnungen und Waldlandschaft |
 | `js/liga.js` | Jahreswertung der Gestüte |
 | `js/bilder.js` | Vorschaubilder für Ausrüstung und Hofausstattung |
+| `js/gasttrainer.js` | Gasttrainer zu Beginn jeder Jahreszeit |
 | `js/hallen.js`, `js/halle3d.js` | Spezialhallen: Wirkung, Gebäude und Innenräume |
 | `js/foto.js` | Fotos und Album |
 | `js/klang.js`, `js/toene.js` | Geräusche und die verpackten Aufnahmen |
