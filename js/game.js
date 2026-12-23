@@ -437,11 +437,8 @@ const Game = (() => {
   G.leave = leave; // für gnadenhof.js
   const fits = (h, c) => (!c.sex || h.sex === c.sex) && (!c.breed || h.breed === c.breed) && (!c.f || Gen.features(h).includes(c.f)) && (!c.hmax || G.cm(h) <= c.hmax) && (!c.hmin || G.cm(h) >= c.hmin) && (!c.stat || G.lvl(h, c.stat) >= c.min) && G.age(h) >= (c.adult ? ADULT : 1);
   G.fits = o => S.horses.filter(h => !h.guest && !h.away && fits(h, o.c));
-  G.orderPrice = (o, h) => rd(Math.max(o.price, G.value(h) * 1.25));
+  G.orderPrice = o => o.price; // Preis steht fest, siehe wuensche.js
   G.deliver = (o, h) => { const p = G.orderPrice(o, h), e = G.sellCheck(h); if (e) return e; leave(h); rivalFrom(h, o.npc); G.pay(-p, 'Pferdeverkauf'); zgShare(h, p, o.npc); npcRel(o.npc, 14, 'Wunsch erfüllt'); S.rep += 5; S.count.orders++; S.orders.splice(S.orders.indexOf(o), 1); G.log(`Wunsch von ${D.npcBy[o.npc].name} erfüllt: ${h.name}.`); return { p }; };
-  function mkOrder() { const N = pick(D.npc), c = {}, r = rnd(); let t; const f = pick(['Palomino', 'Schecke', 'Rappe', 'Buckskin', 'Schimmel', 'Volltiger', 'Lichtfuchs', 'Mausfalbe', 'Silberrappe', 'Cremello', 'Locken', 'Stichelhaar', 'Metallglanz']);
-    if (r < .45) { c.f = f; t = ['Locken', 'Metallglanz', 'Stichelhaar'].includes(f) ? `ein Pferd mit dem Merkmal ${f}` : `ein Pferd in der Farbe ${f}`; } else if (r < .7) { c.breed = N.breeds[0] === '*' ? pick(D.breeds).id : pick(N.breeds); t = `ein Pferd der Rasse ${D.breed[c.breed].name}`; } else if (r < .80) { const w = pick([['max', 115, 'ein Pony bis 115 cm für die Kinder'], ['max', 148, 'ein Pony bis 148 cm'], ['min', 168, 'ein Pferd ab 168 cm']]); c[w[0] === 'max' ? 'hmax' : 'hmin'] = w[1]; c.adult = true; t = w[2]; } else { const s = pick(D.stats); c.stat = s[0]; c.min = Math.round(cl(30 + S.rep * .12 + rnd() * 10, 30, 75)); c.adult = true; t = `ein Pferd mit mindestens ${c.min} ${s[1]}`; }
-    if (rnd() < .3) { c.sex = pick(['s', 'h']); t += c.sex === 's' ? ', am liebsten eine Stute' : ', am liebsten einen Hengst'; } return { id: id(), npc: N.id, c, t, price: rd(ri(900, 1500) + S.rep * 6, 50), until: S.turn + ri(6, 10) }; }
   // Eigener Preis: k 'buy' (Verkauf) oder 'fee' (Decktaxe, Leihgebühr). 0 oder leer = zum Schätzwert
   G.leaseFee = h => rd(150 + G.value(h) * .22, 5); G.est = (h, k) => k === 'buy' ? G.value(h) : h.sex === 'h' ? G.fee(h) : G.leaseFee(h);
   G.setAsk = (h, k, on, v) => { if (h.guest) return 'Das ist ein Leihpferd.'; if (on) { const e = k === 'buy' ? G.sellCheck(h) : G.lendCheck(h); if (e) return e; } h.ask = h.ask || {}; if (k === 'buy') h.forSale = on; else h.offer = on; v = Math.round(+v || 0); if (on && v && v < 5) return 'Der Preis ist zu niedrig.'; if (on && v) h.ask[k] = Math.min(v, 999999); else delete h.ask[k]; return { ok: true }; };
@@ -573,7 +570,7 @@ const Game = (() => {
     }
     if (rnd() < .35) S.feed = cl(S.feed + gauss(.14), .75, 1.4); if (S.turn % 4 === 3) { if (S.feed > 1.12) say('Heu ist knapp, Futter kostet diesen Winter mehr.', 'bad'); else if (S.feed < .9) say('Gute Ernte: Futter ist günstig.', 'good'); }
     if (S.trend && --S.trend.n <= 0) S.trend = null; if (!S.trend && rnd() < .5) { const r = rnd(); S.trend = r < .5 ? { k: 'f', v: pick(['Palomino', 'Schecke', 'Schimmel', 'Volltiger', 'Rappe', 'Buckskin', 'Mausfalbe', 'Locken', 'Stichelhaar']) } : r < .8 ? { k: 'b', v: pick(D.breeds).id } : { k: 's', v: pick(SK) }; S.trend.n = ri(3, 5); say(`Auf dem Markt gerade gefragt: ${G.trendText()}.`, 'good'); }
-    S.orders = S.orders.filter(o => o.until > S.turn); if (S.orders.length < 3 && rnd() < .55) { const o = mkOrder(); S.orders.push(o); say(`${D.npcBy[o.npc].name} sucht ${o.t}.`); }
+    /* Wünsche: siehe wuensche.js */
     market(); for (const [h, a, e] of inquiries()) if (a > e * 1.05) ev.push({ t: `Für ${h.name} hat bei ${a} Talern niemand angefragt. Der Schätzwert liegt bei ${e}.`, k: 'inq' }); if (S.inq.length) ev.push({ t: S.inq.length === 1 ? 'Es gibt eine neue Anfrage zu einem deiner Pferde.' : `Es gibt ${S.inq.length} neue Anfragen zu deinen Pferden.`, k: 'inq' });
     S.horses.forEach(note); S.kraft = G.maxKraft(); S.ran = []; rivalsNext(); G.prune(); return ev;
   };
