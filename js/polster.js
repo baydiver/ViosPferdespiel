@@ -8,7 +8,7 @@ if (typeof require !== 'undefined' && typeof Game === 'undefined') globalThis.Ga
   const NICHT = ['Kredit', 'Rückbau', 'Gestundet', 'Nachbarschaftshilfe', 'Ziele', 'Langzeitwünsche'], MAXS = 3000, HAND = 100;
   // Einnahmen je Jahreszeit im Schnitt des letzten Jahres
   G.einnahmen = () => { const F = G.s.fin.slice(1, 5), b = G.income(); if (!F.length) return b; return Math.max(b, F.reduce((a, f) => a + Object.entries(f.i || {}).reduce((x, [k, v]) => x + (v > 0 && !NICHT.includes(k) ? v : 0), 0), 0) / F.length); };
-  const up = G.upkeep; G.upkeepVoll = up; G.upkeep = () => Math.min(up(), Math.max(40, Math.round(G.einnahmen() * .33)));
+  const up = G.upkeep; G.upkeep = () => Math.min(up(), Math.max(40, Math.round(G.einnahmen() * .33)));
   G.loanMax = () => Math.max(1000, Math.round((1000 + G.einnahmen() * 2.5) / 500) * 500);
   G.repMax = c => Math.max(40, Math.min(c, Math.round(G.einnahmen() * .45 / 5) * 5));
   const next = G.next; G.next = () => { const ev = next(), S = G.s; S.stund ||= 0;

@@ -6,7 +6,7 @@ const Foto = (() => {
   const store = () => { for (; ;) { try { localStorage.setItem(KEY, JSON.stringify(album)); return true; } catch { if (album.length < 2) return false; album.pop(); } } };
   // Aufnahme als Leinwand, lange Seite in Bildpunkten
   function shoot(long = 1500) {
-    const k = World.kit, { T3, Ink } = k, [vw, vh] = k.size, s = Math.min(long / Math.max(vw, vh), 3), w = Math.round(vw * s), h = Math.round(vh * s), rt = new T3.WebGLRenderTarget(w, h), u = k.pipe.mat.uniforms, buf = new Uint8Array(w * h * 4);
+    const k = World.kit, { T3 } = k, [vw, vh] = k.size, s = Math.min(long / Math.max(vw, vh), 3), w = Math.round(vw * s), h = Math.round(vh * s), rt = new T3.WebGLRenderTarget(w, h), u = k.pipe.mat.uniforms, buf = new Uint8Array(w * h * 4);
     u.uFlipY.value = 1; k.pipe.render(k.scene, k.cam, w, h, Math.max(1.2, s), rt, 'foto', 44); u.uFlipY.value = 0; k.ren.readRenderTargetPixels(rt, 0, 0, w, h, buf); rt.dispose();
     for (let i = 3; i < buf.length; i += 4) buf[i] = 255; const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(buf.buffer), w, h), 0, 0); return c; }
   // Rahmen wie bei einem Sofortbild, Ausschnitt 4:3 oder 4:5

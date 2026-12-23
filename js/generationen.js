@@ -9,7 +9,7 @@ if (typeof require !== 'undefined' && typeof Game === 'undefined') { globalThis.
   // Alte Spielstände: Es zählt, was gerade auf dem Hof steht
   G.genS = () => { const S = G.s; if (!S.gen) { S.gen = { g: 0, L: [], m: {} }; for (const h of S.horses.filter(eigen).sort((a, b) => a.born - b.born)) if (h.gen > S.gen.g) { S.gen.L.push(neu(h)); S.gen.g = h.gen; } } return S.gen; };
   const summe = () => Object.values(G.s.gen?.m || {}).reduce((a, b) => a + b, 0);
-  G.meisterLv = k => G.s.gen?.m[k] || 0; G.meister = k => 1 + .1 * (G.s.gen?.m[k] || 0); G.meisterFrei = () => Math.max(0, G.genS().g - 1) - summe(); G.landExtra = summe;
+  G.meisterLv = k => G.s.gen?.m[k] || 0; G.meisterFrei = () => Math.max(0, G.genS().g - 1) - summe(); G.landExtra = summe;
   G.meisterPreis = () => Math.round(6000 * Math.pow(1.22, summe()) / 100) * 100;
   G.meisterCheck = k => { G.genS(); return !G.MEISTER.includes(k) || G.s.build[k] < D.build[k].cost.length ? 'Erst voll ausbauen.' : G.meisterLv(k) >= MAX ? 'Mehr geht nicht.' : G.meisterFrei() < 1 ? 'Einen Meisterpunkt gibt es für jede neue Generation deiner Zucht.' : G.landFrei() < 1 ? 'Dafür fehlt eine halbe Parzelle Bauland.' : G.s.money < G.meisterPreis() ? 'Dafür reichen deine Taler nicht.' : ''; };
   G.meisterBau = k => { const e = G.meisterCheck(k); if (e) return e; G.pay(G.meisterPreis(), 'Ausbau'); const m = G.genS().m; m[k] = (m[k] || 0) + 1; G.log(`${D.build[k].name}: Meisterstufe ${m[k]}.`); return { ok: true, l: m[k] }; };

@@ -3,7 +3,7 @@
    Gespeichert in h.ueb (wann zuletzt geübt), h.eig (wann zuletzt selbst geübt) und h.rost (früherer Höchststand), hängt sich an die Spielregeln an. Ohne Grafik. */
 if (typeof require !== 'undefined' && typeof Game === 'undefined') globalThis.Game = require('./game.js');
 (G => {
-  const SK = Gen.SK, DIRS = D.dirs, KEYS = [...SK, ...DIRS], KOND = ['tempo', 'ausd', 'spr', 'zug'], FREI = 4, BASIS = .25, SPITZE = .85; G.UEBFREI = FREI;
+  const SK = Gen.SK, DIRS = D.dirs, KEYS = [...SK, ...DIRS], KOND = ['tempo', 'ausd', 'spr', 'zug'], FREI = 4, BASIS = .25, SPITZE = .85;
   // Verlust je Jahreszeit und der Anteil vom Höchststand, der immer bleibt
   const weg = k => KOND.includes(k) ? .94 : .965, rest = k => KOND.includes(k) ? .35 : .50;
   const get = (h, k) => G.isDir(k) ? h.edu?.[k] || 0 : h.tr[k], set = (h, k, v) => { if (G.isDir(k)) (h.edu ||= {})[k] = v; else h.tr[k] = v; };
@@ -38,7 +38,7 @@ if (typeof require !== 'undefined' && typeof Game === 'undefined') globalThis.Ga
   const next = G.next; G.next = () => {
     // Krankheit, Verleih, die Zeit vor der Geburt und ein Fohlen bei Fuß zählen nicht als Pause
     const S = G.s; for (const h of S.horses) if (h.ueb && !G.isHand(h) && (h.away || G.isIll(h) || h.preg && h.preg.due - S.turn <= 1 || G.nursing(h))) for (const k of KEYS) { h.ueb[k]++; if (h.eig) h.eig[k]++; }
-    for (const [k, t] of G.rides()) if (t.T) for (const h of t.T) G.geuebt(h, 'fahren');
+    for (const [, t] of G.rides()) if (t.T) for (const h of t.T) G.geuebt(h, 'fahren');
     const ev = next(), L = []; for (const h of S.horses) {
       if (h.guest) continue; if (!h.ueb || G.isHand(h)) { neu(h); continue; } if (h.unfit) continue; h.eig ||= Object.fromEntries(KEYS.map(k => [k, S.turn]));
       const F = G.uebFaellig(h), start = [];
