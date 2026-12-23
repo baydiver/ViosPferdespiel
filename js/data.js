@@ -103,17 +103,17 @@ D.build = {
   haus: { grp: 0, name: 'Wohnhaus', info: 'Gut schlafen und gut essen: Du schaffst in jeder Jahreszeit mehr.', cost: [1300, 4200, 11000], eff: l => l ? `Kraft +${l * 3}` : 'Du wohnst in der Sattelkammer', at: [-31, -2.2, 15] },
   scheune: { grp: 0, name: 'Scheune mit Heulager', info: 'Eigenes Heu macht Futter billiger und schützt vor teuren Wintern.', cost: [900, 3200, 8500], eff: l => l ? `Futter −${l * 12} %` : 'Futter zum Marktpreis', at: [-23, -8, 15] },
   automat: { grp: 0, name: 'Futterautomat', info: 'Füttert und tränkt von allein. Spart Stallhilfen.', cost: [1100, 3800, 9000], eff: l => `versorgt ${l * 5} Pferde`, at: [-19.8, -14, 14] },
-  fuehr: { grp: 0, name: 'Führanlage', info: 'Bewegt Pferde automatisch im Kreis. Niemand muss mehr von Hand führen.', cost: [1600, 5200], eff: l => l ? `bewegt ${l * 6} Pferde, versorgt ${l * 4}` : 'Führen von Hand', at: [-15.5, .5, 16] },
-  weide: { grp: 0, name: 'Weide', info: 'Bessere Wiesen: zufriedene Pferde mit mehr Energie.', cost: [900, 3500], eff: l => `${3 + l} Energie je Jahreszeit`, at: [4, -1, 17] },
-  solarium: { grp: 0, name: 'Solarium', info: 'Wärmelampen für müde Muskeln. Danach kostet das Solarium nichts mehr.', cost: [1300, 4200], eff: l => l ? `Erholung +${l * 4} je Jahreszeit, Nutzung kostenlos` : 'Nutzung je 30 Taler', at: [-21.6, 5.5, 12] },
-  apotheke: { grp: 0, name: 'Behandlungsraum', info: 'Stallapotheke und ein sauberer Platz für den Tierarzt. Hält auch Sportpferde gesund.', cost: [1100, 3900], eff: l => l ? `Tierarzt −${l * 20} %, Krankheiten −${l * 15} %, Verletzungen −${l * 15} %` : 'Tierarzt zum vollen Preis', at: [-27, 6, 12] },
+  fuehr: { grp: 0, name: 'Führanlage', info: 'Bewegt Pferde automatisch im Kreis. Niemand muss mehr von Hand führen.', cost: [2400, 6500], eff: l => l ? `bewegt ${l * 6} Pferde, versorgt ${l * 4}` : 'Führen von Hand', at: [-15.5, .5, 16] },
+  weide: { grp: 0, name: 'Weide', info: 'Bessere Wiesen: zufriedene Pferde mit mehr Energie.', cost: [400, 1800], eff: l => `${3 + l} Energie je Jahreszeit`, at: [4, -1, 17] },
+  solarium: { grp: 0, name: 'Solarium', info: 'Wärmelampen für müde Muskeln. Danach kostet das Solarium nichts mehr.', cost: [1500, 4000], eff: l => l ? `Erholung +${l * 4} je Jahreszeit, Nutzung kostenlos` : 'Nutzung je 30 Taler', at: [-21.6, 5.5, 12] },
+  apotheke: { grp: 0, name: 'Behandlungsraum', info: 'Stallapotheke und ein sauberer Platz für den Tierarzt. Hält auch Sportpferde gesund.', cost: [1500, 4500], eff: l => l ? `Tierarzt −${l * 20} %, Krankheiten −${l * 15} %, Verletzungen −${l * 15} %` : 'Tierarzt zum vollen Preis', at: [-27, 6, 12] },
   platz: { grp: 1, name: 'Reitplatz', info: 'Jedes Training bringt mehr, Fahrtraining besonders.', cost: [1200, 4000, 11000], eff: l => `Training +${l * 20} %`, at: [19.5, 1, 15] },
-  parcours: { grp: 1, name: 'Springparcours', info: 'Hindernisse für Springkraft und Gelassenheit.', cost: [1400, 4800], eff: l => `Springen, Gelassenheit +${l * 30} %`, at: [19.5, 1, 15] },
-  bahn: { grp: 1, name: 'Galoppbahn', info: 'Langes Oval für Tempo und Ausdauer.', cost: [1800, 5600], eff: l => `Tempo, Ausdauer +${l * 30} %`, at: [42, -12, 26] },
-  halle: { grp: 1, name: 'Reithalle', info: 'Training auch im Winter ohne Abzug, so weit die Plätze reichen. Gut für Gangwerk und Exterieur.', cost: [3500, 10000], eff: l => l ? `im Winter Platz für ${[0, 5, 7][l]} Pferde, Gang +${l * 25} %` : 'Winter: Training −35 %', at: [3, -14, 23] },
-  aqua: { grp: 1, name: 'Aquatrainer', info: 'Trainiert jede Jahreszeit Pferde ganz ohne Personal, gelenkschonend und zusätzlich zu allem anderen.', cost: [4200, 12000], eff: l => l ? `übt jede Jahreszeit eine volle Einheit mit ${l * 3} Pferden` : 'kein automatisches Training', at: [23, -13, 12] },
-  fohlen: { grp: 2, name: 'Fohlenstall', info: 'Fohlen starten zutraulicher und mit Vorsprung.', cost: [1000, 3600], eff: l => l ? `Startbonus +${l * 10} %` : 'kein Startbonus', at: [9.4, -10.5, 11] },
-  station: { grp: 2, name: 'Zuchtstation', info: 'Mehr Leihanfragen und höhere Decktaxe.', cost: [1800, 6000], eff: l => `Taxe +${l * 15} %`, at: [-29, -15, 14] },
+  parcours: { grp: 1, name: 'Springparcours', info: 'Hindernisse für Springkraft und Gelassenheit.', cost: [900, 3200], eff: l => `Springen, Gelassenheit +${l * 30} %`, at: [19.5, 1, 15] },
+  bahn: { grp: 1, name: 'Galoppbahn', info: 'Langes Oval für Tempo und Ausdauer.', cost: [2600, 6500], eff: l => `Tempo, Ausdauer +${l * 30} %`, at: [42, -12, 26] },
+  halle: { grp: 1, name: 'Reithalle', info: 'Training auch im Winter ohne Abzug, so weit die Plätze reichen. Gut für Gangwerk und Exterieur.', cost: [5000, 13000], eff: l => l ? `im Winter Platz für ${[0, 5, 7][l]} Pferde, Gang +${l * 25} %` : 'Winter: Training −35 %', at: [3, -14, 23] },
+  aqua: { grp: 1, name: 'Aquatrainer', info: 'Trainiert jede Jahreszeit Pferde ganz ohne Personal, gelenkschonend und zusätzlich zu allem anderen.', cost: [9000, 20000], eff: l => l ? `übt jede Jahreszeit eine volle Einheit mit ${l * 3} Pferden` : 'kein automatisches Training', at: [23, -13, 12] },
+  fohlen: { grp: 2, name: 'Fohlenstall', info: 'Fohlen starten zutraulicher und mit Vorsprung.', cost: [1200, 3800], eff: l => l ? `Startbonus +${l * 10} %` : 'kein Startbonus', at: [9.4, -10.5, 11] },
+  station: { grp: 2, name: 'Zuchtstation', info: 'Mehr Leihanfragen und höhere Decktaxe.', cost: [2500, 7000], eff: l => `Taxe +${l * 15} %`, at: [-29, -15, 14] },
   schule: { grp: 2, name: 'Reitschule', info: 'Festes Einkommen im Hintergrund.', cost: [2000, 7000], eff: l => `${l * 190} Taler je Jahreszeit`, at: [15, -14.5, 13] }
 };
 // Was vorher stehen muss: Schlüssel ist Anlage und Stufe
@@ -234,8 +234,8 @@ D.favor = {
 };
 D.land = {
   A1: { n: 'Hausweide West', r: [-4.8, 4.1, -8, 7], c: 900, nb: ['A2', 'B1'] }, A2: { n: 'Hausweide Ost', r: [4.1, 13, -8, 7], c: 900, nb: ['A1', 'B2'] },
-  B1: { n: 'Bachwiese', r: [-4.8, 4.1, 7, 20], c: 1400, nb: ['A1', 'B2'] }, B2: { n: 'Apfelwiese', r: [4.1, 13, 7, 20], c: 1900, need: 'B1', nb: ['A2', 'B1', 'C'] },
-  C: { n: 'Langer Schlag', r: [13, 27, 7, 20], c: 3200, need: 'B2', nb: ['B2'] }, D: { n: 'Koppel am Weg', r: [-24, -10.5, 9, 20], c: 2400, nb: [] }
+  B1: { n: 'Bachwiese', r: [-4.8, 4.1, 7, 20], c: 600, nb: ['A1', 'B2'] }, B2: { n: 'Apfelwiese', r: [4.1, 13, 7, 20], c: 800, need: 'B1', nb: ['A2', 'B1', 'C'] },
+  C: { n: 'Langer Schlag', r: [13, 27, 7, 20], c: 1400, need: 'B2', nb: ['B2'] }, D: { n: 'Koppel am Weg', r: [-24, -10.5, 9, 20], c: 1000, nb: [] }
 };
 // Futter: f Kostenfaktor
 D.feeds = {
