@@ -40,6 +40,7 @@ Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zus�
 - **Kraft:** Sie wächst mit Wohnhaus, Stallstiefeln, Hofquad, Hoflader, Erfahrung und Freunden. Ein Tipp auf den Blitz zeigt, woher sie kommt und was noch möglich ist.
 - **Nachbarn:** Freundschaften wachsen durch Besuche, Geschenke, Hilfe und das jährliche Hoffest und lassen nach, wenn man sich nicht kümmert. Freunde geben Rabatt, packen mit an und leihen Zuchtpferde umsonst. Mit genau einem engen Freund kann man eine Zuchtgemeinschaft gründen.
 - **Jungpferde:** Unter drei Jahren gibt es keinen Reiter, sondern Bodenarbeit, ab zwei Jahren auch Freispringen und Freilaufen.
+- **Wunschfohlen:** Farbe, Zeichnung, Stärke oder Rasse festlegen, und das Spiel zeigt die besten Paarungen mit Chance in Prozent. Kommt das Wunschfohlen zur Welt, steigt das Ansehen.
 - **Gezielt suchen:** Nach Rasse, Stärke, Farbe und Geschlecht suchen, für Kauf, Auktion, Deckhengste und Leihstuten. Das Gesuch bleibt bestehen, bis du es löschst. Neue Angebote gibt es je Bereich einmal pro Jahreszeit umsonst, danach für eine steigende Gebühr.
 - **Markt:** Wer in einem Jahr sehr viele Pferde abgibt, drückt seine eigenen Preise.
 - **Kamera:** ziehen dreht rundum, zwei Finger oder die rechte Maustaste verschieben, Mausrad oder Finger zoomen. Pferde außerhalb des Bildes stehen als Schild am Rand, ein Tipp darauf führt hin.
@@ -67,6 +68,7 @@ Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zus�
 | `js/ink.js` | Mal-Renderer: Sonnen- und Himmelslicht, Schattenkarten, Verschattung in Winkeln, Pinselstrich, Luftperspektive |
 | `js/horse3d.js` | Pferdemodell, Fell und Bewegungen |
 | `js/pets.js` | Hunde und Katzen: Körper, Fell, Bewegungen |
+| `js/wunsch.js` | Wunschfohlen: beste Paarungen für Farbe, Stärke und Rasse |
 | `js/bilder.js` | Vorschaubilder für Ausrüstung und Hofausstattung |
 | `js/klang.js`, `js/toene.js` | Geräusche und die verpackten Aufnahmen |
 | `js/world.js` | Hof, Gebäude, Wetter, Turnierplatz, Kamera |
