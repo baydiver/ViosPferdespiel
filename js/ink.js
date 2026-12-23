@@ -28,10 +28,14 @@ attribute vec3 iCol;
 attribute vec4 aCol;
 #endif
 #ifdef HAIR
-attribute vec4 aR; uniform vec4 uFlow;
+attribute vec4 aR; uniform vec4 uFlow; uniform vec3 uKehl;
 #endif
 void main(){
- vec3 transformed=position; vec3 objectNormal=normal; vec3 rest=position,hT=vec3(0.);
+ vec3 transformed=position; vec3 objectNormal=normal; vec3 rest=position,hT=vec3(0.); float kehl=0.;
+ #ifdef HAIR
+ if(aP.x<.5&&aR.w<0.&&uKehl.z>0.){ // Klappt der Kopf nach vorn auf, zieht sich die Haut an der Kehle ein. So bleibt die Backe vom Hals abgesetzt
+  kehl=uKehl.z*smoothstep(.10,.75,aC.w*(1.-aC.w)*4.)*smoothstep(-.02,-.12,aC.z); transformed.xy+=uKehl.xy*kehl; }
+ #endif
  #include <skinbase_vertex>
  #include <skinnormal_vertex>
  #include <skinning_vertex>
@@ -61,7 +65,7 @@ void main(){
  #endif
  p=modelMatrix*p; vN=normalize(mat3(modelMatrix)*n);
  if(uSway>0.) p.x+=(sin(uT*1.3+p.x*.7+p.z)+max(0.,uWind-1.)*(.55*sin(uT*3.7+p.x*1.9+p.z*1.3)-.8))*uSway*uWind*max(p.y,0.);
- vW=p.xyz; vR=rest; vC=aC; vP=aP; if(dot(hT,hT)>.1) vC=vec4(mat3(modelMatrix)*hT,0.);
+ vW=p.xyz; vR=rest; vC=aC; vP=aP; vP.z*=1.-.45*kehl; if(dot(hT,hT)>.1) vC=vec4(mat3(modelMatrix)*hT,0.);
  vec4 mv=viewMatrix*p; vD=-mv.z; gl_Position=projectionMatrix*mv;
 }`;
 Ink.lin = `vec3 lin(vec3 c){c=max(c,0.);return c*(c*(c*.305306+.682171)+.012523);}`;
