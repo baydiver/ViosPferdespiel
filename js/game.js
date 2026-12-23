@@ -16,6 +16,8 @@ const Game = (() => {
   G.ageText = h => { const a = G.age(h), y = Math.floor(a / 4); return a < 4 ? (a <= 0 ? 'neugeboren' : a * 3 + ' Monate') : y + (y === 1 ? ' Jahr' : ' Jahre'); };
   G.kind = h => G.age(h) < 4 ? (h.sex === 's' ? 'Stutfohlen' : 'Hengstfohlen') : G.age(h) < ADULT ? (h.sex === 's' ? 'Jungstute' : 'Junghengst') : h.sex === 's' ? 'Stute' : 'Hengst';
   G.season = (t = S.turn) => D.seasons[t % 4]; G.year = (t = S.turn) => Math.floor(t / 4);
+  // Frist in Worten: n Jahreszeiten sind noch übrig, die laufende zählt mit
+  G.bisJz = n => { const t = S.turn + Math.max(0, n - 1), k = t - S.turn; return k === 0 ? 'nur diese Jahreszeit' : k === 1 ? 'bis nächste Jahreszeit' : `bis ${G.season(t)}${k < 4 ? '' : `, Jahr ${G.year(t)}`}`; };
   // Zeitpunkt in Worten: „Herbst“, „nächsten Frühling“ oder „Herbst, Jahr 3“
   G.until = t => { const d = t - S.turn, n = D.seasons[t % 4]; return d < 4 ? n : d === 4 ? 'nächsten ' + n : `${n}, Jahr ${G.year(t)}`; }; G.when = t => 'im ' + G.until(t);
   G.breedTime = () => S.turn % 4 !== 3;
