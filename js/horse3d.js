@@ -17,18 +17,22 @@ function horseBuilder() {
     const add = (bone, a, b, ra, rb, zs, k) => P.push({ bone, a, b, ra, rb, zs, k });
     const Y = y => cy + (y - 1.215) * br; // Rumpfhöhe, skaliert um die Körpermitte
     // Rumpf: Brustkorb, Bauch, Lende, Widerrist
-    add(0, [X(.36), Y(1.215), 0], [X(.06), Y(1.206), 0], .330 * br, .322 * br, .80 * wd, .06);
-    add(0, [X(.06), Y(1.206), 0], [X(-.28), Y(1.252), 0], .318 * br, .276 * br, .99 * wd, .06);
-    add(0, [X(-.26), Y(1.275), 0], [X(-.44), Y(1.300), 0], .255 * br, .235 * br, .93 * wd, .06);
-    add(0, [X(.38), Y(1.500), 0], [X(.10), Y(1.465), 0], .090 * br, .058 * br, .66, .14);
+    add(0, [X(.36), Y(1.210), 0], [X(.06), Y(1.209), 0], .326 * br, .321 * br, .82 * wd, .06);
+    add(0, [X(.06), Y(1.209), 0], [X(-.28), Y(1.263), 0], .320 * br, .280 * br, 1.02 * wd, .06);
+    add(0, [X(-.24), Y(1.284), 0], [X(-.44), Y(1.312), 0], .252 * br, .238 * br, .96 * wd, .06);
+    /* Widerrist: höchster Punkt des Rückens hinter dem Halsansatz, bei Sportpferden ausgeprägt, bei Kaltblütern und Ponys flach und breit.
+       Dahinter fällt die Linie in die Sattellage ab und steigt über die Lende wieder zur Kruppe an. */
+    const wi = cl(1.12 - bk * .85 + (s.legs - .5) * .25, .2, 1.15) * (1 - f * .5), kr = cl(.5 + s.arch * .35 - s.dish * .6, 0, 1);
+    add(0, [X(.42), Y(1.492), 0], [X(.29), Y(1.496) + .024 * wi, 0], .088 * br, .076 * br, mix(.86, .60, wi), .10); add(0, [X(.29), Y(1.496) + .024 * wi, 0], [X(.06), Y(1.440), 0], .074 * br, .040 * br, mix(.90, .62, wi), .09);
     add(0, [X(.535), Y(1.27), 0], [X(.575), Y(1.11), 0], .175 * br, .142 * br, .98 * wd, .10);
     add(0, [X(.585), Y(1.09), .085 * wd], [X(.44), Y(1.0), .085 * wd], .090 * br, .092 * br, .95, .05);
     add(F(0), [X(.375), Y(1.345), .150 * wd], [X(.415), Y(1.06), .150 * wd], .066 * br, .052 * br, .62, .022); // Trizeps
     add(0, [X(.545), Y(1.165), .112 * wd], [X(.575), Y(1.085), .112 * wd], .078 * br, .070 * br, .80, .018); // Buggelenk
     // Becken und Kruppe
-    add(1, [X(-.44), Y(1.318), 0], [X(-.605), Y(1.305), 0], .228 * br, .214 * br, 1.0 * wd, .06);
-    add(1, [X(-.46), Y(1.375), .085 * wd], [X(-.685), Y(1.250), .10 * wd], .152 * br, .148 * br, .95 * wd, .05);
-    const dock = [X(-.66) - .165 * br, Y(1.405)];
+    add(1, [X(-.45), Y(1.332) + .008 * bk, 0], [X(-.605), Y(1.306) + .010 * (1 - kr), 0], .229 * br, .212 * br, 1.0 * wd, .06);
+    const po = cl((bk - .55) / .45); add(1, [X(-.47), Y(1.382) + .010 * po, (.085 + .030 * po) * wd], [X(-.685), Y(1.250), (.10 + .018 * po) * wd], .152 * br, .148 * br, .95 * wd, .05); // Kaltblüter: gespaltene Kruppe
+    add(1, [X(-.375), Y(1.392), .135 * wd], [X(-.425), Y(1.362), .160 * wd], .062 * br, .066 * br, .85, .040); // Hüfthöcker
+    const dock = [X(-.66) - .165 * br, Y(1.392) + .022 * (1 - kr)];
     add(1, [X(-.62), Y(1.420), 0], [dock[0] + .01, dock[1], 0], .095, .044, .9, .08);
     /* Hals: Die Wirbelsäule tritt tief in der Brust aus und schwingt S-förmig nach oben. Vor dem Widerrist liegt
        die Oberlinie leicht hohl, zum Genick hin wölbt sie sich. Am Ansatz ist der Hals tief, an der Kehle schmal. */
@@ -95,7 +99,7 @@ function horseBuilder() {
     };
     const kc = H(.20, -.20), kd = at(.90, 0), kl = Math.hypot(kd[0] - kc[0], kd[1] - kc[1]); // Richtung, in die sich die Kehle einzieht
     let top = cy + .37 * br;
-    return { P, J, hd, hf, hs, hl, P0, N0, zl, L, elbow: G(.90), top, lt, nt, br, wd, loft, hj, brust: [X(.20), Y(1.49), X(.585), Y(1.13)], kehl: [(kd[0] - kc[0]) / kl * .085 * hs, (kd[1] - kc[1]) / kl * .085 * hs], muz: p2(H(.628, -.060)), bit: p2(H(.470, -.066)), seat: [X(.06), Y(1.49)], half: .31 * br * .88 * wd, foal: f, na, nl, at, H, G, X, Y };
+    return { P, J, hd, hf, hs, hl, P0, N0, zl, L, elbow: G(.90), top, lt, nt, br, wd, loft, hj, brust: [X(.20), Y(1.49), X(.585), Y(1.13)], kehl: [(kd[0] - kc[0]) / kl * .085 * hs, (kd[1] - kc[1]) / kl * .085 * hs], muz: p2(H(.628, -.060)), bit: p2(H(.470, -.066)), seat: [X(.06), Y(1.465)], half: .31 * br * .88 * wd, foal: f, na, nl, at, H, G, X, Y };
   }
 
   function build(s, c = .025) {
