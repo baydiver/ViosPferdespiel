@@ -9,7 +9,7 @@ if (typeof require !== 'undefined' && typeof Game === 'undefined') globalThis.Ga
   const get = (h, k) => G.isDir(k) ? h.edu?.[k] || 0 : h.tr[k], set = (h, k, v) => { if (G.isDir(k)) (h.edu ||= {})[k] = v; else h.tr[k] = v; };
   const neu = h => { h.ueb = Object.fromEntries(KEYS.map(k => [k, G.s.turn])); h.eig = { ...h.ueb }; };
   // Selbst geübt: zählt für die Spitzenform. Eine Disziplin übt ihre Hauptwerte mit
-  const eigen = (h, k) => { if (!h.ueb) neu(h); h.eig ||= { ...h.ueb }; for (const s of [k, ...(D.disc[k] ? Object.keys(D.disc[k].w) : [])]) if (KEYS.includes(s)) h.eig[s] = G.s.turn; };
+  const eigen = (h, k) => { if (!h.ueb) neu(h); h.eig ||= { ...h.ueb }; for (const s of [k, ...(D.disc[k] ? G.isDir(k) ? G.teile(k) : Object.keys(D.disc[k].w) : [])]) if (KEYS.includes(s)) h.eig[s] = G.s.turn; if (!G.isDir(k)) for (const x of DIRS) if (D.disc[x].w[k] > .4) h.eig[x] = G.s.turn; };
   const hoch = (h, k) => G.isDir(k) ? get(h, k) / G.eduCap(h, k) : get(h, k);
   G.geuebt = (h, k) => { if (!KEYS.includes(k)) return; if (!h.ueb) neu(h); h.ueb[k] = G.s.turn; };
   const zaehlt = h => !h.guest && !h.unfit && !G.isHand(h);
