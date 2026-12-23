@@ -60,7 +60,7 @@ Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zus�
 - **Turniere:** Das Starterfeld besteht aus festen Pferden der Nachbarn, die wiederkehren, besser werden und altern. Es zählen Veranlagung, Ausbildung, Vertrauen und Tagesform. Fünf perfekte und fünf gute Treffer bringen genau die Stärke des Pferdes. Fünf perfekte in Folge heben sie um 3 %, zehn in Folge um gut 17 %, ein verpatzter Ritt senkt sie um bis zu 30 %. Ein perfekter Treffer ist immer fehlerfrei, je schlechter der Treffer, desto eher gibt es Fehler. In höheren Klassen starten mehr und stärkere Gegner, dafür gibt es mehr Preisgeld. Nach drei Siegen steigt ein Pferd auf, darf aber für weniger Preisgeld weiter in niedrigeren Klassen starten.
 - **Farben je Rasse** folgen den Zuchtbüchern: Friesen sind immer Rappen, Haflinger immer Füchse mit hellem Langhaar, Percherons Schimmel oder Rappen, Isländer nie getigert.
 - **Größe:** Das Stockmaß wird vererbt, die Mutter hat etwas mehr Einfluss. Kleinponys teilen sich eine Box, Ponys starten in eigener Wertung. Alle Rassen lassen sich kreuzen, aber ein viel größerer Hengst ist für die Stute zu gefährlich und ein viel kleinerer braucht künstliche Besamung.
-- **Ausrüstung:** Sättel, Geschirr, Halfter, Decken und Schutz je Pferd in vier Größen, dazu Ausstattung für den Hof, Anhänger und Kutschen. Kutschfahrten bringen Geld, ein farblich passendes Gespann besonders viel.
+- **Ausrüstung:** Sättel, Schabracken, Zäume, Geschirr, Decken und Schutz je Pferd in vier Größen. Jedes Pferd merkt sich, was es trägt; die Anprobe zeigt es sofort in 3D, Training, Turnier und Fotos übernehmen es. Dazu Ausstattung für den Hof, Anhänger und Kutschen. Kutschfahrten bringen Geld, ein farblich passendes Gespann besonders viel.
 - **Rassen** unterscheiden sich in Körperbau und Eignung. Kaltblüter ziehen gut und springen schlecht, Vollblüter sind schnell und ziehen schlecht.
 - **Zeit:** Das Spiel beginnt im Frühling von Jahr 0. Jede Runde ist eine Jahreszeit, vier sind ein Jahr. Stuten tragen rund elf Monate, rossen im Winter nicht, und Fohlen bleiben ein halbes Jahr bei der Mutter.
 - **Spielhilfe:** Erklärungen stehen hinter dem Fragezeichen oben im Bildschirm und gesammelt im Spielmenü. Am Ende einer Trainingseinheit steht etwas Wissenswertes: nachgeprüfte Fakten über Pferde und Rassen, alte Sprichwörter, selbst gereimte Stallsprüche und nur ab und zu ein Tipp.
@@ -88,6 +88,7 @@ Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zus�
 | `js/bilder.js` | Vorschaubilder für Ausrüstung und Hofausstattung |
 | `js/gasttrainer.js` | Gasttrainer zu Beginn jeder Jahreszeit |
 | `js/dranbleiben.js` | Nachlassen ohne Übung |
+| `js/ausruestung.js` | Ausrüstung je Pferd: kaufen, sammeln, an- und ablegen |
 | `js/wissen.js` | Fakten, Sprichwörter, Stallsprüche und Tipps |
 | `js/wuensche.js` | Wünsche der Nachbarn |
 | `js/gnadenhof.js` | Gnadenhof und Besuche |
