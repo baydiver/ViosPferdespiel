@@ -43,7 +43,7 @@ if (typeof require !== 'undefined' && typeof Game === 'undefined') globalThis.Ga
   };
   G.huCheck = h => h.away ? `${h.name} ist bis ${G.until(h.away.until)} verliehen.` : h.hufT === G.s.turn ? 'Schon ausgekratzt' : '';
   G.huStart = h => { const w = G.huCheck(h); if (w) return w; const L = Object.entries(D.hufe).map(([k, B]) => [k, B.w(h)]).filter(x => x[1] > 0); let k = null; if (rnd() < .62) { let z = rnd() * L.reduce((a, x) => a + x[1], 0); for (const [q, g] of L) { k = q; if ((z -= g) < 0) break; } } return { h, k, i: k ? Math.floor(rnd() * 4) : -1, eisen: reitet(h), t0: h.trust }; };
-  G.huWahl = (X, i) => { const h = X.h, a = D.hufe[X.k].a[i] || D.hufe[X.k].a[2], good = rnd() < (a.p ?? 1), r = good ? a.ok : a.no; h.trust = cl(h.trust + r[1], 0, 100); if (r[2]) G.pay(r[2], 'Hufschmied'); if (a.s) h.hufS = G.s.turn + 2; if (a.r) h.en = 0; return { good, text: T(r[0], h), kosten: r[2], schmied: a.s, ruhe: a.r }; };
+  G.huWahl = (X, i) => { const h = X.h, a = D.hufe[X.k].a[i] || D.hufe[X.k].a[2], good = rnd() < (a.p ?? 1) + (X.brav || 0), r = good ? a.ok : a.no; h.trust = cl(h.trust + r[1], 0, 100); if (r[2]) G.pay(r[2], 'Hufschmied'); if (a.s) h.hufS = G.s.turn + 2; if (a.r) h.en = 0; return { good, text: T(r[0], h), kosten: r[2], schmied: a.s, ruhe: a.r }; };
   // Alle vier Hufe sauber: In dieser Jahreszeit verletzt sich das Pferd seltener, nach dem Schmied noch zwei weitere
   G.huFertig = X => { X.h.hufT = G.s.turn; X.h.trust = cl(X.h.trust + 1, 0, 100); G.s.count.hufe = (G.s.count.hufe || 0) + 1; return { trust: Math.round(X.h.trust - X.t0) }; };
   G.hufGut = h => h.hufS >= G.s.turn ? .7 : h.hufT === G.s.turn ? .8 : 1;
