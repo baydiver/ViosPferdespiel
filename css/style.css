@@ -160,3 +160,4 @@ textarea.code{width:100%;font:13px/1.35 ui-monospace,monospace;border:1px solid 
 #foto .fk{display:flex;justify-content:center;gap:6px;width:auto}#foto .fk button{justify-self:auto;min-height:40px;padding:6px 14px;font-size:15px}#foto .fk button[aria-pressed=true]{background:#dcebcb;border-color:#8fb86a;font-weight:600}
 .acts button small{display:block;font-weight:400;font-size:13px;opacity:.88}
 .sp{border:1px solid var(--line);border-radius:14px;background:#fffdf7;padding:12px 14px;margin:0 0 10px}.sp.mein{background:linear-gradient(#fbfdf6,#f3f8ea);border-color:#cfdcb9}.sp p{margin:4px 0}.sp .st{margin:8px 0 4px}
+.chipsel.vier{gap:6px;overflow:visible}.chipsel.vier button{flex:1 1 0;padding-left:4px;padding-right:4px}
