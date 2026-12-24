@@ -1,4 +1,4 @@
-/* Mehr Entscheidung im Training: der Schwerpunkt vor dem Start und gelegentliche Zwischenfälle mittendrin. Hängt sich an die Spielregeln an, ohne Grafik.
+/* Mehr Entscheidung im Training: der Schwerpunkt vor dem Start gelegentliche Zwischenfälle mittendrin und die Wahl, wann Schluss ist. Hängt sich an die Spielregeln an, ohne Grafik.
    Gespeichert in S.spk (zuletzt gewählter Schwerpunkt), S.zwN (Einheiten seit dem letzten Zwischenfall) und S.zwL (die letzten Zwischenfälle). Das Autotraining bleibt davon unberührt. */
 if (typeof require !== 'undefined' && typeof Game === 'undefined') globalThis.Game = require('./game.js');
 (G => {
@@ -52,5 +52,16 @@ if (typeof require !== 'undefined' && typeof Game === 'undefined') globalThis.Ga
   // Entscheidung: wirkt sofort auf Vertrauen und Müdigkeit, der Fortschritt zählt am Ende mit
   G.zwDo = (h, Z, i) => { const a = Z.a[i] || Z.a[0], good = rnd() < a.p, [t, f, tr, fa, x = {}] = good ? a.ok : a.no, t0 = h.trust; h.trust = cl(h.trust + tr, 0, 100); h.fat = cl(G.fat(h) + fa, 0, 100); if (x.g) G.gain(h, x.g[0], 0, x.g[1]); if (x.rep) G.s.rep += x.rep; const d = Math.round(h.trust - t0), T = [];
     if (f) T.push([`Fortschritt ${f > 0 ? '+' : '−'}${Math.abs(f)} %`, f > 0]); if (d) T.push([`Vertrauen ${d > 0 ? '+' : '−'}${Math.abs(d)}`, d > 0]); if (fa) T.push([fa < 0 ? 'verschnauft' : 'strengt an', fa < 0]); if (x.rep) T.push([`Ansehen +${x.rep}`, true]); return { good, text: Z.txt(t), f: f / 100, win: x.win || 1, T }; };
+
+  /* Guter Schluss: Nach dem letzten Takt hörst du zufrieden auf (kleiner sicherer Zuschlag und Vertrauen) oder wagst eine Zusatzrunde mit vier Takten.
+     Ob das Pferd noch mag, hängt von Müdigkeit, Vertrauen und Tagesform ab. Man liest es am Text: Hat es genug, bringt die Runde kaum etwas und kostet Vertrauen. */
+  const LUST = [
+    { k: .38, win: .60, last: 8, t: ['{n} ist verschwitzt und lässt den Kopf hängen.', '{n} schaut immer wieder zum Stall.', '{n} geht hinter der Hand und seufzt.'] },
+    { k: .75, win: .84, last: 6, t: ['{n} schnaubt ab und wird langsam müde.', '{n} macht noch mit, aber die Tritte werden kürzer.', '{n} kaut ruhig und wartet, was du vorhast.'] },
+    { k: 1, win: 1.05, last: 4, t: ['{n} spitzt die Ohren und ist noch voll bei der Sache.', '{n} tänzelt und hat sichtlich Lust auf mehr.', '{n} schwingt durch den ganzen Körper.'] }];
+  G.schluss = (h, hits, plus = 0) => { const b = G.score(hits).base + plus; if (b < .45) return null; const x = rnd() * .5 + (1 - Math.min(100, G.fat(h) + 9) / 100) * .7 + h.trust / 100 * .3, l = x > .97 ? 2 : x > .74 ? 1 : 0, L = LUST[l]; return { l, k: L.k, win: L.win, last: L.last, base: b, text: L.t[Math.floor(rnd() * L.t.length)].replaceAll('{n}', h.name) }; };
+  G.schlussGut = h => { const t0 = h.trust; h.trust = cl(h.trust + 2, 0, 100); return { plus: .05, tr: Math.round(h.trust - t0), t: 'Mit einem schönen Schluss' }; };
+  G.rundePt = (X, q) => (q >= 1 ? .058 : q >= .7 ? .036 : q > .3 ? .008 : -.02) * (q > .3 ? X.k : 1);
+  G.rundeEnde = (h, X, q) => { const n = q.filter(v => v >= .7).length, t0 = h.trust, ok = n >= 2; h.fat = cl(G.fat(h) + X.last, 0, 100); h.trust = cl(h.trust + (ok ? n === 4 && X.l ? 1 : 0 : -3) - (X.l ? 0 : 2), 0, 100); return { plus: q.reduce((a, v) => a + G.rundePt(X, v), 0) - (ok ? 0 : .04), tr: Math.round(h.trust - t0), ok, t: !X.l && ok ? `${h.name} hatte eigentlich genug` : n === 4 ? 'Die Zusatzrunde war ein Traum' : ok ? 'Die Zusatzrunde hat sich gelohnt' : 'Die Zusatzrunde war zu viel' }; };
 })(Game);
 if (typeof module !== 'undefined') module.exports = Game;
