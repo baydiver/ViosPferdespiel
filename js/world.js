@@ -410,6 +410,9 @@ const World = (() => {
   // Wie stark die Landschaft verwischt, und wo das Pferd scharf bleibt
   W.fahrt = (u, cam) => { const r = run, on = r && !r.trip && r.frei; u.uSpd.value = on ? cl((r.pace - 1.02) / .5, 0, 1) * (r.race ? 1 : .7) * (1 - .75 * Math.max(0, 1 - Math.abs(r.t - r.cues[r.n - 1]) / .7)) : 0; // am Zielbogen kurz klarer
     if (!on) return; const h = r.hs[0], o = V(0, 0, 0).setFromMatrixPosition(h.m.bones[0].matrixWorld), d = o.distanceTo(cam.position), p = o.clone().project(cam), R = 1.55 * h.m.scale; const q = o.clone().add(V(0, R, 0)).project(cam); u.uFok.value.set(p.x * .5 + .5, p.y * .5 + .5, Math.max(.05, Math.abs(q.y - p.y) * .5), d + 1.6 * h.m.scale); };
+  /* Kurze Zeitlupe bei einem Fehler; bei einem Zwischenfall bleibt die Zeit fast stehen, bis entschieden ist. Ein erschrockenes Pferd reißt dabei den Kopf hoch. */
+  W.zeitlupe = (r, dt) => { const e = r.t - r.slow, z = r.halt !== undefined ? r.t - r.halt > .16 ? 0 : .10 : e > 0 && e < .62 ? .34 : 1; r.zeit += (z - r.zeit) * damp(r.halt !== undefined ? 7 : z < 1 ? 16 : 5, dt); if (r.schreck !== undefined) { const m = r.hs[0].m; m.act += (r.schreck - m.act) * damp(6, dt); if (!r.schreck && m.act < .01) { m.act = 0; delete r.schreck; } } return dt * r.zeit; };
+  W.halt = (an, schreck) => { if (!run) return; if (an) run.halt = run.t; else delete run.halt; if (schreck) run.schreck = an ? 1 : 0; };
   W.runInfo = () => run && { pace: run.pace, soll: run.soll, zeit: run.zeit };
   W.runTime = () => run ? run.t : 0; W.cueList = () => run ? run.cues : [];
   // Gerissene Stange: fällt an beiden Enden nacheinander, springt kurz auf und rollt aus
@@ -423,8 +426,7 @@ const World = (() => {
   function tickRun(dt, t) {
     if (run?.trip) return run.trip(dt, t); // Ausritt (gelaende.js), Viereck und Fahrplatz (platz.js)
     const r = run; if (!r) return;
-    { const e = r.t - r.slow, z = e > 0 && e < .62 ? .34 : 1; r.zeit += (z - r.zeit) * damp(z < 1 ? 16 : 5, dt); dt *= r.zeit; }
-    r.t += dt; if (r.frei) { if (r.t - r.brems > .9 && r.soll < .8) r.soll = .84; const ab = r.soll < r.pace; r.pace += (r.soll - r.pace) * damp(ab ? (r.t - r.brems < .9 ? 7 : 1.6) : 1.15, dt); }
+    dt = W.zeitlupe(r, dt); r.t += dt; if (r.frei) { if (r.t - r.brems > .9 && r.soll < .8) r.soll = .84; const ab = r.soll < r.pace; r.pace += (r.soll - r.pace) * damp(ab ? (r.t - r.brems < .9 ? 7 : 1.6) : 1.15, dt); }
     const X = r.X, a = r.hs[0], stop = !!r.geht, last = r.cues[r.n - 1]; let v = r.v * (r.frei ? r.pace * sm(-.05, r.race ? 2.3 : 1.6, r.t - r.cues[0]) * (1 - (r.race ? .55 : .62) * sm(.5, 2.6, r.t - last)) : 1); if (stop) [v, r.x] = r.geht(r.t); else r.x += v * dt;
     if (r.tueren) { const o = sm(-.03, .22, r.t - r.cues[0]); if (o > 0 && !r.auf) { r.auf = 1; W.onKnock?.('stange', 1); } for (const [q, k] of r.tueren) q.rotation.y = k * o * 1.75; }
     if (X.ride && !r.lobt && r.t > last + 1.0) { r.lobt = 1; if (!r.race) for (const h of r.hs.slice(0, 1)) geste(h.m, 'lob'); } if (r.ziel && r.t < last - 1.5) r.ziel.position.x = r.x + Math.max(v, r.v * r.pace) * (last - Math.max(r.t, r.cues[0] + 1.1)) + 1.4; arena.cheer = Math.max(.15, arena.cheer - dt * .35); arena.crowd(t, r.x + 1); arena.follow(r.x); W.trailAt?.(r.x); W.indoorAt?.(r.x);
