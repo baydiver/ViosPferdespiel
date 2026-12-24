@@ -287,6 +287,7 @@ const Game = (() => {
   G.companions = () => S.horses.filter(h => h.unfit && !h.away && !h.guest).length;
   const hurt = (h, p, q = 0, z = 1 - on.apotheke * .15) => !h.sick && !h.unfit && rnd() < q * z * Math.sqrt(G.frail(h)) * Math.min(2.5, wear(h)) ? schwer(h) : !h.sick && rnd() < p * z * (G.has(h, 'gama') ? .67 : G.has(h, 'band') ? .85 : 1) * G.frail(h) * wear(h) ? fall(h, D.injury) : null;
   const illP = h => .0085 * (1 - on.apotheke * .15) * (S.broken.stall ? 1.6 : 1) * (G.grass() < 25 ? 1.4 : 1) * (h.feed === 'kraeuter' ? .65 : h.feed === 'hafer' ? 1.1 : 1) * G.frail(h) * (1 - (avg(h.x?.hart || [.5, .5]) - .5)) * (G.age(h) > 68 ? 1.6 : 1) * (1 + G.fat(h) / 120);
+  G.unfall = (h, k, n) => fall(h, D[k].filter(t => t.n === n));
   G.ill = h => h.sick && h.sick.until > S.turn ? `${h.name} ist ${h.sick.inj ? 'verletzt' : 'krank'} (${h.sick.n}), Pause bis ${G.until(h.sick.until)}.` : ''; G.isIll = h => !!(h.sick && h.sick.until > S.turn);
   // Tierklinik: teurer, dafür eine Jahreszeit früher fit
   G.clinicCost = h => h.sick ? rd((120 + (D.injury.concat(D.illness).find(t => t.n === h.sick.n)?.c || 100) * 1.3) * (1 - on.apotheke * .2) * (S.ins ? .5 : 1), 5) : 0;
