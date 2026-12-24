@@ -235,6 +235,7 @@ if (typeof require !== 'undefined' && typeof Game === 'undefined') globalThis.Ga
     ['Das Selle Français gibt es erst seit 1958. Damals fasste Frankreich mehrere Reitpferderassen in einem Zuchtbuch zusammen.', 'sellef'],
     ['Der Shagya-Araber heißt nach einem Schimmelhengst, der 1836 aus Syrien nach Ungarn kam.', 'shagya'],
     ['Das Sorraia-Pferd heißt nach einem Fluss in Portugal. Dort stieß der Forscher Ruy d’Andrade 1920 auf eine kleine Herde.', 'sorraia'],
+    ['Pferde kraulen sich gern gegenseitig am Widerrist. Dabei schlägt ihr Herz messbar langsamer.'],
     ['Graf Anton Günther von Oldenburg war im 17. Jahrhundert für seine Pferde berühmt. Auf sie gehen die Oldenburger zurück.', 'oldenburg']
   ];
   const ALT = ['Einem geschenkten Gaul schaut man nicht ins Maul. Am Gebiss erkennt man nämlich sein Alter.', 'Das Glück der Erde liegt auf dem Rücken der Pferde.', 'Das Pferd, das den Hafer verdient, bekommt ihn nicht.', 'Das Auge des Herrn macht das Vieh fett.', 'Man soll das Pferd nicht beim Schwanz aufzäumen.', 'Immer langsam mit den jungen Pferden!', 'Man hat schon Pferde vor der Apotheke kotzen sehen. In Wahrheit können sie das gar nicht.',

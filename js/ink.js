@@ -28,11 +28,12 @@ attribute vec3 iCol;
 attribute vec4 aCol;
 #endif
 #ifdef HAIR
-attribute vec4 aR; uniform vec4 uFlow; uniform vec3 uKehl;
+attribute vec4 aR; uniform vec4 uFlow; uniform vec3 uKehl; uniform vec3 uLippe;
 #endif
 void main(){
  vec3 transformed=position; vec3 objectNormal=normal; vec3 rest=position,hT=vec3(0.); float kehl=0.;
  #ifdef HAIR
+ if(aP.x<.5&&aR.w<0.&&uLippe.z>.001&&aC.y>.8) transformed.xy+=uLippe.xy*uLippe.z*smoothstep(.90,1.05,aC.y)*smoothstep(-.085,-.045,aC.z); // Oberlippe wird lang
  if(aP.x<.5&&aR.w<0.&&uKehl.z>0.){ // Klappt der Kopf nach vorn auf, zieht sich die Haut an der Kehle ein. So bleibt die Backe vom Hals abgesetzt
   kehl=uKehl.z*smoothstep(.10,.75,aC.w*(1.-aC.w)*4.)*smoothstep(-.02,-.12,aC.z); transformed.xy+=uKehl.xy*kehl; }
  #endif
