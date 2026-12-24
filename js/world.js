@@ -511,7 +511,7 @@ const World = (() => {
   const detail = () => { if (cur === 'arena') run?.hs.forEach(h => h.m.fine(true)); else for (const o of yard.horses.values()) o.m.fine(focus === o.id || Math.hypot(o.x - cam.position.x, o.z - cam.position.z) < 10); };
   W.step = (dt, T, draw = 1) => { const sc = cur === 'yard' ? yard.sc : arena.sc; tickWx(dt, T); sc.userData.tick(dt, T); cur === 'yard' ? tickYard(dt) : tickRun(dt, T); tickCam(dt); W.onFrame?.(dt); if (!draw) return; detail(); sun(sc); W.fahrt(pipe.mat.uniforms, cam); pipe.render(sc, cam, Math.round(vw * dpr), Math.round(vh * dpr), Math.max(1, dpr * .92), null, 'main', cur === 'yard' ? (focus ? 17 : 44) : 19); ren.render(sc.userData.over, cam); };
   // Bausteine für gelaende.js
-  W.kit = { gable, plank, T3, Ink, SH, M, add, box, cyl, ball, rot, V, limb, tree, shrub, lump, BARK, WOODY, HAY, GLASS, person, walkP, rider, kleide, ride, cone, kegel, stangen, parcours, fenceJump, geste, cl, damp, C, get arena() { return arena; },
+  W.kit = { zAt, gable, plank, T3, Ink, SH, M, add, box, cyl, ball, rot, V, limb, tree, shrub, lump, BARK, WOODY, HAY, GLASS, person, walkP, rider, kleide, ride, cone, kegel, stangen, parcours, fenceJump, geste, cl, damp, C, get arena() { return arena; },
     get ren() { return ren; }, get pipe() { return pipe; }, get cam() { return cam; }, get scene() { return cur === 'yard' ? yard.sc : arena.sc; }, get size() { return [vw, vh]; }, // für foto.js
     begin(r) { run = r; cur = 'arena'; fixAt = null; calm = Math.min(calm, -1.5); } };
   W.debug = () => ({ setTier, thumb: doThumb, zAt, blocked, C, yard, arena, run, quality, ren, cam, pen, TR }); return W;
