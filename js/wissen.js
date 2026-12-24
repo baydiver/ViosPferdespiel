@@ -227,6 +227,14 @@ if (typeof require !== 'undefined' && typeof Game === 'undefined') globalThis.Ga
     ['Der Orlow-Traber heißt nach Graf Alexei Orlow, der ihn im 18. Jahrhundert in Russland züchtete.', 'orlow'],
     ['Ein Welsh-Mountain-Pony darf höchstens etwa 122 Zentimeter groß werden.', 'welsha'],
     ['Das Süddeutsche Kaltblut stammt vom Noriker ab. In Bayern ziehen die Pferde im Herbst geschmückt beim Leonhardiritt mit.', 'sueddt'],
+    ['Der Freiberger ist die einzige ursprüngliche Schweizer Pferderasse, die es noch gibt.', 'freiberger'],
+    ['Die helle Mähne vieler Comtois kommt vom Silber-Gen. Es hellt nur schwarzes Haar auf, darum bleibt das Fell braun.', 'comtois'],
+    ['Napoleon nahm Ardenner mit auf seinen Feldzug nach Russland, weil sie so zäh waren.', 'ardenner'],
+    ['Alle American Cream Drafts gehen auf eine Stute namens Old Granny zurück. Sie fiel 1911 bei einer Auktion in Iowa auf.', 'cream'],
+    ['Viele Highland-Ponys tragen Aalstrich und Zebrastreifen an den Beinen, wie die Wildpferde.', 'highland'],
+    ['Das Selle Français gibt es erst seit 1958. Damals fasste Frankreich mehrere Reitpferderassen in einem Zuchtbuch zusammen.', 'sellef'],
+    ['Der Shagya-Araber heißt nach einem Schimmelhengst, der 1836 aus Syrien nach Ungarn kam.', 'shagya'],
+    ['Das Sorraia-Pferd heißt nach einem Fluss in Portugal. Dort stieß der Forscher Ruy d’Andrade 1920 auf eine kleine Herde.', 'sorraia'],
     ['Graf Anton Günther von Oldenburg war im 17. Jahrhundert für seine Pferde berühmt. Auf sie gehen die Oldenburger zurück.', 'oldenburg']
   ];
   const ALT = ['Einem geschenkten Gaul schaut man nicht ins Maul. Am Gebiss erkennt man nämlich sein Alter.', 'Das Glück der Erde liegt auf dem Rücken der Pferde.', 'Das Pferd, das den Hafer verdient, bekommt ihn nicht.', 'Das Auge des Herrn macht das Vieh fett.', 'Man soll das Pferd nicht beim Schwanz aufzäumen.', 'Immer langsam mit den jungen Pferden!', 'Man hat schon Pferde vor der Apotheke kotzen sehen. In Wahrheit können sie das gar nicht.',

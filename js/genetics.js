@@ -80,14 +80,14 @@ const Gen = (() => {
   };
   // Aussehen für das 3D-Modell; age in Jahreszeiten
   // Ramskopf: gewölbtes Nasenprofil, vor allem beim Kladruber
-  const ram = h => Math.round(Math.min(1, share(h, ['kladruber']) + share(h, ['berber', 'lusitano']) * .45) * 4) / 4;
+  const ram = h => Math.round(Math.min(1, share(h, ['kladruber']) + share(h, ['berber', 'lusitano']) * .45 + share(h, ['sorraia']) * .75) * 4) / 4;
   function look(h, age = 20) {
     const c = color(h.g), q = {}, f = cl(1 - age / 8); for (const k of D.shape) q[k] = avg(h.q[k]);
     let [base, mane, pt, points] = PAL[c.base]; const has = p => c.pat.includes(p), dark = (q.shade - .5) * (q.shade < .5 ? 1 : .5) * (/Fuchs|fuchs/.test(c.base) ? 1.1 : .75);
-    base = dark < 0 ? mixc(base, '#1f1310', -dark * 1.05) : mixc(base, '#e9c79c', dark * .55); const sooty = /Schimmel/.test(c.pat.join()) || n(h.g, 'Cr') === 2 ? 0 : cl((h.mk[2] - .55) * 1.9) * (/fuchs|Fuchs|Rappe|rappe/.test(c.base) ? .45 : .85), apfel = has('Schimmel') || q.shade > .75 ? 0 : cl((h.mk[3] - .6) * 2.5) * .16;
+    base = dark < 0 ? mixc(base, '#1f1310', -dark * 1.05) : mixc(base, '#e9c79c', dark * .55); const sooty = /Schimmel/.test(c.pat.join()) || n(h.g, 'Cr') === 2 ? 0 : cl((h.mk[2] - .55) * 1.9) * (/fuchs|Fuchs|Rappe|rappe/.test(c.base) ? .45 : .85), apfel = has('Schimmel') || q.shade > .75 || n(h.g, 'D') ? 0 : cl((h.mk[3] - .6) * 2.5) * .16;
     if (n(h.g, 'Z') && n(h.g, 'E') && !c.base.startsWith('Silber') && n(h.g, 'Cr') < 2) mane = mixc(mane, '#ddd0bd', .75); // Silber hellt nur schwarzes Langhaar auf
     const sp = n(h.g, 'Sp'), sb = n(h.g, 'Sb'), fr = n(h.g, 'Fr') > 0, GG = n(h.g, 'G') === 2;
-    let mealy = q.mealy, dapple = 0, fleck = 0, skin = sb === 2 ? '#dba89c' : ['Cremello', 'Perlino', 'Smoky Cream', 'Ivory-Champagner', 'Gold-Champagner'].includes(c.base) ? '#d9a596' : '#4b3d40';
+    let mealy = q.mealy * (/Fuchs|fuchs/.test(c.base) ? .6 : 1), dapple = 0, fleck = 0, skin = sb === 2 ? '#dba89c' : ['Cremello', 'Perlino', 'Smoky Cream', 'Ivory-Champagner', 'Gold-Champagner'].includes(c.base) ? '#d9a596' : '#4b3d40';
     if (f > .3) { base = mixc(base, '#b89a78', .20 * f); mane = mixc(mane, '#7a614e', .3 * f); }
     if (has('Schimmel')) { const p = cl((age - 1) / 30 * (.7 + h.mk[4] * .8) * (GG ? 1.3 : 1)), G = '#9a9aa0'; base = p < .5 ? mixc(base, G, p * 1.7) : mixc(mixc(base, G, .85), '#e9e7e2', cl((p - .5) * 2.1)); pt = p < .5 ? mixc(pt, '#6c6c76', p) : mixc('#6c6c76', '#dddde0', (p - .5) * 2); mane = p < .4 ? mixc(mane, '#7b7b85', p * 1.5) : mixc('#7b7b85', '#f7f6f3', cl((p - .4) * 1.9)); dapple = cl(1 - Math.abs(p - .42) * 2.6); if (!GG && h.mk[5] > .7) fleck = cl((p - .6) * 1.6); points = Math.max(points * (1 - p * .6), .35 * (1 - p)); }
     const s = q.sock + (n(h.g, 'E') ? 0 : .05) + sp * .3 + (sb === 1 ? .5 : 0), sv = i => { const v = s * 1.25 - h.mk[i] * .72; return v < .06 ? 0 : +cl(.13 + v * .62, 0, .72).toFixed(2); };
@@ -96,7 +96,7 @@ const Gen = (() => {
     const fv = q.face * 1.2 - h.mk[4] * .7 + sp * .35 + (sb === 1 ? .4 : 0) + (fr ? .7 : 0), face = { w: 0, a: .12, b: .9, star: 0 };
     if (fv > .02) face.star = 1; if (fv > .22) { face.w = .012 + (fv - .22) * .05; face.a = .2; face.b = .5 + h.mk[5] * .5; } if (fv > .5) { face.w = .034 + (fv - .5) * .04; face.a = .05; face.b = 1.05; }
     const lp = h.g.Lp[0] + h.g.Lp[1], r2 = v => Math.round(v * 50) / 50;
-    const coat = { base, pt, mane, skin, eye: c.tr.includes('Blaue Augen') || n(h.g, 'Cr') === 2 ? '#6fa3c8' : '#2c1b16', points, mealy, dun: n(h.g, 'D') ? 1 : 0, dapple, roan: has('Stichelhaar') ? 1 : 0, tobi: has('Schecke') ? 1 : 0, lp, blanket: lp ? (n(h.g, 'P') ? 9 : -.12 + h.mk[4] * .35) : 0, sooty: +sooty.toFixed(2), apfel: +apfel.toFixed(2), sheen: c.tr.includes('Metallglanz') ? 1 : 0, curly: c.tr.includes('Locken') ? 1 : 0, fleck, socks, face, white: [sp === 2 ? 1 : 0, fr ? 1 : 0, sb === 1 ? 1 : 0, sb === 2 ? 1 : 0] };
+    const coat = { base, pt, mane, skin, eye: c.tr.includes('Blaue Augen') || n(h.g, 'Cr') === 2 ? '#6fa3c8' : c.base.includes('Champagner') ? '#8a5c26' : '#2c1b16', points, mealy, dun: n(h.g, 'D') ? 1 : 0, ...(n(h.g, 'D') && q.stand > .45 && !has('Schimmel') ? { zwei: 1 } : {}), dapple, roan: has('Stichelhaar') ? 1 : 0, tobi: has('Schecke') ? 1 : 0, lp, blanket: lp ? (n(h.g, 'P') ? 9 : -.12 + h.mk[4] * .35) : 0, sooty: +sooty.toFixed(2), apfel: +apfel.toFixed(2), sheen: c.tr.includes('Metallglanz') ? 1 : 0, curly: c.tr.includes('Locken') ? 1 : 0, fleck, socks, face, white: [sp === 2 ? 1 : 0, fr ? 1 : 0, sb === 1 ? 1 : 0, sb === 2 ? 1 : 0] };
     return { shape: { bulk: r2(q.bulk), legs: r2(q.legs), arch: r2(q.arch), dish: r2(q.dish), mane: r2(q.mane), feather: r2(q.fea), curl: coat.curly, stand: q.stand > .45 ? 1 : 0, foal: Math.round(f * 8) / 8, ...(ram(h) ? { ram: ram(h) } : {}), ...(h.comp?.marwari >= .25 ? { ohr: Math.round(h.comp.marwari * 4) / 4 } : {}) }, h: q.h / 100 * (.62 + .38 * Math.pow(1 - f, .75)), coat, seed: h.seed };
   }
   // Farbvorschau: exakte Wahrscheinlichkeiten nach Mendel, kein Schätzen aus Stichproben

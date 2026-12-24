@@ -58,7 +58,7 @@ function horseBuilder() {
       [.300, .085 + dsh * .8, -.189, .004, .105, 2.7, 1.9], [.360, .077 + dsh, -.169, -.008, .091, 2.5, 2.0], [.420, .070 + dsh * .8, -.151, -.014, .080, 2.4, 2.0], [.480, .066 + dsh * .3, -.137, -.018, .075, 2.3, 2.0], [.535, .058, -.128, -.022, .073, 2.2, 2.1]
     ].map(q => [q[0], q[1], q[2] * (q[0] < .3 ? fc : 1), q[3], q[4] * hb * (1 + f * .05), q[5], q[6]]);
     const hj = P.length;
-    add(5, H(.160, -.098, .052), H(.212, -.088, .056), hh(.106), hh(.100), .60, .007); // Ganasche: runde Kaumuskelplatte
+    add(5, H(.160, -.098, .052), H(.212, -.088, .056), hh(.104), hh(.100), .58, .020); // Ganasche: runde Kaumuskelplatte
     add(5, H(.150, .054, .076), H(.236, .042, .090), hh(.036), hh(.026), 1.0, .026); // Augenbogen
     add(5, H(.050, .050, .036), H(.120, .058, .050), hh(.050), hh(.044), 1.0, .030); // Schläfe
     add(5, H(.235, -.012, .100), H(.400, -.022, .084), hh(.019), hh(.013), 1.0, .020); // Jochbeinleiste
@@ -185,7 +185,7 @@ function horseBuilder() {
     const poll = (s.stand || s.foal > .75 ? .05 : .10) * hs / .006, crest = t => { const f = Math.min(line.length - 1.001, mix(poll, line.length - 1, t)), k = Math.floor(f), a = line[k], b = line[k + 1]; return [mix(a[0], b[0], f - k), mix(a[1], b[1], f - k), 0]; };
     const mlen = mix(.11, .60, s.mane) * mix(1, .3, s.foal), curl = s.curl ? 1 : 0, nM = s.stand ? 34 : 96;
     for (let i = 0; i < nM; i++) { const t = 1 - Math.pow(1 - i / (nM - 1), 1.18), r = crest(t), l = s.stand ? .095 + .02 * Math.sin(t * 3.1) : mlen * (.72 + .36 * Math.sin(t * 2.6 + .4)) * (.62 + rnd() * .52) * (1 - .84 * cl((t - .66) / .34) ** 1.3) * mix(.62, 1, cl(t / .14)), pth = [], rad = [], w0 = (s.stand ? .032 : (.017 + s.mane * .006) * (1 + .5 * t * t)) * (1 - s.foal * .35); rnd();
-      if (s.stand || s.foal > .75) { root = [0, 0, 0, -1]; for (let q = 0; q <= 4; q++) { const u = q / 4; pth.push([r[0] - u * l * .55, r[1] - .02 + u * l * .85, 0]); rad.push(w0 * [1, 1.05, .95, .7, .12][q]); } tube(pth, rad, [.75, .6, 0], .5, 1, .1 + (i % 2) * .04, () => near(r[0], r[1], 0)); continue; }
+      if (s.stand || s.foal > .75) { root = [0, 0, 0, -1]; for (const z of s.stand && s.foal <= .75 ? [0, 1, -1] : [0]) { const P = [], Q = [], k = z ? .80 : 1; for (let q = 0; q <= 4; q++) { const u = q / 4; P.push([r[0] - u * l * .55 * k, r[1] - .02 + u * l * .85 * k, z * (.017 + .004 * u)]); Q.push(w0 * [1, 1.05, .95, .7, .12][q] * (z ? .9 : 1)); } tube(P, Q, [.75, .6, 0], .5, 1, .1 + (i % 2) * .04, () => near(r[0], r[1], 0)); } continue; }
       const c0 = crest(Math.max(0, t - .05)), c1 = crest(Math.min(1, t + .05)), fi = Math.atan2(c0[1] - c1[1], c0[0] - c1[0]), ux = -Math.sin(fi), uy = Math.cos(fi), wide = b => { let z = 0; while (field(r[0] - ux * b, r[1] - uy * b, z) < 0 && z < .4) z += .003; return z; }; let dp = .06; while (field(r[0] - ux * dp, r[1] - uy * dp, 0) < 0 && dp < .52) dp += .008;
       const R = dp / 2, Wm = Math.max(.03, wide(R)), ex = cl(Math.log(Math.max(.01, wide(R * .35)) / Wm) / Math.log(.5775), .35, 1.5), zat = (x, y) => { let z = 0; while (field(x, y, z) < 0 && z < .4) z += .004; return z; }; let wk = 1; for (let q = 1; q <= 7; q++) { const d = l * q / 7, a = -d * Math.sin(fi), b = d * Math.cos(fi), Ra = Math.max(R - a * .13, .05), qq = 1 - cl(b / Ra), hm = Wm * Ra / R * Math.pow(Math.max(1e-4, 1 - qq * qq), ex); wk = Math.max(wk, zat(r[0], r[1] - d) / Math.max(.02, hm)); } const Wk = Wm * Math.min(wk, t > .7 ? 1.35 : 1.9), sk = near(r[0], r[1], 0), S = 4, N = 9, base = [];
       for (let q = 0; q <= N; q++) { const u = q / N, rd = w0 * [.70, 1, 1.05, 1.02, .95, .84, .70, .52, .30, .02][q]; root = [r[0], r[1], 0, u]; for (let e = 0; e < S; e++) { const a = e / S * 6.2832, ca = Math.cos(a), sa = Math.sin(a); base.push(push([ca * rd, sa * rd * .30, 0], [ca * .3, sa, 0], 1, ex, sk, [R, Wk, fi, u * l], .74 + .26 * Math.min(1, u * 2.2))); } }
@@ -217,7 +217,7 @@ const Horse3D = (() => {
   const keyOf = s => JSON.stringify(s), has = s => cache.has(keyOf(s));
   function prepare(shape, cb) { const k = keyOf(shape); if (cache.has(k)) return cb?.(); const q = wait.get(k); if (q) { if (cb) q.cb.push(cb); return; } if (!tried) start(); wait.set(k, { s: shape, cb: cb ? [cb] : [] }); if (worker) worker.postMessage({ k, s: shape, c: O.cell }); else setTimeout(() => wait.has(k) && store(k, local.build(shape, O.cell)), 0); }
 
-  const FUR = `uniform vec3 uBase,uPt,uMane,uSkin,uEye,uHal,uBri;uniform vec4 uSock,uFace,uG1,uG2,uG3,uG4,uBein,uHaube,uBrust,uBrL;uniform float uSeed,uBlink,uTack,uWetP,uApf,uHuf,uZaum;`;
+  const FUR = `uniform vec3 uBase,uPt,uMane,uSkin,uEye,uHal,uBri;uniform vec4 uSock,uFace,uG1,uG2,uG3,uG4,uBein,uHaube,uBrust,uBrL;uniform float uSeed,uBlink,uTack,uWetP,uApf,uHuf,uZaum,uZwei;`;
   // uG1: points, mealy, dun, dapple | uG2: roan, tobi, leopard, blanket | uG3: sheen, curly, -, fleck
   const FURMAIN = `
    float part=vP.x; ao=vP.z; vec3 q=vR+uSeed*3.7; float lt=vC.x, ht=vC.y, hw=vC.w;
@@ -233,9 +233,10 @@ const Horse3D = (() => {
    if(uApf>0.&&part<.5){ vec2 v=vor(q*vec3(7.,8.2,6.4)+(vec3(vn(q*5.),vn(q*5.+7.),vn(q*5.+13.))-.5)*.8); b*=1.+uApf*(1.-smoothstep(.12,.52,v.x)*2.)*body*(1.-hw)*smoothstep(1.02,1.25,lt); }
    float fur=vn(vec3(vR.x*30.+vR.y*12.,vR.y*88.,vR.z*70.))*.6+vn(vec3(vR.x*80.+vR.y*30.,vR.y*210.,vR.z*170.))*.4; b*=.88+.24*fur;
    b=mix(b,b*1.13+.03,uG1.y*smoothstep(1.35,.95,lt)*smoothstep(.5,.85,lt));
-   if(ht>0.) b=mix(b,mix(b,vec3(.96,.9,.8),.6),uG1.y*smoothstep(.72,.92,ht)*step(.5,hw));
+   if(ht>0.) b=mix(b,mix(b,vec3(.93,.84,.70),.78),uG1.y*smoothstep(.60,.80,ht+nz*.10)*step(.5,hw));
+   if(uG1.y>.3){ float er=length(vec2((ht-.331)*.62,vC.z-.038)); b=mix(b,vec3(.90,.79,.62),(uG1.y-.3)*1.1*smoothstep(.078,.046,er)*step(.5,hw)*step(.02,abs(vR.z))); b=mix(b,mix(b,vec3(.86,.72,.52),.55),(uG1.y-.3)*tor*smoothstep(.45,.05,up)); }
    b=mix(b,uPt,uG1.x*smoothstep(.74,.42,lt+nz*.16)*(1.-uG1.z*.25));
-   b=mix(b,uPt,uG1.x*.75*smoothstep(.74,.98,ht+nz*.12)*step(.5,hw));
+   b=mix(b,uPt,uG1.x*.75*smoothstep(.74,.98,ht+nz*.12)*step(.5,hw)*(1.-.92*uG1.y));
    if(part>3.5&&part<4.5) b=mix(b,uPt,uG1.x*.45);
    if(part<.5) b=mix(b,uMane,smoothstep(.15,.7,vP.y+nz*.3));
    if(uG1.z>0.){ float st=smoothstep(.034,.018,abs(vR.z)+nz*.012)*step(.35,vN.y)*step(1.2,lt)*step(vC.w,.4); b=mix(b,uPt,st*uG1.z*.9);
@@ -262,7 +263,7 @@ const Horse3D = (() => {
    c=mix(b,w,white); if(!hairy){ float mx=max(c.r,max(c.g,c.b)),sat=(mx-min(c.r,min(c.g,c.b)))/max(mx,.02); c=mix(vec3(dot(c,vec3(.32,.52,.16))),c,.94-.16*smoothstep(.35,.85,sat)); }
    if(part<.5){
      float mz=smoothstep(.86,1.02,ht+nz*.1)*step(.5,hw); c=mix(c,mix(uSkin,vec3(.86,.66,.64),max(white,0.)),mz*.62);
-     { vec2 jq=vec2((ht-.30)*.549,vC.z+.090); float jr=length(jq*vec2(1.,.90)),jx=jq.x/max(jr,.001),jy=jq.y/max(jr,.001),ja=smoothstep(.55,-.10,jx)*smoothstep(1.02,.72,jy); // Kante der Ganasche: schmaler Schatten von der Kehle bis unters Ohr
+     { vec2 jq=vec2((ht-.30)*.549,vC.z+.090); float jr=length(jq*vec2(1.,.90)),jx=jq.x/max(jr,.001),jy=jq.y/max(jr,.001),ja=smoothstep(.55,-.10,jx)*smoothstep(.62,.02,jy); // Kante der Ganasche: schmaler Schatten von der Kehle bis unters Ohr
        float jl=smoothstep(.096,.104,jr)*(.62*smoothstep(.113,.105,jr)+.38*smoothstep(.140,.108,jr)); c*=1.-.40*ja*jl; ao*=1.-.45*ja*jl; c*=1.+.10*ja*smoothstep(.066,.088,jr)*smoothstep(.101,.092,jr); }
      float ml=smoothstep(.0045,.001,abs(vC.z+.058-(ht-.9)*.06))*smoothstep(.80,.87,ht)*step(.5,hw); c=mix(c,c*.50,ml);
      float eyeR=length(vec2((ht-.331)*.62,vC.z-.038)); c=mix(c,mix(c*.66,uSkin,.22),smoothstep(.050,.028,eyeR)*mix(1.,.55,dot(c,vec3(.33)))*step(.5,hw)*step(.02,abs(vR.z)));
@@ -278,7 +279,7 @@ const Horse3D = (() => {
      if(uHaube.w>.5&&hw>.4&&vC.z>.030&&ht>-.05){ float e=.37-abs(vR.z)*1.5-ht; if(e>0.){ c=uHaube.rgb*(.90+.20*vn(vR*170.)); if(e<.026) c=mix(uHaube.rgb,vec3(1.),.62); } }
    }
    if(uHaube.w>.5&&part>3.5&&part<4.5) c=uHaube.rgb*(.86+.24*vn(vR*150.));
-   if(hairy){ float tob=uG2.y>0.?smoothstep(.49,.51,fbm(vR*vec3(1.75,1.,1.5)+uSeed*3.7+3.)):0.; if(uG2.z>0.&&vR.x<0.) tob=max(tob,.55); c=mix(uMane,w,clamp(tob*uG2.y+(uG2.z>0.?tob*.8:0.)+uG4.w+uG4.x*step(vR.x,0.)*smoothstep(1.0,.7,vR.y),0.,1.)); float hs=vC.x>1.5?vn(vec3(vC.z*1.7,vC.w*1.6,5.))*.5+vn(vec3(vC.z*4.6,vC.w*3.,9.))*.5:vn(vec3(vR.x*95.+vR.y*5.,vR.y*5.,vR.z*95.))*.55+vn(vec3(vR.x*260.+vR.y*9.,vR.y*7.,vR.z*260.))*.45; c*=.52+.86*hs; lift=.04; soft=.22; sh=mix(sh,1.,.30); ao*=.55+.45*smoothstep(.15,.55,hs);}
+   if(hairy){ vec3 lang=uZwei>0.?mix(uMane,vec3(.91,.85,.71),uZwei*(vR.x<0.?smoothstep(.016,.034,abs(vR.z)):smoothstep(.0075,.0125,abs(vR.z)))):uMane; float tob=uG2.y>0.?smoothstep(.49,.51,fbm(vR*vec3(1.75,1.,1.5)+uSeed*3.7+3.)):0.; if(uG2.z>0.&&vR.x<0.) tob=max(tob,.55); c=mix(lang,w,clamp(tob*uG2.y+(uG2.z>0.?tob*.8:0.)+uG4.w+uG4.x*step(vR.x,0.)*smoothstep(1.0,.7,vR.y),0.,1.)); float hs=vC.x>1.5?vn(vec3(vC.z*1.7,vC.w*1.6,5.))*.5+vn(vec3(vC.z*4.6,vC.w*3.,9.))*.5:vn(vec3(vR.x*95.+vR.y*5.,vR.y*5.,vR.z*95.))*.55+vn(vec3(vR.x*260.+vR.y*9.,vR.y*7.,vR.z*260.))*.45; c*=.52+.86*hs; lift=.04; soft=.22; sh=mix(sh,1.,.30); ao*=.55+.45*smoothstep(.15,.55,hs);}
    if(uG3.y>0.&&part<.5&&hw<.3){vec3 cq=vR*vec3(46.,62.,46.)+vec3(vn(vR*13.),vn(vR*13.+9.),vn(vR*13.+4.))*3.4; float cu=abs(vn(cq)-.5)*2.; c*=mix(1.,mix(.80,1.06,smoothstep(.02,.42,cu)),smoothstep(.40,.7,lt)*.55); ao*=.92+.08*cu;}
    vec3 Vw=normalize(cameraPosition-vW),H=normalize(Vw+uL); float nh=max(dot(N,H),0.),lum=dot(c,vec3(.33));
    if(part<.5||(part>3.5&&part<4.5)){ // Fell: breiter Seidenglanz, dazu Himmelslicht auf Rücken und Kruppe; feine Haare brechen das Licht
@@ -300,7 +301,7 @@ const Horse3D = (() => {
   function create(look, shadowMat) {
     const key = keyOf(look.shape); if (!cache.has(key)) store(key, local.build(look.shape, O.cell)); const e = cache.get(key); e.n++; e.used = ++tick;
     const { K } = e, c = look.coat, V4 = (...a) => ({ value: new THREE.Vector4(...a) });
-    const U = { uBase: { value: col(c.base) }, uPt: { value: col(c.pt) }, uMane: { value: col(c.mane) }, uSkin: { value: col(c.skin) }, uEye: { value: col(c.eye) }, uSock: V4(...c.socks), uFace: V4(c.face.w, c.face.a, c.face.b, c.face.star), uG1: V4(c.points, c.mealy, c.dun, c.dapple), uG2: V4(c.roan, c.tobi, c.lp, c.blanket), uG3: V4(c.sheen, c.curly, c.sooty || 0, c.fleck), uApf: { value: c.apfel || 0 }, uG4: V4(...(c.white || [0, 0, 0, 0])), uSeed: { value: look.seed }, uBlink: { value: 0 }, uTack: { value: 0 }, uHal: { value: col('#8e2f45') }, uBri: { value: new THREE.Color(.23, .14, .11) }, uZaum: { value: 0 }, uHuf: { value: 0 }, uBein: V4(0, 0, 0, 0), uHaube: V4(0, 0, 0, 0), uBrust: V4(0, 0, 0, 0), uBrL: V4(...K.brust), uWetP: Ink.wet }, flow = { value: new THREE.Vector4() }, kehl = { value: new THREE.Vector3(...K.kehl, 0) };
+    const U = { uBase: { value: col(c.base) }, uPt: { value: col(c.pt) }, uMane: { value: col(c.mane) }, uSkin: { value: col(c.skin) }, uEye: { value: col(c.eye) }, uSock: V4(...c.socks), uFace: V4(c.face.w, c.face.a, c.face.b, c.face.star), uG1: V4(c.points, c.mealy, c.dun, c.dapple), uG2: V4(c.roan, c.tobi, c.lp, c.blanket), uZwei: { value: c.zwei || 0 }, uG3: V4(c.sheen, c.curly, c.sooty || 0, c.fleck), uApf: { value: c.apfel || 0 }, uG4: V4(...(c.white || [0, 0, 0, 0])), uSeed: { value: look.seed }, uBlink: { value: 0 }, uTack: { value: 0 }, uHal: { value: col('#8e2f45') }, uBri: { value: new THREE.Color(.23, .14, .11) }, uZaum: { value: 0 }, uHuf: { value: 0 }, uBein: V4(0, 0, 0, 0), uHaube: V4(0, 0, 0, 0), uBrust: V4(0, 0, 0, 0), uBrL: V4(...K.brust), uWetP: Ink.wet }, flow = { value: new THREE.Vector4() }, kehl = { value: new THREE.Vector3(...K.kehl, 0) };
     const mat = Ink.mat({ hair: true, pars: FUR, frag: FURMAIN, uniforms: { ...U, uFlow: flow, uKehl: kehl } });
     const bones = [], mk = (par, j, z = 0) => { const b = new THREE.Bone(); b.userData.w = [j[0], j[1], z]; const p = par ? par.userData.w : [0, 0, 0]; b.position.set(j[0] - p[0], j[1] - p[1], z - p[2]); b.userData.r = b.position.clone(); if (par) par.add(b); bones.push(b); return b; }, J = K.J;
     const root = mk(null, J.root), pel = mk(root, J.pelvis); let nk = root; for (const n of J.neck) nk = mk(nk, n); const mid = bones.splice(3, 1)[0]; const hd = mk(nk, J.head);
