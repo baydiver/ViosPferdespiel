@@ -375,7 +375,7 @@ const Horse3D = (() => {
   const JH = [[-.24, -.60, .08, 0, -1.0, -1.35], [-.08, -.46, .30, 0, -1.15, -1.5], [.08, -.26, .46, 0, -1.05, -1.3], [.24, -.02, .44, 0, -.8, -.95], [.42, .20, .26, 0, -.5, -.5], [.64, .46, .08, 0, -.15, -.1]];
   function airKey(K, t) { const pick = i => K.map(k => [k[0], k[i]]); return [1, 2, 3, 4, 5].map(i => key(pick(i), t)); }
 
-  /* v in m/s, rückwärts negativ. opt: vz Tempo seitwärts (nach rechts), bend Stellung im Hals, lead 1 Rechtsgalopp oder -1 Linksgalopp, square geschlossen stehen, senk Hals senken 0..1, w Drehrate, jump Sekunden zum Scheitelpunkt oder null, T/ph erzwungener Takt */
+  /* v in m/s, rückwärts negativ. opt: vz Tempo seitwärts (nach rechts), tief geht in die Knie 0..1, bend Stellung im Hals, lead 1 Rechtsgalopp oder -1 Linksgalopp, square geschlossen stehen, senk Hals senken 0..1, w Drehrate, jump Sekunden zum Scheitelpunkt oder null, T/ph erzwungener Takt */
   function animate(h, dt, v = 0, opt = {}) {
     const g = h.g, sc = h.scale, K = h.K, b = h.bones, J = K.J, vm = v / sc, w = opt.w || 0, vq = (opt.vz || 0) / sc, tausch = opt.lead < 0 ? 1 : 0, jt = opt.jump ?? null, turn = Math.abs(w) * .62, spd = Math.hypot(vm, vq) + turn; h.t += dt; const t = h.t;
     const walkG = GN.includes(h.gait) ? h.gait : 'walk'; let gs = 0; for (const n of GN) { g[n] += ((walkG === n ? 1 : 0) - g[n]) * (dt ? Math.min(1, dt * 3.6) : 0); } if (!GN.some(n => g[n] > .001)) g[walkG] = 1; for (const n of GN) gs += g[n]; const ws = GN.map(n => g[n] / gs);
@@ -395,6 +395,7 @@ const Horse3D = (() => {
     n1 += -.26 * rx + br * .006 * id + S(t * .31) * .025 * id; n2 += -.05 * rx; hp += .17 * rx + S(t * .47 + 1) * .035 * id; pitch += br * .0015 * id;
     const glance = S(t * .19) * S(t * .113 + 2) * id;
     if (gz > .001) { const chew = S(t * 5.2) * .5 + .5, k = gz; pitch += h.gz.pitch * k; y += h.gz.y * k; hp += (h.gz.hp + chew * .035 + S(t * .7) * .03) * k; }
+    if (opt.tief) { const k = opt.tief; y -= K.J.root[1] * .50 * k; n1 -= .34 * k; hp += .10 * k; }
     if (h.senk > .01) { n1 -= .30 * h.senk; n2 -= .10 * h.senk; hp += .16 * h.senk; }
     if (h.act > 0 && !h.rear) { n1 += .14 * h.act; hp -= .26 * h.act; pitch += .035 * h.act; }
     const rr = h.rear ? ss(0, 1, h.act) : 0; if (rr > 0) { // Levade: Last auf gebeugter Hinterhand, Schwerpunkt über den Hinterhufen
