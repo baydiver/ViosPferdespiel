@@ -1,6 +1,6 @@
 /* Stammdaten: Rassen, Kreuzungen, Merkmale, Disziplinen, Personen, Ausbau. */
 const D = {};
-D.fassung = 2612252105; // Stand des Spiels, gleich in index.html, data.js und ui.js
+D.fassung = 2612252114; // Stand des Spiels, gleich in index.html, data.js und ui.js
 D.stats = [['tempo', 'Tempo'], ['ausd', 'Ausdauer'], ['spr', 'Springkraft'], ['gang', 'Gangwerk'], ['nerv', 'Gelassenheit'], ['ext', 'Exterieur'], ['zug', 'Zugkraft']];
 // Körperbau: h Stockmaß cm, bulk Masse, legs Beinlänge, arch Halsbogen, dish Hechtkopf, mane Langhaar, fea Behang, stand Stehmähne,
 // mealy helles Maul/Bauch, sock Beinabzeichen, face Kopfabzeichen, shade Farbtiefe
@@ -298,7 +298,7 @@ D.dogs = [
   { k: 'misch', n: 'Mischling', h: .44, leg: .95, bulk: .5, ear: 'kipp', fur: .55, sn: .5, tail: .7, coats: [['braun mit weißer Brust', '#7a4a2a', '#f1ebe0', 'collie'], ['sandfarben', '#c2a074', '#e6d3b0', 'hell'], ['schwarz mit Loh', '#231d1d', '#9c6132', 'loh'], ['gestromt', '#5f452f', '#2b2320', 'streif'], ['weiß gefleckt', '#f0ebe1', '#8a5a34', 'platte']] }
 ];
 // Katzenfarben: Glückskatze und Schildpatt gibt es nur bei Kätzinnen, rote Katzen sind meistens Kater, weil Rot auf dem X-Chromosom liegt
-D.cats = [['braun getigert', '#7b6248', '#2f2620', 'tabby', 3, 3], ['grau getigert', '#8b8a86', '#3a3836', 'tabby', 3, 3], ['schwarz', '#1d1a1e', '#1d1a1e', 'uni', 2, 2], ['schwarz-weiß', '#1f1c20', '#f5f2ec', 'smoking', 2.5, 2.5], ['grau', '#6e747d', '#6e747d', 'uni', 1, 1], ['weiß', '#f3f0ea', '#f3f0ea', 'uni', .8, .8], ['rot getigert', '#c08f5e', '#8f5a30', 'tabby', 1, 3], ['rot-weiß', '#c08f5e', '#f5f1e8', 'smoking', .5, 1.6], ['Glückskatze', '#f4f0e8', '#1f1b1d', 'glueck', 2, 0], ['Schildpatt', '#231c1c', '#a06f42', 'schild', 1.6, 0]];
+D.cats = [['braun getigert', '#857661', '#2c2621', 'tabby', 3, 3], ['grau getigert', '#8b8a86', '#3a3836', 'tabby', 3, 3], ['schwarz', '#1d1a1e', '#1d1a1e', 'uni', 2, 2], ['schwarz-weiß', '#1f1c20', '#f5f2ec', 'smoking', 2.5, 2.5], ['grau', '#6e747d', '#6e747d', 'uni', 1, 1], ['weiß', '#f3f0ea', '#f3f0ea', 'uni', .8, .8], ['rot getigert', '#c69a6c', '#96653c', 'tabby', 1, 3], ['rot-weiß', '#c69a6c', '#f5f1e8', 'smoking', .5, 1.6], ['Glückskatze', '#f4f0e8', '#1f1b1d', 'glueck', 2, 0], ['Schildpatt', '#231c1c', '#a06f42', 'schild', 1.6, 0]];
 D.petCh = {
   dog: { wach: ['wachsam', 'Bellt, bevor jemand anderes etwas merkt.', ['trick']], spiel: ['verspielt', 'Hat immer einen Ball im Maul.', ['ball']], ruhig: ['gemütlich', 'Liegt am liebsten in der Sonne.', ['streicheln']], klug: ['gelehrig', 'Lernt Tricks im Handumdrehen.', ['trick']], treu: ['treu', 'Weicht den Pferden nicht von der Seite.', ['streicheln', 'ball']] },
   cat: { jagd: ['Mäusejägerin', 'Vor diesen Pfoten ist keine Maus sicher.', ['angel']], schmus: ['verschmust', 'Schnurrt, sobald jemand hinsieht.', ['streicheln']], eigen: ['eigenwillig', 'Kommt, wann es passt, und keine Minute früher.', ['leckerli']], frech: ['frech', 'Klaut auch mal ein Pausenbrot.', ['angel', 'leckerli']], faul: ['verschlafen', 'Schläft auf dem wärmsten Heuballen.', ['streicheln']] }
