@@ -14,11 +14,18 @@ if (typeof require !== 'undefined' && typeof Game === 'undefined') globalThis.Ga
     mut: { n: 'Mutprobe', kuer: 1, nach: 'fuehren', s: ['Über bunte Stangen steigen', 'Eine Plane anschauen', 'Über die Plane gehen', 'Neben dem Regenschirm stehen', 'Durch den Flattervorhang gehen'], f: 'lässt sich so schnell nicht mehr erschrecken', w: 'bleibt unterwegs öfter gelassen' },
     zeigen: { n: 'Vorstellen', kuer: 1, nach: 'fuehren', s: ['Gerade hinstellen', 'Sich ansehen lassen', 'Ein Stück antraben', 'Zwei Schritte zurücktreten', 'Aufgestellt stehen'], f: 'zeigt sich jetzt wie auf der Schau', w: 'besser bei Fohlenschau und Körung' }
   };
-  D.schule.fuehren.nach = 'halfter'; D.schule.haenger.nach = 'fuehren';
+  // Was aufeinander aufbaut: Ohne Halfter kein Führen, Festhalten oder Putzen, ohne Führen kein Anhänger, keine Mutprobe und kein Vorstellen
+  D.schule.fuehren.nach = D.schule.hufe.nach = D.schule.putzen.nach = 'halfter'; D.schule.haenger.nach = 'fuehren';
+  D.hand.nerv.nach = D.hand.ext.nach = 'halfter'; D.hand.ausd.nach = D.hand.gang.nach = D.hand.zug.nach = 'fuehren';
   const KEYS = Object.keys(D.schule).filter(k => !D.schule[k].kuer), ALLE = Object.keys(D.schule), MUT = [['{n} reißt den Kopf hoch und will weg.', '{n} drückt sich rückwärts, die Ohren liegen hinten.'], ['{n} zögert und schaut zu dir.', '{n} macht einen langen Hals, die Füße bleiben stehen.'], ['{n} spitzt die Ohren und ist neugierig.', '{n} kommt dir einen Schritt entgegen.']];
   G.schStand = (h, k) => h.schule?.[k] || 0; G.schFertig = (h, k) => G.schStand(h, k) >= N; G.schAlle = h => KEYS.every(k => G.schFertig(h, k)); G.schDran = h => ALLE.find(k => !G.schFertig(h, k));
   // Warum eine Lektion noch warten muss
   G.schZu = (h, k) => G.schFertig(h, k) ? 'Gelernt' : D.schule[k].nach && !G.schFertig(h, D.schule[k].nach) ? `Erst ${D.schule[D.schule[k].nach].n}` : '';
+  /* Bodenarbeit am Strick braucht dieselben Grundlagen. Zugekaufte Jungpferde bringen sie mit. Rückgabe: was noch fehlt, sonst leer */
+  const kennt = (h, l) => G.schFertig(h, l) || !h.schule && !h.dam || !G.isHand(h);
+  G.handZu = (h, k) => { const l = D.hand[k].nach; return l && !kennt(h, l) ? `Erst ${D.schule[l].n} in der Fohlenschule` : ''; };
+  const handKeys = G.handKeys; G.handKeys = h => handKeys(h).filter(k => !G.handZu(h, k));
+  const trainCheck = G.trainCheck; G.trainCheck = (h, auto) => trainCheck(h, auto) || (G.isHand(h) && !G.handKeys(h).length ? `${h.name} lernt zuerst in der Fohlenschule, ein Halfter zu tragen.` : '');
   G.schCheck = h => h.guest ? 'Leihpferde gehen nicht zur Schule.' : h.away ? `${h.name} ist bis ${G.until(h.away.until)} verliehen.` : !G.isHand(h) ? 'Aus der Schule heraus' : G.isIll(h) ? 'Erst wieder gesund werden' : !G.schDran(h) ? 'Alles gelernt' : h.schT === G.s.turn ? 'Für diese Jahreszeit genug gelernt' : G.s.kraft < 1 ? 'Du hast keine Kraft mehr' : '';
   G.schText = X => T(pick(MUT[X.mut]), X.h);
   G.schStart = (h, k, dabei = {}) => { const w = G.schCheck(h) || k && G.schZu(h, k); if (w) return w; G.s.kraft--; h.schT = G.s.turn; h.schule ||= {}; const X = { h, k: k || G.schDran(h), n: 6, bon: 0, hilf: null, einmal: [], ...dabei, mut: h.schM ?? (h.trust >= 60 && rnd() < .5 ? 2 : 1), t0: h.trust, neu: 0, fertig: false }; X.text = G.schText(X); G.schHilf(X); return X; };
