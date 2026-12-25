@@ -1,0 +1,15 @@
+/* Weitere Ställe in 3D (Regeln in unterbringung.js): Boxentrakte westlich vom Hof, Paddock-Boxen mit Ausläufen im Osten, Offenställe am Feldweg auf den großen Weiden.
+   Gezeichnet werden höchstens sechs Gebäude je Art, die Zahl der Plätze ist davon unabhängig. */
+(W => {
+  const WEST = [[-46, -13.5], [-46, -2], [-46, 10], [-61, -11], [-61, 1], [-61, 12]], OST = [[36, 2.6], [47.5, 2.6], [36, 14.6], [47.5, 14.6], [58.5, 2.6], [58.5, 14.6]];
+  // Offener Unterstand mit Stroh und Heuraufe, Öffnung nach Süden
+  W.offenstall = (par, x, z, sh) => { const { T3, M, add, box, cyl, limb, rot, plank, HAY, WOODY } = W.kit, g = new T3.Group(), wd = M('#8a6244', { frag: WOODY }), wa = plank('#b98d5f'); g.position.set(x, 0, z); par.add(g);
+    add(g, box(6.8, 2.5, .10), wa, 0, 1.25, -1.55, sh); for (const s of [-1, 1]) { add(g, box(.10, 2.3, 2.0), wa, s * 3.35, 1.15, -.55, sh); limb(g, [s * 3.35, 0, 1.5], [s * 3.35, 2.75, 1.5], .08, .08, wd, sh); } limb(g, [0, 0, 1.5], [0, 2.75, 1.5], .08, .08, wd, sh);
+    rot(add(g, box(7.6, .12, 4.1), M('#7f8a5a', { frag: 'c*=.80+.30*vn(vR*vec3(3.,1.,9.));c*=1.-.25*smoothstep(.44,.5,abs(fract(vR.z*2.2)-.5));' }), 0, 2.72, .1, sh), -.10, 0, 0); add(g, box(6.5, .10, 2.9), HAY, 0, .05, -.05);
+    const r = new T3.Group(); r.position.set(-2.1, 0, -1.0); g.add(r); for (let i = 0; i < 7; i++) limb(r, [-.75 + i * .25, .55, .0], [-.75 + i * .25, 1.35, .32], .014, .014, wd, sh); for (const y of [[.55, 0], [1.35, .32]]) limb(r, [-.85, y[0], y[1]], [.85, y[0], y[1]], .025, .025, wd, sh); add(r, box(1.5, .5, .26), HAY, 0, 1.02, .02, sh); add(g, cyl(.30, .26, .5, 14), M('#5f8fa8'), 2.5, .25, -.7, sh); return g; };
+  // Vier Boxen, davor je ein eingezäunter Auslauf auf Sand
+  function paddock(par, x, z, sh) { const { T3, Ink, M, add, box, barn } = W.kit, g = new T3.Group(); g.position.set(x, 0, z); par.add(g); const b = barn(g, 0, 0, 10, sh, 4); b.scale.set(1, .92, .84); add(g, new T3.PlaneGeometry(10, 5.6).rotateX(-Math.PI / 2), Ink.mat({ color: '#e2c998', frag: 'c*=1.-.10*smoothstep(.45,.8,vn(vec3(vW.x*1.3,vW.z*3.,6.)));lift=.12;' }), 0, .008, 5.0); const w = M('#fbf8f1'); for (let i = 0; i <= 4; i++) { const X = -5 + i * 2.5; for (const Z of [2.3, 5.0, 7.7]) add(g, box(.10, 1.25, .10), w, X, .62, Z, sh); for (const y of [.55, 1.05]) add(g, box(.05, .09, 5.4), w, X, y, 5.0, sh); } for (const y of [.55, 1.05]) add(g, box(10, .09, .05), w, 0, y, 7.7, sh); return g; }
+  const alt = W.extraBuild; W.extraBuild = (st, s, sh, big) => { alt?.(st, s, sh, big); const P = s.platz; if (!P) return; WEST.slice(0, P.box).forEach(([x, z]) => big(W.kit.barn(st, x, z, 13, sh, 8), 5.5)); OST.slice(0, P.pad).forEach(([x, z]) => big(paddock(st, x, z, sh), 5)); if (!Object.keys(W.offenOrte || {}).length) for (let i = 0; i < Math.min(5, P.offen); i++) big(W.offenstall(st, -1 + i * 9.5, 25, sh), 3.5); };
+  // Bäume der Kulisse, die hier im Weg stünden
+  W.bauFrei = P => { const L = [...WEST.slice(0, P?.box || 0).map(p => [p[0], p[1], 9]), ...OST.slice(0, P?.pad || 0).map(p => [p[0], p[1] + 2.5, 8]), ...(P?.offen ? [[18, 26, 24]] : [])]; return (x, z) => L.some(p => Math.hypot(p[0] - x, p[1] - z) < p[2]); };
+})(World);
