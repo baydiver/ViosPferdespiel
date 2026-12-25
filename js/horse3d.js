@@ -395,6 +395,8 @@ const Horse3D = (() => {
   function airKey(K, t) { const pick = i => K.map(k => [k[0], k[i]]); return [1, 2, 3, 4, 5].map(i => key(pick(i), t)); }
 
   /* v in m/s, rückwärts negativ. opt: vz Tempo seitwärts (nach rechts), tief geht in die Knie 0..1, nick Neigung dabei, liegt Hals und Kopf gestreckt 0..1, neben Hals seitlich zum Boden, mim Ausdruck { ohr -1 zurück bis 1 gespitzt, seit Ohren zur Seite, lid, lippe, hoch Kopf, lehn, schweif }, heb Nummer des gehobenen Hufs, bend Stellung im Hals, lead 1 Rechtsgalopp oder -1 Linksgalopp, square geschlossen stehen, senk Hals senken 0..1, w Drehrate, jump Sekunden zum Scheitelpunkt oder null, T/ph erzwungener Takt */
+  // Beine im Liegen, je Bein: Winkel der fünf Glieder zur Ruhehaltung, dann seitlich
+  const LIEG = [[.22, 1.42, -1.62, -1.75, -2.2, 0], [.10, 1.30, -1.72, -1.85, -2.3, 0], [.62, -.62, 1.42, 1.62, 1.9, 0], [.70, -.56, 1.46, 1.66, 1.9, 0]]; O.LIEG = LIEG;
   function animate(h, dt, v = 0, opt = {}) {
     const g = h.g, sc = h.scale, K = h.K, b = h.bones, J = K.J, vm = v / sc, w = opt.w || 0, vq = (opt.vz || 0) / sc, tausch = opt.lead < 0 ? 1 : 0, jt = opt.jump ?? null, turn = Math.abs(w) * .62, spd = Math.hypot(vm, vq) + turn; h.t += dt; const t = h.t;
     const walkG = GN.includes(h.gait) ? h.gait : 'walk'; let gs = 0; for (const n of GN) { g[n] += ((walkG === n ? 1 : 0) - g[n]) * (dt ? Math.min(1, dt * 3.6) : 0); } if (!GN.some(n => g[n] > .001)) g[walkG] = 1; for (const n of GN) gs += g[n]; const ws = GN.map(n => g[n] / gs);
@@ -466,8 +468,10 @@ const Horse3D = (() => {
       const B = fore ? 6 + i * 5 : 16 + (i - 2) * 5, r = o.r, q = b[B], s = rotv([o.sx, o.sy], -pr); q.position.set(q.userData.r.x + s[0], q.userData.r.y + s[1], q.userData.r.z); q.rotation.set(-(f.z + zo) / a0[1] - roll, 0, r[0] - pr); for (let k = 1; k < 5; k++) b[B + k].rotation.set(0, 0, r[k] - r[k - 1]);
     }
 
+    /* Ruhen: Das Pferd liegt auf der Brust, die Vorderbeine untergeschlagen, die Hinterbeine zur Seite gelegt. Die Höhe über dem Boden setzt der Aufrufer mit tiefster() */
+    if (opt.ruht) for (let i = 0; i < 4; i++) { const B = i < 2 ? 6 + i * 5 : 16 + (i - 2) * 5, L = LIEG[i], q = b[B]; q.position.copy(q.userData.r); q.rotation.set(L[5] - .10, 0, L[0]); for (let k = 1; k < 5; k++) b[B + k].rotation.set(0, 0, L[k] - L[k - 1]); }
     // Rumpf, Hals, Kopf, Ohren, Schweif
-    b[0].position.set(Rw[0], Rw[1], 0); b[0].rotation.set(roll, 0, pitch); b[1].rotation.set((h.ft[2].rs || 0) * .035 - (h.ft[3].rs || 0) * .035, -h.bieg * mv, pel);
+    b[0].position.set(Rw[0], Rw[1], 0); b[0].rotation.set(opt.ruht ? .10 : roll, 0, pitch); b[1].rotation.set((h.ft[2].rs || 0) * .035 - (h.ft[3].rs || 0) * .035, -h.bieg * mv, pel);
     const bend = cl(w * .22 + (opt.bend || 0), -.42, .42) * mv; h.yaw += (bend - h.yaw) * Math.min(1, dt * 2.5); const q = h.gz.n; b[2].rotation.set(0, glance * .10 + h.yaw * .6, n1 * .55 + q[0] * gz); b[31].rotation.set(0, glance * .10 + h.yaw * .5, n1 * .45 + q[1] * gz); b[3].rotation.set(0, glance * .10 + h.yaw * .4, n2 + q[2] * gz); b[4].rotation.set(0, glance * .10, n3 + q[3] * gz); b[5].rotation.set(0, glance * .14 + h.yaw * .3 + S(t * .4) * .10 * gz, hp); if (opt.neben) { b[2].rotation.y += opt.neben * .55; b[31].rotation.y += opt.neben * .45; b[5].rotation.y -= opt.neben * .55; }
     const flick = (a, o) => Math.pow(Math.max(0, S(t * a + o)), 24); b[29].rotation.set(0, -.25 * flick(.9, 1), .10 * S(t * .5) + .35 * flick(1.1, 4) - .28 * mv * (wg + wc * .3)); b[30].rotation.set(0, .25 * flick(.8, 3), .10 * S(t * .43 + 2) + .35 * flick(.7, 0) - .28 * mv * (wg + wc * .3));
     if (h.miAn) { const e = -.75 * Math.max(0, -mi.ohr) + .22 * Math.max(0, mi.ohr); for (const [B, s] of [[29, 1], [30, -1]]) { b[B].rotation.z = b[B].rotation.z * (1 - Math.min(1, Math.abs(mi.ohr) + mi.seit)) + e - .35 * mi.seit; b[B].rotation.x = s * .62 * mi.seit; b[B].rotation.y += s * -.55 * mi.seit; } h.lippe.value.z = mi.lippe * (.85 + .15 * S(t * 9)); h.schlag = mi.schweif; } else { b[29].rotation.x = b[30].rotation.x = 0; h.lippe.value.z = 0; h.schlag = 0; }
