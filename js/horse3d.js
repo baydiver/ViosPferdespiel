@@ -346,12 +346,13 @@ const Horse3D = (() => {
     walk: { td: [.75, .25, .50, 0], b: .62, T: v => cl(1.55 - .33 * v, 1.0, 1.5), lift: [.085, .075], kn: .95, sink: .16 },
     trot: { td: [1.0, .50, .50, 0], b: .42, T: v => cl(.80 - .028 * v, .60, .80), lift: [.17, .13], kn: 1.35, sink: .34 },
     canter: { td: [.48, .27, .27, 0], b: .31, T: () => .61, lift: [.21, .19], kn: 1.45, sink: .40 },
-    gallop: { td: [.52, .38, .13, 0], b: .195, T: () => .50, lift: [.27, .25], kn: 1.6, sink: .44 }
+    gallop: { td: [.52, .38, .13, 0], b: .195, T: () => .50, lift: [.27, .25], kn: 1.6, sink: .44 },
+    toelt: { td: [.75, .25, .50, 0], b: .46, T: v => cl(.74 - .035 * v, .50, .66), lift: [.235, .12], kn: 1.5, sink: .24 } // Viertakt wie im Schritt, aber ohne Schwebephase und mit hoher Vorhand: Der Rücken bleibt ruhig
   };
   const GN = Object.keys(GAIT), ang = v => Math.atan2(v[1], v[0]), sub = (a, b) => [a[0] - b[0], a[1] - b[1]], len = v => Math.hypot(v[0], v[1]), rotv = (v, a) => { const c = C(a), s = S(a); return [v[0] * c - v[1] * s, v[0] * s + v[1] * c]; };
   function initPose(h) {
     const J = h.K.J, seg = L => { const v = [0, 1, 2, 3].map(i => sub(L[i + 1], L[i])); return { p0: L[0], v, a: v.map(ang), l: v.map(len), co: L[4] }; };
-    h.F = seg(J.F); h.H = seg(J.H); h.ph = Math.random(); h.t = Math.random() * 60; h.gait = 'idle'; h.g = { walk: 0, trot: 0, canter: 0, gallop: 0, graze: 0 }; h.mv = 0; h.act = 0; h.rear = 0; h.relax = .4; h.tail = { z: 0, vz: 0, x: 0, vx: 0 }; h.v0 = 0; h.yaw = 0; h.err = { slide: 0, miss: 0 };
+    h.F = seg(J.F); h.H = seg(J.H); h.ph = Math.random(); h.t = Math.random() * 60; h.gait = 'idle'; h.g = { walk: 0, trot: 0, canter: 0, gallop: 0, toelt: 0, graze: 0 }; h.mv = 0; h.act = 0; h.rear = 0; h.relax = .4; h.tail = { z: 0, vz: 0, x: 0, vx: 0 }; h.v0 = 0; h.yaw = 0; h.err = { slide: 0, miss: 0 };
     const r = () => (Math.random() - .5) * .07; h.ft = [0, 1, 2, 3].map(i => ({ on: true, x: r(), z: 0, y: 0, u: 0, fx: 0, fz: 0, st: r() + (i > 1 ? .01 : 0), th: 0, tp: 0, k: 0, ld: 0 }));
     grazeFit(h);
   }
@@ -404,19 +405,19 @@ const Horse3D = (() => {
   const LIEG = [[.22, 1.42, -1.62, -1.75, -2.2, 0], [.10, 1.30, -1.72, -1.85, -2.3, 0], [.62, -.62, 1.42, 1.62, 1.9, 0], [.70, -.56, 1.46, 1.66, 1.9, 0]]; O.LIEG = LIEG;
   function animate(h, dt, v = 0, opt = {}) {
     const g = h.g, sc = h.scale, K = h.K, b = h.bones, J = K.J, vm = v / sc, w = opt.w || 0, vq = (opt.vz || 0) / sc, tausch = opt.lead < 0 ? 1 : 0, jt = opt.jump ?? null, turn = Math.abs(w) * .62, spd = Math.hypot(vm, vq) + turn; h.t += dt; const t = h.t;
-    const walkG = GN.includes(h.gait) ? h.gait : 'walk'; let gs = 0; for (const n of GN) { g[n] += ((walkG === n ? 1 : 0) - g[n]) * (dt ? Math.min(1, dt * 3.6) : 0); } if (!GN.some(n => g[n] > .001)) g[walkG] = 1; for (const n of GN) gs += g[n]; const ws = GN.map(n => g[n] / gs);
+    const walkG = h.gait === 'trot' && h.toelt && jt === null ? 'toelt' : GN.includes(h.gait) ? h.gait : 'walk'; let gs = 0; for (const n of GN) { g[n] += ((walkG === n ? 1 : 0) - g[n]) * (dt ? Math.min(1, dt * 3.6) : 0); } if (!GN.some(n => g[n] > .001)) g[walkG] = 1; for (const n of GN) gs += g[n]; const ws = GN.map(n => g[n] / gs);
     const moving = spd > .06; h.mv += ((moving ? 1 : 0) - h.mv) * Math.min(1, dt * 5); g.graze += ((h.gait === 'graze' ? 1 : 0) - g.graze) * Math.min(1, dt * 1.7); const mv = h.mv, gz = ss(0, 1, g.graze); h.kehl.value.z = gz;
     { const n = cl(vm * w * .055, -.10, .10) * (jt === null ? 1 : 0), k = Math.min(1, dt * 4); h.neig = (h.neig || 0) + (n - (h.neig || 0)) * k; h.bieg = (h.bieg || 0) + (cl(w * .085, -.075, .075) - (h.bieg || 0)) * k; h.senk = (h.senk || 0) + ((opt.senk || 0) - (h.senk || 0)) * Math.min(1, dt * 2.6); h.inner.rotation.x = -h.neig; } // In der Kurve neigt sich das Pferd nach innen, die Hinterhand folgt dem Bogen
     h.lz ??= tausch; h.lz += cl(tausch - h.lz, -dt * 4, dt * 4); // Der Galoppwechsel braucht einen Sprung, die Beine tauschen dabei weich
-    const P = { td: [0, 0, 0, 0], b: 0, T: 0, l0: 0, l1: 0, kn: 0, sink: 0 }; GN.forEach((n, i) => { const q = GAIT[n], a = ws[i]; if (!a) return; for (let k = 0; k < 4; k++) P.td[k] += (i > 1 ? mix(q.td[k], q.td[k ^ 1], h.lz) : q.td[k]) * a; P.b += q.b * a; P.T += q.T(spd) * a; P.l0 += q.lift[0] * a; P.l1 += q.lift[1] * a; P.kn += q.kn * a; P.sink += q.sink * a; });
+    const P = { td: [0, 0, 0, 0], b: 0, T: 0, l0: 0, l1: 0, kn: 0, sink: 0 }; GN.forEach((n, i) => { const q = GAIT[n], a = ws[i]; if (!a) return; for (let k = 0; k < 4; k++) P.td[k] += (i > 1 && i < 4 ? mix(q.td[k], q.td[k ^ 1], h.lz) : q.td[k]) * a; P.b += q.b * a; P.T += q.T(spd) * a; P.l0 += q.lift[0] * a; P.l1 += q.lift[1] * a; P.kn += q.kn * a; P.sink += q.sink * a; });
     const boost = 1 + h.act * (h.rear ? 0 : .9); P.T = opt.T || Math.min(P.T * (1 + h.act * .10), 1.12 * (1 - .30 * K.foal) / (Math.max(.05, spd) * P.b)); if (opt.ph !== undefined) h.ph = opt.ph; else if (moving) h.ph = (h.ph + dt / P.T) % 1; const ph = h.ph, stride = vm * P.T;
     if (O.onStep && dt) { if (jt !== null && jt > -.64 && jt < .74) { if (h.jt0 !== undefined) for (const [q, s] of [[.43, 1.3], [.49, 1.15], [.64, 1], [.69, .9]]) if (h.jt0 < q && jt >= q) O.onStep(h, s, spd); h.jt0 = jt; } else { h.jt0 = undefined; if (moving && mv > .35 && h.ph0 !== undefined) for (let k = 0; k < 4; k++) if ((ph - P.td[k] + 2) % 1 < (h.ph0 - P.td[k] + 2) % 1 - .5) O.onStep(h, k < 2 ? 1 : .88, spd); } h.ph0 = ph; }
 
     // Rumpf
-    const [ww, wt, wc, wg] = ws, c1 = x => C(TAU * (ph - x)), c2 = x => C(2 * TAU * (ph - x)); let y = 0, pitch = 0, pel = 0, n1 = 0, n2 = 0, n3 = 0, hp = 0, roll = 0, dx = 0;
+    const [ww, wt, wc, wg, wo] = ws, c1 = x => C(TAU * (ph - x)), c2 = x => C(2 * TAU * (ph - x)); let y = 0, pitch = 0, pel = 0, n1 = 0, n2 = 0, n3 = 0, hp = 0, roll = 0, dx = 0;
     y += mv * (ww * (-.010 - .008 * c2(.06)) + wt * (-.026 - .030 * boost * c2(.21)) + wc * (-.036 + .040 * c1(.92)) + wg * (-.075 + .030 * c1(.88)));
     pitch += mv * (wc * .070 * c1(.04) + wg * .040 * c1(.02) + wt * .008 * c2(.1)); pel += mv * (wc * .10 * c1(.98) + wg * .16 * c1(.96) + ww * .02 * c2(.0)); roll += mv * (ww * .018 + wt * .010) * S(TAU * ph);
-    n1 += mv * (ww * (-.13 + .035 * c2(.30)) + wt * -.03 + wc * (-.13 + .055 * c1(.06)) + wg * (-.40 + .06 * c1(.05))); hp += mv * (ww * (.06 - .03 * c2(.30)) + wt * -.04 + wc * .05 + wg * .24);
+    n1 += mv * (ww * (-.13 + .062 * c2(.30)) + wo * (.16 + .018 * c2(.30)) + wt * -.03 + wc * (-.13 + .055 * c1(.06)) + wg * (-.40 + .06 * c1(.05))); hp += mv * (ww * (.06 - .03 * c2(.30)) + wt * -.04 + wc * .05 + wg * .24);
     const br = S(t * 1.35), id = (1 - mv) * (1 - gz); h.relax += ((opt.square ? .02 : S(t * .083 + h.ph * 9) > .05 ? .85 : .22) - h.relax) * Math.min(1, dt * (opt.square ? 3 : .5)); const rx = h.relax * id;
     n1 += -.26 * rx + br * .006 * id + S(t * .31) * .025 * id; n2 += -.05 * rx; hp += .17 * rx + S(t * .47 + 1) * .035 * id; pitch += br * .0015 * id;
     const glance = S(t * .19) * S(t * .113 + 2) * id;
