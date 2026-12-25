@@ -81,9 +81,9 @@ const Gen = (() => {
 
   const hex = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), mixc = (a, b, t) => { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
   const PAL = { // Fell, Langhaar, Beine/Maul, Punkte. An echten Fotos und am gerenderten Bild abgeglichen
-    Fuchs: ['#8c4e2c', '#7d4528', '#6f3e26', 0], Lichtfuchs: ['#9d6134', '#e6d5b2', '#ae8259', .35], Mushroom: ['#806f65', '#d8cbb6', '#75604f', 0], Brauner: ['#6e3d25', '#201a1b', '#221a19', 1], Rappe: ['#221f23', '#1d1a1d', '#1f1c1e', 0],
+    Fuchs: ['#8c4e2c', '#7d4528', '#6f3e26', 0], Lichtfuchs: ['#9d6134', '#e6d5b2', '#ae8259', .35], Mushroom: ['#806f65', '#d8cbb6', '#75604f', 0], Brauner: ['#6e3d25', '#201a1b', '#221a19', 1], Rappe: ['#201e1e', '#1b1919', '#1c1a1a', 0],
     Palomino: ['#ae8a5d', '#efe3cb', '#c4ab86', .45], Buckskin: ['#a08460', '#241c1b', '#2a2020', 1], Rauchrappe: ['#382d2a', '#241e1e', '#2d2523', 0], Cremello: ['#d5d1cc', '#f1e9d9', '#d3bd9b', 0], Perlino: ['#d6c9b5', '#d2ae82', '#c7a47c', .6], 'Smoky Cream': ['#cdbfab', '#bfa27d', '#b79b78', .4],
-    Rotfalbe: ['#a47b5e', '#7a4128', '#77422b', .7], Braunfalbe: ['#9d8568', '#2c2220', '#2f2422', 1], Mausfalbe: ['#767479', '#262223', '#282425', 1], Dunalino: ['#b8a07a', '#ecdfc5', '#a57f4e', .5], Dunskin: ['#ac997d', '#372a26', '#372a26', 1], Rauchfalbe: ['#87817e', '#312825', '#322926', 1],
+    Rotfalbe: ['#a47b5e', '#7a4128', '#77422b', .7], Braunfalbe: ['#9d8568', '#2c2220', '#2f2422', 1], Mausfalbe: ['#8d8780', '#292423', '#2c2726', 1], Dunalino: ['#b8a07a', '#ecdfc5', '#a57f4e', .5], Dunskin: ['#ac997d', '#372a26', '#372a26', 1], Rauchfalbe: ['#968d83', '#312825', '#322926', 1],
     'Gold-Champagner': ['#af8c56', '#e9d8b5', '#a37c46', 0], 'Amber-Champagner': ['#987d5e', '#5f4735', '#604938', .9], 'Classic-Champagner': ['#736862', '#594a3e', '#5d4e42', .5], 'Ivory-Champagner': ['#d5c9b0', '#f0e6cf', '#c4a97f', .3], Silberbrauner: ['#6b422c', '#cfc1ac', '#54413a', .8], Silberrappe: ['#3e302b', '#cdc2b3', '#3a2d29', 0], Silberfalbe: ['#8d8179', '#d3c8b6', '#645449', .8],
     Silberbuckskin: ['#a08a6b', '#dad0bc', '#6d5948', .7], 'Silber-Rauchrappe': ['#4b3d35', '#cfc4b3', '#463933', 0]
   };
@@ -93,11 +93,13 @@ const Gen = (() => {
   function look(h, age = 20) {
     const c = color(h.g), q = {}, f = cl(1 - age / 8); for (const k of D.shape) q[k] = avg(h.q[k]);
     let [base, mane, pt, points] = PAL[c.base]; const has = p => c.pat.includes(p), dark = (q.shade - .5) * (q.shade < .5 ? 1 : .5) * (/Fuchs|fuchs/.test(c.base) ? 1.1 : .75);
+    { // Kein Brauner gleicht dem anderen: vom goldenen Hellbraunen bis zum Schwarzbraunen, vom Leberfuchs bis zum Hellfuchs, Rappen teils von der Sonne gebleicht
+      const ton = (h.seed || 0) * 7.31 % 1; if (/^(Brauner|Silberbrauner)$/.test(c.base)) base = ton < .36 ? mixc(base, '#34201a', (.36 - ton) * 1.5) : ton > .60 ? mixc(base, '#a56c3e', (ton - .60) * 1.35) : base; else if (/uchs$/.test(c.base)) base = ton < .28 ? mixc(base, '#47291d', (.28 - ton) * 1.25) : ton > .70 ? mixc(base, '#b97a44', (ton - .70) * 1.2) : base; else if (c.base === 'Rappe' && ton > .72) base = mixc(base, '#3b2a20', (ton - .72) * 1.9); }
     base = dark < 0 ? mixc(base, '#1f1310', -dark * 1.05) : mixc(base, '#e9c79c', dark * .55); const sooty = /Schimmel/.test(c.pat.join()) || n(h.g, 'Cr') === 2 ? 0 : cl((h.mk[2] - .55) * 1.9) * (/fuchs|Fuchs|Rappe|rappe/.test(c.base) ? .45 : .85), apfel = has('Schimmel') || q.shade > .75 || n(h.g, 'D') ? 0 : cl((h.mk[3] - .6) * 2.5) * .16;
     if (n(h.g, 'Z') && n(h.g, 'E') && !c.base.startsWith('Silber') && n(h.g, 'Cr') < 2) mane = mixc(mane, '#ddd0bd', .75); // Silber hellt nur schwarzes Langhaar auf
     const sp = n(h.g, 'Sp'), sb = n(h.g, 'Sb'), fr = n(h.g, 'Fr') > 0, GG = n(h.g, 'G') === 2;
     let mealy = q.mealy * (/Fuchs|fuchs/.test(c.base) ? .6 : 1), dapple = 0, fleck = 0, skin = sb === 2 ? '#dba89c' : ['Cremello', 'Perlino', 'Smoky Cream', 'Ivory-Champagner', 'Gold-Champagner'].includes(c.base) ? '#d9a596' : '#4b3d40';
-    if (f > .3) { base = mixc(base, '#b89a78', .20 * f); mane = mixc(mane, '#7a614e', .3 * f); }
+    if (f > .3) { base = mixc(base, '#b89a78', .20 * f); mane = mixc(mane, '#7a614e', .3 * f); if (points && !has('Schimmel')) pt = mixc(pt, '#a38c74', .62 * f); } // Braune Fohlen haben erst helle Beine, die mit dem Fellwechsel schwarz werden
     if (has('Schimmel')) { const p = cl((age - 1) / 30 * (.7 + h.mk[4] * .8) * (GG ? 1.3 : 1)), G = '#9a9aa0'; base = p < .5 ? mixc(base, G, p * 1.7) : mixc(mixc(base, G, .85), '#e9e7e2', cl((p - .5) * 2.1)); pt = p < .5 ? mixc(pt, '#6c6c76', p) : mixc('#6c6c76', '#dddde0', (p - .5) * 2); mane = p < .4 ? mixc(mane, '#7b7b85', p * 1.5) : mixc('#7b7b85', '#f7f6f3', cl((p - .4) * 1.9)); dapple = cl(1 - Math.abs(p - .42) * 2.6); if (!GG && h.mk[5] > .7) fleck = cl((p - .6) * 1.6); points = Math.max(points * (1 - p * .6), .35 * (1 - p)); }
     const s = q.sock + (n(h.g, 'E') ? 0 : .05) + sp * .3 + (sb === 1 ? .5 : 0), sv = i => { const v = s * 1.25 - h.mk[i] * .72; return v < .06 ? 0 : +cl(.13 + v * .62, 0, .72).toFixed(2); };
     let socks = [0, 1, 2, 3].map(sv); if (has('Schecke')) socks = socks.map((v, i) => Math.max(v, .5 + h.mk[i] * .25));
