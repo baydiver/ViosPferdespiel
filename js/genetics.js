@@ -11,9 +11,18 @@ const Gen = (() => {
   const body = h => Object.fromEntries(D.shape.map(k => [k, avg(h.q[k])])), fit = h => fitOf(body(h));
   const shapeOf = comp => { const q = {}; D.shape.forEach((k, i) => q[k] = Object.entries(comp).reduce((a, [b, w]) => a + D.breed[b].shape[i] * w, 0)); return q; };
 
-  function fresh(bid, boost = 0) { // neues Pferd einer Rasse
-    const b = D.breed[bid], g = {}, q = {}, st = {};
-    for (const l of KE) { const f = b.genes[l] ?? (l === 'P' ? .5 : l === 'Fl' ? .1 : 0); g[l] = [rnd() < f ? 1 : 0, rnd() < f ? 1 : 0]; } for (const l of LETHAL) if (n(g, l) === 2) g[l] = [1, 0]; // reinerbig nicht lebensfähig
+  /* Gene einer Rasse auswürfeln, ohne Fehlfarben, die das Zuchtbuch nicht einträgt (D.farbNie). oft: Gene, bei denen seltene Varianten häufiger fallen;
+     was es in der Rasse gar nicht gibt, kommt auch dann nicht vor */
+  const GRUND = ['E', 'A', 'Cr', 'D', 'Ch', 'Z', 'Fl', 'Mu'], MUST = { Schimmel: ['G'], Stichelhaar: ['Rn'], Schecke: ['To'], Rahmenschecke: ['Fr'], 'Splash-Schecke': ['Sp'], Sabino: ['Sb'], Sabinoweiß: ['Sb'], Volltiger: ['Lp', 'P'], Schabrackentiger: ['Lp', 'P'], Weißtiger: ['Lp', 'P'] };
+  function gene(bid, oft) { const b = D.breed[bid], nie = D.farbNie[bid]; let g; for (let v = 0; v < 60; v++) { g = {}; for (const l of KE) { let f = b.genes[l] ?? (l === 'P' ? .5 : l === 'Fl' ? .1 : 0); if (oft?.includes(l) && f > 0 && f < 1) f = cl(f, l === 'E' ? .4 : .35, l === 'E' ? .6 : .65); g[l] = [rnd() < f ? 1 : 0, rnd() < f ? 1 : 0]; } for (const l of LETHAL) if (n(g, l) === 2) g[l] = [1, 0]; /* reinerbig nicht lebensfähig */ if (!nie || !nie(l => n(g, l))) break; } return g; }
+  const zeigt = g => { const c = color(g); return [c.base, ...c.pat]; };
+  // Ein Tier in Wunschfarbe. Wer eine Grundfarbe sucht, will sie auch sehen: Schimmel und fast weiße Tiger verdecken sie und scheiden dann aus, wenn die Rasse es zulässt
+  function geneIn(bid, farbe) { const oft = MUST[farbe] || GRUND, frei = !MUST[farbe] && (D.breed[bid].genes.G || 0) < .95; let g, da = null; for (let i = 0; i < 400; i++) { g = gene(bid, i < 40 ? null : oft); const z = zeigt(g); if (!z.includes(farbe)) continue; if (!frei || !z.some(x => x === 'Schimmel' || x === 'Weißtiger' || x === 'Sabinoweiß')) return g; da ||= g; } return da || g; }
+  /* Farben und Zeichnungen einer Rasse: [Name, Anteil]. Der Anteil ist 0, wenn die Farbe erlaubt ist, aber in einer Stichprobe nicht vorkam */
+  const farbMemo = {}; function farben(bid) { if (farbMemo[bid]) return farbMemo[bid]; const m = {}, N = 700; for (let i = 0; i < N; i++) for (const c of zeigt(gene(bid))) m[c] = (m[c] || 0) + 1 / N; const da = Object.keys(D.breed[bid].genes).filter(l => D.breed[bid].genes[l] >= .005); for (let i = 0; i < 500; i++) for (const c of zeigt(gene(bid, i % 2 ? GRUND.filter(l => da.includes(l)) : da))) m[c] ??= 0; return farbMemo[bid] = Object.entries(m).sort((a, b) => b[1] - a[1]); }
+
+  function fresh(bid, boost = 0, farbe = '') { // neues Pferd einer Rasse, auf Wunsch in einer bestimmten Farbe
+    const b = D.breed[bid], g = farbe ? geneIn(bid, farbe) : gene(bid), q = {}, st = {};
     D.shape.forEach((k, i) => { const m = b.shape[i], s = k === 'h' ? m * .022 : k === 'stand' ? 0 : k === 'sock' && !m || k === 'face' && m <= .05 ? .03 : ['sock', 'face', 'shade'].includes(k) ? .2 : .07, lim = v => k === 'h' ? v : cl(v); q[k] = [lim(m + gauss(s)), lim(m + gauss(s))]; });
     const bf = fitOf(shapeOf({ [bid]: 1 })); SK.forEach((k, i) => st[k] = [0, 0].map(() => cl((b.stats[i] * .88 + boost + gauss(7)) / bf[k], 5, 99)));
     const x = {}; for (const k of D.xkeys) x[k] = [0, 0].map(() => +cl((k === 'ekz' ? D.ekz[bid] ?? .34 : .5) + gauss(.16)).toFixed(3));
@@ -143,6 +152,6 @@ const Gen = (() => {
     for (const f of features(h)) { const v = D.rarity[f]; if (v > 1) add('c' + f, f, Math.round((v - 1) * 100), 'Gefragte Farbe oder Zeichnung.'); }
     return T.sort((a, b) => b.pct - a.pct);
   }
-  return { fresh, LETHAL, rares, fitsNeed, traits, share, fit, fitOf, shapeOf, body, n, lethal, cross, lineage, color, colorName, features, look, forecast, avg, stand, gauss, pick, cl, rnd, SK, KE };
+  return { fresh, farben, LETHAL, rares, fitsNeed, traits, share, fit, fitOf, shapeOf, body, n, lethal, cross, lineage, color, colorName, features, look, forecast, avg, stand, gauss, pick, cl, rnd, SK, KE };
 })();
 if (typeof module !== 'undefined') module.exports = Gen;

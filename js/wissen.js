@@ -78,6 +78,7 @@ if (typeof require !== 'undefined' && typeof Game === 'undefined') globalThis.Ga
     ['Das Landgestüt Celle, die Wiege der Hannoveraner, wurde 1735 gegründet. Den Anfang machten zwölf schwarze Hengste aus Holstein.', 'hannover'],
     ['Die Geschichte der Holsteiner reicht bis 1225 zurück. Damals durfte das Kloster Uetersen seine Pferde auf die Weiden treiben.', 'holsteiner'],
     ['Der Andalusier heißt offiziell Pura Raza Española, reine spanische Rasse.', 'pre'],
+    ['Füchse und Palominos durften lange nicht ins Zuchtbuch der Andalusier. Seit Anfang der 2000er Jahre sind sie zugelassen.', 'pre'],
     ['Als 1580 die Zucht der Lipizzaner begann, kamen die Hengste aus Andalusien.', 'pre'],
     ['Araber stecken in sehr vielen Rassen, zum Beispiel im Englischen Vollblut und im Haflinger.', 'araber'],
     ['Das erste Stutbuch für Shire Horses erschien 1878. Damals zogen sie in England Pflüge, Brauereiwagen und Lastkähne.', 'shire'],
