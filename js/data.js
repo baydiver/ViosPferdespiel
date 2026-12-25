@@ -1,6 +1,6 @@
 /* Stammdaten: Rassen, Kreuzungen, Merkmale, Disziplinen, Personen, Ausbau. */
 const D = {};
-D.fassung = 2612250947; // Stand des Spiels, gleich in index.html, data.js und ui.js
+D.fassung = 2612250954; // Stand des Spiels, gleich in index.html, data.js und ui.js
 D.stats = [['tempo', 'Tempo'], ['ausd', 'Ausdauer'], ['spr', 'Springkraft'], ['gang', 'Gangwerk'], ['nerv', 'Gelassenheit'], ['ext', 'Exterieur'], ['zug', 'Zugkraft']];
 // Körperbau: h Stockmaß cm, bulk Masse, legs Beinlänge, arch Halsbogen, dish Hechtkopf, mane Langhaar, fea Behang, stand Stehmähne,
 // mealy helles Maul/Bauch, sock Beinabzeichen, face Kopfabzeichen, shade Farbtiefe
