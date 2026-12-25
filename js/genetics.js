@@ -75,7 +75,7 @@ const Gen = (() => {
     const tr = []; if (n(g, 'Cu')) tr.push('Locken'); if (n(g, 'Sh') === 2) tr.push('Metallglanz'); if (n(g, 'Bl') === 2 || n(g, 'Sp') === 2) tr.push('Blaue Augen');
     return { base, pat, tr };
   }
-  function colorName(g) { const c = color(g); return [c.base + (n(g, 'D') && !/falbe|Dun/.test(c.base) ? ' mit Aalstrich' : ''), ...(c.pat.includes('Schecke') && c.pat.includes('Rahmenschecke') ? [...c.pat.filter(p => !/^(Schecke|Rahmenschecke)$/.test(p)), 'Tovero-Schecke'] : c.pat.map(D.farbe))].join(', '); }
+  function colorName(g) { const c = color(g); return [D.farbe(c.base) + (n(g, 'D') && !/falbe|Dun/.test(c.base) ? ' mit Aalstrich' : ''), ...(c.pat.includes('Schecke') && c.pat.includes('Rahmenschecke') ? [...c.pat.filter(p => !/^(Schecke|Rahmenschecke)$/.test(p)), 'Tovero-Schecke'] : c.pat.map(D.farbe))].join(', '); }
   const stand = h => avg(h.q.stand) > .45;
   const features = h => { const c = color(h.g); return [c.base, ...c.pat, ...c.tr, ...(stand(h) ? ['Stehmähne'] : [])]; };
 
