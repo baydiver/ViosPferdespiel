@@ -1,6 +1,6 @@
 /* Oberfläche: Panels, Dialoge, Vorführungen, Ton und Speichern. */
 {
-  const FASSUNG = 2612252103; // Stand des Spiels, gleich in index.html, data.js und ui.js
+  const FASSUNG = 2612252105; // Stand des Spiels, gleich in index.html, data.js und ui.js
   const $ = i => document.getElementById(i), G = Game, W = World, esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), nf = n => (Math.round(n) || 0).toLocaleString('de-DE'), T = n => nf(n) + ' Taler';
   const KEY = 'pferdezucht1', statName = Object.fromEntries(D.stats), SK = Gen.SK;
   const ui = { view: null, sub: null, hid: null, mare: null, stud: null, sh: null, disc: 'schau', tier: 0 };
