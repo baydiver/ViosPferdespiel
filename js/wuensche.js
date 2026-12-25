@@ -1,7 +1,7 @@
 /* Wünsche der Nachbarn: kurzfristig (bis ein Jahr), mittelfristig (gut zwei Jahre) und langfristig (drei bis fünf Jahre), alle in einer Liste.
    Jede Jahreszeit kommen neue. Was man nicht annimmt, ist danach wieder weg; Angenommenes bleibt bis zur Frist, höchstens vier auf einmal. Bezahlt wird bei
    der Übergabe: der Marktwert des Pferdes und dazu ein Aufschlag in Prozent (pz), je schwerer und langfristiger, desto mehr. Wer absagt oder die Frist verpasst, verliert
-   Freundschaft. Ein Teil passt zu den Rassen auf dem eigenen Hof. Jeder Wunsch ist an Beispielpferden geprüft und damit erreichbar. Der Markt weiß nichts von den Wünschen. Gespeichert in S.lang { a: diese Jahreszeit, m: angenommen, n: erfüllt }, hängt sich an die Spielregeln an. Ohne Grafik. */
+   Freundschaft. Ein Teil passt zu den Rassen auf dem eigenen Hof. Jeder Wunsch ist an Beispielpferden geprüft und damit erreichbar. Der Markt weiß nichts von den Wünschen. Wie leicht ein Wunsch durch bloßes Suchen zu erfüllen ist, wird vorher am Markt ausprobiert: kurzfristige gelingen etwa bei jeder vierten Suche, auf die anderen muss man hinarbeiten. Gespeichert in S.lang { a: diese Jahreszeit, m: angenommen, n: erfüllt }, hängt sich an die Spielregeln an. Ohne Grafik. */
 if (typeof require !== 'undefined' && typeof Game === 'undefined') globalThis.Game = require('./game.js');
 (G => {
   const SK = Gen.SK, rnd = Math.random, pick = a => a[Math.floor(rnd() * a.length)], cl = (v, a, b) => Math.max(a, Math.min(b, v)), rd = (v, s = 50) => Math.round(v / s) * s; G.WMAX = 4;
@@ -33,8 +33,26 @@ if (typeof require !== 'undefined' && typeof Game === 'undefined') globalThis.Ga
     if (will.includes('s') || will.includes('ko')) { C.push({ k: 's', s: pick(['s', 'h']) }); s += .45; } if (will.includes('ko')) { C.push({ k: 'ko' }); s += .8; } if (will.includes('e')) { C.push({ k: 'e' }); s += .9; art = 'e'; }
     const st = cl(Math.round(s), 1, 5), [, lo, hi] = FRIST[fr], [a, z, p0, p1] = AUF[fr];
     return { id: neuId(X), npc: N.id, fr, c: C, st, pz: cl(rd(p0 + p1 * s, 5), a, z), rep: { k: 2, m: 4, l: 7 }[fr] + { k: 1, m: 2, l: 4 }[fr] * st, jz: cl(Math.round(lo + (hi - lo) * cl(s / 5 + (rnd() - .5) * .3, 0, 1)), lo, hi), t: pick(TXT[art]) }; }
+  /* Wie wahrscheinlich eine einzige, bestmöglich eingestellte Suche das fertige Pferd bringt. ZIEL ist der angepeilte Wert je Frist */
+  const ZIEL = { k: .25, m: .02, l: .01 }, jeSuche = q => 1 - Math.pow(1 - q, 6), jePferd = p => 1 - Math.pow(1 - p, 1 / 6);
+  const zahl = C => C.find(c => c.k === 'd' || c.k === 'sk'), stark = C => { const c = zahl(C); return !c ? '' : c.k === 'd' ? c.d : D.dirs.concat('rennen', 'distanz').sort((a, b) => (D.disc[b].w[c.s] || 0) - (D.disc[a].w[c.s] || 0))[0]; };
+  const bild = C => { const g = k => C.find(c => c.k === k), w = {}; if (g('b')) w.b = g('b').b; if (g('s')) w.x = g('s').s; return w; };
+  // Nach Farbe kann man suchen, dann passt sie bei jedem Treffer. Mit den Leistungen hat sie nichts zu tun, deshalb muss die Probe nicht danach suchen
+  const suchbar = C => { const f = C.find(c => c.k === 'f')?.f; return f && G.wantColors(C.find(c => c.k === 'b')?.b || '').some(e => e[0] === f && e[1] > .02) ? C.filter(c => c.k !== 'f') : C; };
+  // Pferde, die so eine Suche zeigt. „Stark in“ wird nachträglich ausgesiebt, das geht viel schneller als mitzusuchen
+  const markt = (C, fr) => { const M = G.marktProbe(bild(C), 30, fr !== 'k').flat(), d = stark(C); if (!d) return M; const P = M.map(h => [h, G.suit(h).findIndex(e => e[0] === d)]), T = P.filter(x => x[1] === 0); return (T.length > 34 ? T : P.sort((a, b) => a[1] - b[1]).slice(0, Math.max(34, T.length))).map(x => x[0]); };
+  const wert = (h, c) => c.k === 'd' ? G.isHand(h) || h.unfit ? 0 : kraft(h, c.d) : G.age(h) >= G.ADULT ? G.lvl(h, c.s) : 0, passt = (h, C) => C.every(c => ok[c.k](h, c));
+  G.wChance = o => { const M = markt(o.c, o.fr); return jeSuche(M.filter(h => passt(h, suchbar(o.c))).length / M.length); };
+  /* Einen Wunsch auf die passende Schwierigkeit einstellen: Der geforderte Wert wird so gewählt, dass am Markt gerade so viele Pferde darüberliegen, wie es zur Frist passt.
+     Rückgabe false, wenn das nicht gelingt oder der Wert auch mit guter Ausbildung nicht zu erreichen wäre */
+  const eichen = o => { const C = o.c, k = o.fr === 'k', b = C.find(c => c.k === 'b')?.b; if (!zahl(C)) { if (!k && C.some(c => c.k === 'e' || c.k === 'ko')) return true; if (C.length > 2) C.splice(C.findIndex(c => c.k !== 'b'), 1); C.push(k ? { k: 'sk', s: pick(b ? SK.slice().sort((x, y) => D.breed[b].stats[SK.indexOf(y)] - D.breed[b].stats[SK.indexOf(x)]).slice(0, 3) : SK), min: 1 } : { k: 'd', d: b ? G.breedSuit(b)[0][0] : pick(D.dirs), min: 1 }); }
+    for (let i = 0; i < 3; i++) { const z = zahl(C), M = markt(C, o.fr), W = M.filter(h => passt(h, suchbar(C).filter(c => c !== z))).map(h => wert(h, z)).filter(v => v > 0).sort((x, y) => y - x), n = jePferd(ZIEL[o.fr]) * M.length;
+      if (k ? W.length < n * 1.6 : W.length < 1) { const f = C.findIndex(c => c !== z && c.k !== 'b'); if (f < 0) return false; C.splice(f, 1); continue; } // zu selten: eine Bedingung weniger
+      if (k) { const j = Math.floor(n); z.min = Math.max(5, Math.floor(W[j] + (W[Math.max(0, j - 1)] - W[j]) * .5)); return true; }
+      const alt = z.min || 0, hoch = Math.ceil(W[0] * 1.03) + 1; z.min = Math.max(alt, hoch); const Q = probe(b || pick(D.breeds).id, o.fr === 'm' ? .85 : 1, 60).filter(h => wert(h, z) >= z.min).length; return Q >= 7; }
+    return false; };
   // Auf mittel- und langfristige Wünsche soll man hinarbeiten. Dass das passende Pferd schon im Stall steht, ist die Ausnahme
-  const wunsch = fr => { let o; for (let i = 0; i < 7; i++) { o = neu(fr); if (fr === 'k' || rnd() < .08 || !G.s.horses.some(h => G.wCheck(o, h).every(Boolean))) break; } return o; };
+  const wunsch = fr => { let o; for (let i = 0; i < 9; i++) { o = neu(fr); if (!eichen(o) && i < 8) continue; if (fr === 'k' || rnd() < .08 || !G.s.horses.some(h => G.wCheck(o, h).every(Boolean))) break; } return o; };
   G.wNeu = wunsch;
   const ok = { b: (h, c) => h.breed === c.b, f: (h, c) => Gen.features(h).includes(c.f), d: (h, c) => !G.isHand(h) && !h.unfit && kraft(h, c.d) >= c.min, s: (h, c) => h.sex === c.s, ko: h => (h.ko?.r || 0) >= 1, e: h => !!(h.sire && h.dam), hx: (h, c) => G.age(h) >= G.ADULT && G.cm(h) <= c.v, hn: (h, c) => G.age(h) >= G.ADULT && G.cm(h) >= c.v, sk: (h, c) => G.age(h) >= G.ADULT && G.lvl(h, c.s) >= c.min };
   G.wCheck = (o, h) => o.c.map(c => !!ok[c.k](h, c)); G.wFit = o => G.s.horses.filter(h => !G.sellCheck(h) && G.wCheck(o, h).every(Boolean));
