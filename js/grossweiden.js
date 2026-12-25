@@ -36,5 +36,7 @@ if (typeof require !== 'undefined' && typeof Game === 'undefined') globalThis.Ga
   // Heu von eigenem Land: Auf je einen Hektar kommen zwei Pferde, für die kein Heu zugekauft werden muss
   const heu = G.eigenHeu; G.eigenHeu = () => heu() + G.grossHa() * D.gross.heu;
   const upkeep = G.upkeep; G.upkeep = () => upkeep() + Math.round(G.grossHa() * 14);
+  /* Zustand einer Weide auf einen Blick: s 0 bestens, 1 etwas knapp, 2 braucht Hilfe, 3 dringend; t die Gründe, wichtigster zuerst. Maßstab sind dieselben Grenzen wie in den Texten (grassT, Pferde je Hektar) */
+  G.weideStand = (k, F = G.fields()) => { const g = G.gras(k), f = F.find(f => f.K.includes(k)), offen = G.offen().includes(k), L = [[g >= 60 ? 0 : g >= 45 ? 1 : g >= 28 ? 2 : 3, g >= 45 ? 'Gras wird knapp' : g >= 28 ? 'kurz gefressen' : 'kahl gefressen']]; if (f) { L.push([f.d > 6 ? 3 : f.d > 4.2 ? 2 : f.d > 3.5 ? 1 : 0, f.d > 4.2 ? 'zu viele Pferde' : 'dicht belegt']); if (f.st > 1 && f.H.some(h => h.sex === 's')) L.push([2, 'mehrere Hengste mit Stuten']); } const B = L.filter(x => x[0]).sort((a, b) => b[0] - a[0]); return { s: B[0]?.[0] || 0, t: B.map(x => x[1]), offen, n: f ? f.H.length : 0 }; };
 })(Game);
 if (typeof module !== 'undefined') module.exports = Game;
