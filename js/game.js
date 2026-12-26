@@ -579,6 +579,11 @@ const Game = (() => {
   // Zuchtbuch klein halten: nur Ahnen (3 Generationen) und direkte Nachkommen lebender Pferde
   G.prune = () => { const keep = new Set(), up = (i, n) => { if (!i || !S.book[i] || n < 0) return; keep.add(+i); up(S.book[i].s, n - 1); up(S.book[i].d, n - 1); }; for (const h of S.horses) { up(h.id, 3); if (h.preg) up(h.preg.sire.id, 2); } for (const i in S.book) if (S.horses.some(h => h.id === S.book[i].s || h.id === S.book[i].d)) keep.add(+i); for (const i in S.book) if (!keep.has(+i)) delete S.book[i]; };
   G.npcRel = npcRel; G.setJoy = setJoy; // für ausritt.js
+  /* Eine Farbe für alle Wertveränderungen: g gut fürs Pferd oder den Hof, y leicht nachteilig, b deutlich nachteilig, '' unverändert.
+     Entscheidend ist der Anteil am Vorhandenen: bei Müdigkeit die übrige Frische, bei Talern das Guthaben, sonst der Wert davor. Ab einem Achtel wird es rot. */
+  G.wertTon = (n, v, vor = 100) => { if (!v) return ''; if ((n === 'Müdigkeit' ? -v : v) > 0) return 'g'; const da = n === 'Müdigkeit' ? 100 - vor : vor; return Math.abs(v) >= Math.max(1, da) * .125 ? 'b' : 'y'; };
+  G.wert = (n, v, vor, e = '') => [`${n} ${v > 0 ? '+' : '−'}${Math.abs(v)}${e}`, G.wertTon(n, v, vor)];
+  G.kosten = (t, v) => [t, G.wertTon('Taler', -v, G.s.money + v)];
   G.checkGoals = () => { const r = []; for (const [k, t, m, f] of D.goals) if (!S.goals.includes(k) && f(S)) { S.goals.push(k); G.pay(-m, 'Ziele'); r.push({ t, m }); } return r; };
   G.setName = (h, n) => { h.name = n; book(h); };
   return G;
