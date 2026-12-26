@@ -1,0 +1,101 @@
+
+1) Wie weit liegen Höfe auseinander? (Mittlerer Hof, echte Regeln)
+Typ | Jahr | Taler | Wert aller Pferde | Stärke bestes Pferd | Klasse mit Siegchance | Ausbaustufen
+gemuetlich | 1 | 2132 | 5740 | 45 | Dorffest | 2
+gemuetlich | 3 | 2163 | 7210 | 50 | Regional | 4
+gemuetlich | 5 | 2234 | 9810 | 59 | Landesebene | 6
+gemuetlich | 8 | 1400 | 13620 | 71 | Landesebene | 8
+gemuetlich | 12 | 100 | 18100 | 79 | National | 10
+gemuetlich | 16 | 100 | 17400 | 75 | National | 9
+gemuetlich | 24 | 647 | 19760 | 79 | Weltklasse | 12
+gemuetlich | 30 | 606 | 22970 | 86 | Weltklasse | 12
+normal | 1 | 1822 | 5150 | 45 | Regional | 3
+normal | 3 | 1526 | 7750 | 53 | Regional | 7
+normal | 5 | 2647 | 11430 | 59 | Landesebene | 9
+normal | 8 | 2669 | 16490 | 67 | National | 13
+normal | 12 | 3197 | 20060 | 74 | National | 15
+normal | 16 | 210 | 19280 | 81 | Weltklasse | 17
+normal | 24 | 707 | 26180 | 85 | Weltklasse | 16
+normal | 30 | 938 | 25330 | 89 | Weltklasse | 16
+ehrgeizig | 1 | 1549 | 5870 | 52 | Dorffest | 3
+ehrgeizig | 3 | 1867 | 9520 | 59 | Landesebene | 6
+ehrgeizig | 5 | 2619 | 13890 | 67 | Landesebene | 10
+ehrgeizig | 8 | 2762 | 16800 | 76 | National | 14
+ehrgeizig | 12 | 2430 | 19390 | 83 | Weltklasse | 18
+ehrgeizig | 16 | 1322 | 23130 | 90 | Weltklasse | 19
+ehrgeizig | 24 | 100 | 26580 | 89 | Weltklasse | 18
+ehrgeizig | 30 | 817 | 39310 | 93 | Weltklasse | 20
+Größe eines Spielstands (Zeichen JSON): 99110
+
+2) Tempo: erreichtes Hofjahr nach echten Tagen
+Regel | Vielspieler (täglich, bis 40 Jahreszeiten) | Feierabend (täglich 6) | Wochenende (Sa und So, je bis 16) | Abstand
+ohne Grenze, nach 30 Tagen | 300 | 45 | 32 | 9.4-fach
+ohne Grenze, nach 90 Tagen | 900 | 135 | 100 | 9.0-fach
+4 am Tag, Vorrat 12, nach 30 Tagen | 31 | 31 | 16 | 1.9-fach
+4 am Tag, Vorrat 12, nach 90 Tagen | 91 | 91 | 51 | 1.8-fach
+4 am Tag, Vorrat 20, nach 30 Tagen | 31 | 31 | 24 | 1.3-fach
+4 am Tag, Vorrat 20, nach 90 Tagen | 91 | 91 | 76 | 1.2-fach
+6 am Tag, Vorrat 30, nach 30 Tagen | 47 | 45 | 32 | 1.5-fach
+6 am Tag, Vorrat 30, nach 90 Tagen | 137 | 135 | 100 | 1.4-fach
+
+3) Turniere zwischen Spielern: 60 Spieler, Hofjahr 1 bis 16 gemischt, 4000 Turniere
+Einteilung | Anteil junger Höfe (Jahr 1 bis 4) unter den Startern | an den Siegen | an Platz 1 bis 3 | Siegchance des Schwächsten je Feld | des Stärksten
+alle in einem Turnier | 25 % | 0 % | 0 % | 0 % | 31 %
+heutige fünf Klassen | 24 % | 34 % | 34 % | 2 % | 26 %
+Gruppen zu acht nach Stärke des Pferdes | 25 % | 24 % | 24 % | 6 % | 26 %
+
+4) Zuchthilfe: Was bringt ein fremder Hengst? Mittleres Potenzial des Fohlens in seiner besten Disziplin
+Paarung | Potenzial | gegenüber dem eigenen Hengst
+Stute Jahr 3 mit Hengst Jahr 3 | 74.4 | +0.5
+Stute Jahr 3 mit Hengst Jahr 12 | 77.6 | +3.8
+Stute Jahr 3 mit Hengst Jahr 24 | 81.0 | +7.1
+Stute Jahr 12 mit Hengst Jahr 12 | 78.2 | +4.3
+Stute Jahr 24 mit Hengst Jahr 24 | 81.2 | +7.3
+
+5) Kaufkraft: bestes Pferd eines älteren Hofs gegen die Kasse eines jungen
+Bestes Pferd aus Jahr 3: 2400 Taler, das ist 1.3-mal die Kasse eines Hofs in Jahr 3 (1867 Taler)
+Bestes Pferd aus Jahr 8: 3730 Taler, das ist 2.0-mal die Kasse eines Hofs in Jahr 3 (1867 Taler)
+Bestes Pferd aus Jahr 12: 3940 Taler, das ist 2.1-mal die Kasse eines Hofs in Jahr 3 (1867 Taler)
+Bestes Pferd aus Jahr 24: 5760 Taler, das ist 3.1-mal die Kasse eines Hofs in Jahr 3 (1867 Taler)
+
+6) Preisgelder gegen Spielfiguren kürzen
+Preisgeld | Typ | Taler Jahr 3 / 8 / 16 | Ausbau Jahr 16 | Jahreszeiten im Minus | Anteil Turniere an den Einnahmen
+100 % | gemuetlich | 2163 / 1400 / 100 | 9 | 0 % | 48 %
+70 % | gemuetlich | 2373 / 1584 / 100 | 6 | 0 % | 38 %
+100 % | normal | 1526 / 2669 / 210 | 17 | 0 % | 55 %
+70 % | normal | 1717 / 1770 / 373 | 12 | 0 % | 47 %
+50 % | normal | 1958 / 2207 / 107 | 11 | 0 % | 37 %
+
+7) Wenige Spieler: Gruppen zu acht nach Stärke, je nach Zahl der Starter
+Starter | Siege junger Höfe bei 25 % Anteil | Siegchance des Schwächsten | Abstand stärkstes zu schwächstem Pferd im Feld
+8 | 0 % (Anteil 25 %) | 0 % | 36 Punkte
+16 | 10 % (Anteil 25 %) | 0 % | 20 Punkte
+32 | 21 % (Anteil 25 %) | 2 % | 11 Punkte
+60 | 28 % (Anteil 27 %) | 5 % | 5 Punkte
+120 | 28 % (Anteil 25 %) | 8 % | 3 Punkte
+
+8) Faires Maß für Zuchtgemeinschaften: Fohlen im Vergleich zum Mittel seiner Eltern
+Hofjahr | Potenzial der Fohlen | Fortschritt gegenüber den Eltern | Fohlen besser als beide Eltern
+3 | 73.9 | -2.7 | 4 %
+12 | 78.0 | +1.3 | 39 %
+24 | 80.9 | +1.1 | 36 %
+
+7b) Dasselbe mit Vorgabe: Schwächere Pferde bekommen einen Teil des Rückstands auf das stärkste gutgeschrieben
+Starter | Vorgabe | Siege junger Höfe bei 25 % Anteil | Siegchance des Schwächsten | des Stärksten
+8 | 0 % | 0 % | 0 % | 62 %
+8 | 50 % | 2 % | 0 % | 48 %
+8 | 80 % | 9 % | 2 % | 30 %
+8 | 100 % | 23 % | 9 % | 18 %
+16 | 0 % | 10 % | 0 % | 49 %
+16 | 50 % | 15 % | 2 % | 34 %
+16 | 80 % | 21 % | 5 % | 23 %
+16 | 100 % | 27 % | 10 % | 15 %
+
+8b) Anderes Maß: Fohlen im Vergleich zum Schnitt der letzten fünf Fohlen desselben Hofs
+Hofjahr | Fohlen besser als der eigene Schnitt | im Mittel um
+3 | 53 % | +0.0
+12 | 51 % | +0.1
+24 | 52 % | -0.0
+
+9) Kann ein Server die Regeln selbst rechnen? (Node, ein Kern dieses Testrechners)
+Hof laden 1.0 ms, eine Jahreszeit weiter 48.6 ms, wieder speichern 0.3 ms, zusammen etwa 20 Jahreszeitenwechsel je Sekunde
