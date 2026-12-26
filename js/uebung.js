@@ -46,7 +46,7 @@ if (typeof require !== 'undefined' && typeof Game === 'undefined') globalThis.Ga
   };
   // Trifft es diese Einheit? Rückgabe: Zwischenfall mit Text und Möglichkeiten oder null. Selten, etwa jede zwölfte Einheit, und nie kurz hintereinander
   G.zwStart = (h, k) => { const S = G.s; S.zwN = (S.zwN ?? 0) + 1; const erz = G.zwErz; if (!erz && (S.zwN < 6 || rnd() > .14)) return null;
-    const hund = S.pets.filter(p => p.k === 'dog')[0], hand = G.isHand(h), X = { k, hand, halle: !!G.hallFor(h, k), fahr: !hand && (k === 'fahren' || k === 'zug'), wx: G.wx().k, fat: G.fat(h), hund }, L = Object.keys(D.zwischen).filter(z => D.zwischen[z].w(X) && !(S.zwL || []).includes(z)), z = erz || L[Math.floor(rnd() * L.length)]; if (!z) return null;
+    const HL = S.pets.filter(p => p.k === 'dog'), hund = HL[Math.floor(rnd() * HL.length)], hand = G.isHand(h), X = { k, hand, halle: !!G.hallFor(h, k), fahr: !hand && (k === 'fahren' || k === 'zug'), wx: G.wx().k, fat: G.fat(h), hund }, L = Object.keys(D.zwischen).filter(z => D.zwischen[z].w(X) && !(S.zwL || []).includes(z)), z = erz || L[Math.floor(rnd() * L.length)]; if (!z) return null;
     S.zwN = 0; S.zwL = [...(S.zwL || []), z].slice(-10); const N = D.npc[Math.floor(rnd() * D.npc.length)].name, txt = t => t.replaceAll('{n}', h.name).replaceAll('{hund}', hund?.n || 'Der Hofhund').replaceAll('{w}', N), E = D.zwischen[z];
     return { z, at: 3 + Math.floor(rnd() * 4), schreck: E.schreck, text: txt(E.t), txt, a: E.a.map((a, i) => ({ ...a, i, p: a.p || (a.k ? cl(.62 + (G.lvl(h, a.k) - a.e) * .010 + (h.trust - 50) * .005, .2, .95) : 1) })) }; };
   // Entscheidung: wirkt sofort auf Vertrauen und Müdigkeit, der Fortschritt zählt am Ende mit
