@@ -14,9 +14,9 @@ Das Spiel braucht keine Installation und keinen Build-Schritt.
 1. `https://baydiver.github.io/ViosPferdespiel/` auf dem Handy in Chrome öffnen.
 2. Oben auf den grünen Knopf **App installieren** tippen. Fehlt er: Menü mit den drei Punkten → **Zum Startbildschirm hinzufügen** → **Installieren**.
 
-Danach startet das Spiel wie eine App, auch ohne Internet. Ein vorhandener Hof zieht mit um: im alten Spiel über das Zahnrad **Spielstand sichern**, in der App **Spielstand laden**.
+Danach startet das Spiel wie eine App, auch ohne Internet. Ein vorhandener Hof zieht mit um: im alten Spiel über das Zahnrad **Spielstände**, dort **Mehr** und **Als Datei oder Code mitnehmen**, in der App **Spielstände** und **Aus Datei oder Code laden**.
 
-Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zusätzlich im Konto gespeichert.
+Bis zu zwölf Spielstände liegen nebeneinander im Browser (localStorage), jeder mit eigenem Namen und eigenem Fotoalbum. Als Claude-Artefakt werden alle zusätzlich im Konto gespeichert.
 
 ## So funktioniert es
 
@@ -32,7 +32,7 @@ Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zus�
 - **Pflege und Beschäftigung:** Spielzeug, Leckerli, Ausritt, Solarium, Massage und Besonderheiten je Jahreszeit. Die Wirkung hängt von Stimmung und Charakter ab und kann ausbleiben oder danebengehen. Dazu gibt es sechs Futtersorten.
 - **Wetter:** Jede Jahreszeit bringt ein anderes, von der Hitzewelle bis zum Matschwinter. Es wirkt auf Gras, Erholung, Training, Gesundheit, Besucher und den Turnierboden. Die Vorhersage stimmt meistens, Vorsorge mildert die Nachteile.
 - **Hofhund und Stallkatze** kommen aus dem Tierheim, haben Charakter und eigenes Aussehen (Glückskatzen gibt es nur bei Kätzinnen). Hunde bewachen Tor und Sattelkammer und lernen Tricks, Katzen halten Mäuse vom Futter fern.
-- **Spielmenü** (Zahnrad oben): Spielstand als Datei oder Code sichern und laden, neu starten, den vorherigen Hof zurückholen, umbenennen, Ton.
+- **Spielmenü** (Zahnrad oben): mehrere Spielstände anlegen, laden, kopieren, umbenennen und löschen, als kleine Datei oder Code mitnehmen, eigene Figur, Gestüt umbenennen, Ton.
 - **Rückschläge:** Koliken, Krankheiten, Verletzungen und Schäden an den Anlagen kommen vor. Versicherung, Reparaturen, Kredit und Rückbau helfen. Sehr selten, bei aktiven Pferden mit rund 1,5 % im Jahr, ist eine Verletzung bei Training oder Turnier so schwer, dass ein Pferd nur noch Freizeitpferd sein kann. Müde Pferde trifft es öfter.
 - **Gnadenhof:** Pferde sterben hier nicht. Ab 18 Jahren und als Freizeitpferd dürfen sie auf den Gnadenhof, mit 25 ziehen sie von selbst um. Dort kann man sie besuchen, und manchmal kommt Post.
 - **Anlagen** bauen aufeinander auf, manche brauchen zuerst eine andere.
@@ -100,6 +100,10 @@ Der Spielstand liegt im Browser (localStorage). Als Claude-Artefakt wird er zus�
 | `js/bauland.js` | Bauland und Hallenplätze |
 | `js/hallen.js`, `js/halle3d.js` | Spezialhallen: Wirkung, Gebäude und Innenräume |
 | `js/foto.js` | Fotos und Album |
+| `js/plaetze.js` | Mehrere Spielstände: laden, kopieren, löschen, Abgleich mit einem Konto |
+| `js/packen.js` | Kompaktes Format für Spielstände |
+| `js/avatar.js`, `js/figur3d.js` | Eigene Figur und alle Menschen |
+| `js/weihnachten.js`, `js/weihnacht3d.js` | Weihnachtsfoto |
 | `js/klang.js`, `js/toene.js` | Geräusche und die verpackten Aufnahmen, die erst nach dem Start nachgeladen werden |
 | `js/world.js` | Hof, Gebäude, Wetter, Turnierplatz, Kamera |
 | `js/ui.js` | Oberfläche, Dialoge, Speichern |
