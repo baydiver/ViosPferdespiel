@@ -8,7 +8,7 @@ if (typeof require !== 'undefined' && typeof Gen === 'undefined') { globalThis.D
     araber: [-.6, -.1, .4, .2, -.4, -1, -.6, -.1, 12.3, 7.6, -.3, 1], vollblut: [.4, .1, -.3, .5, -.5, .1, -.2, .2, 12.3, 7.6, .3, .1], hannover: [.4, .2, .2, .3, 0, 0, .1, .2, 12.8, 8.4, .3, 0], trakehner: [.2, 0, .3, .4, -.2, -.1, -.2, 0, 12.4, 8, .2, .4],
     friese: [.1, .2, 1, .5, .4, .7, .3, -.3, 14, 9.2, -.6, .3], haflinger: [0, .4, .1, -.2, .4, .2, -.1, .4, 13.2, 8.4, -.4, .6], pre: [-.6, .3, .6, -.2, .9, .8, 0, .5, 12.9, 7.8, 0, .4], lipizzaner: [0, .5, .5, -.2, .9, .3, .4, .4, 13.3, 7.8, -.1, .5],
     shire: [.5, .3, .8, .7, .1, .1, .6, .3, 15.3, 11.2, .6, -.2], percheron: [.1, .5, .3, 0, .5, .4, -.4, .7, 14.6, 10.8, -.1, .5], tinker: [0, .6, .1, -.3, .7, .3, .1, .7, 15, 10.4, 0, -.1], islaender: [.4, .5, 0, -.4, .5, .7, .5, .1, 13, 8.2, -.4, -.1],
-    shetty: [.2, .8, -.1, -.7, .7, .2, .4, .4, 13.7, 8.4, -1, .2], fjord: [.1, .5, .3, -.5, .9, .4, .1, .3, 13.9, 8.4, -.7, .3], connemara: [.1, .2, .2, .1, 0, .1, 0, .1, 12.6, 8, -.1, .3], appaloosa: [0, .1, -.2, 0, -.1, .2, 0, .5, 12.7, 7.9, 0, 0],
+    shetty: [.2, .8, -.1, -.7, .7, .2, .4, .4, 13.7, 8.4, -1, .2], fjord: [.1, .5, .2, -.5, .6, .4, .1, .3, 13.9, 8.4, -.7, .3], connemara: [.1, .2, .2, .1, 0, .1, 0, .1, 12.6, 8, -.1, .3], appaloosa: [0, .1, -.2, 0, -.1, .2, 0, .5, 12.7, 7.9, 0, 0],
     knab: [0, .2, .3, .1, .2, .1, .1, .2, 12.8, 8.2, .1, .1], quarter: [.2, .5, -.6, -.1, .3, .5, -.5, 1, 12.6, 7.2, -.5, .2], achal: [.6, -.9, .7, 1, -1, .2, 0, -.5, 12.1, 7.6, .7, -.4], curly: [0, .3, 0, -.1, .2, .2, .1, .2, 13, 8.3, -.1, 0],
     rocky: [0, .2, .2, .1, .1, .2, 0, .1, 12.7, 8, 0, .2], schwarzwald: [0, .5, .3, -.3, .8, .6, -.2, .6, 14.5, 10, -.3, .5], noriker: [.7, .4, -.2, -.2, .5, .8, .7, .4, 15.2, 10.6, .1, -.3], holsteiner: [.3, .3, .7, .5, .1, .1, .1, .4, 12.9, 8.4, .2, .1],
     oldenburg: [.3, .4, .5, .4, .2, 0, .2, .3, 12.9, 8.5, .2, 0], reitpony: [0, 0, .2, .1, -.1, 0, -.3, .1, 12.5, 8, -.4, .6], welshcob: [-.1, .6, .6, -.1, .7, .1, -.1, .7, 13.6, 8.4, -.4, .6], exmoor: [.1, .8, -.3, -.5, .4, .2, .4, .2, 13.2, 8.2, -.7, .3],
@@ -26,5 +26,6 @@ if (typeof require !== 'undefined' && typeof Gen === 'undefined') { globalThis.D
     gotland: [.1, .1, 0, 0, 0, .4, 0, -.1, 12.7, 8, -.5, .4]
   }, MITTE = [0, 0, 0, 0, 0, 0, 0, 0, 13, 8.6, 0, 0];
   D.koerper = B; Gen.bau = h => { const C = Object.entries(h.comp || {}), s = C.reduce((a, [, v]) => a + v, 0) || 1; return MITTE.map((m, i) => { const v = C.length ? C.reduce((a, [k, w]) => a + (B[k] || MITTE)[i] * w, 0) / s : m; return Math.round(v * 5) / 5; }); };
-  const look = Gen.look; Gen.look = (h, age) => { const l = look(h, age); l.shape.bau = Gen.bau(h); return l; };
+  /* Geschlechtstyp: bildet sich zwischen zwei und sechs Jahren aus. Hochtragenden Stuten sieht man das Fohlen in den letzten Monaten an (Gen.hochtragend in game.js) */
+  const look = Gen.look; Gen.look = (h, age = 20) => { const l = look(h, age), reif = Math.max(0, Math.min(1, (age - 6) / 16)), sx = h.sex === 'h' ? reif : h.sex === 's' ? -reif : 0; l.shape.bau = Gen.bau(h); if (sx) l.shape.sx = Math.round(sx * 4) / 4; const t = h.preg ? Gen.hochtragend?.(h) || 0 : 0; if (t) l.shape.tr = t; return l; };
 })();
