@@ -5,6 +5,8 @@ const Game = (() => {
   // Eine Runde ist eine Jahreszeit, vier sind ein Jahr. Stuten tragen rund 11 Monate, also bis zur gleichen Jahreszeit im Folgejahr.
   // Fohlen werden mit etwa sechs Monaten abgesetzt. Verliehene Stuten kommen nach einem halben Jahr zurück, Hengste nach einer Jahreszeit.
   const ADULT = 8, YOUNG = 4, RIDE = 12, OLD = 100, PREG = 4, WEAN = 2, LEND = { lease: 2, stud: 1 };
+  // Wie deutlich man einer Stute das Fohlen ansieht (für Gen.look): ab dem sechsten Monat ein wenig, im letzten Drittel deutlich
+  Gen.hochtragend = h => { const r = (h.preg?.due ?? 99) - (S?.turn ?? 0); return r <= 1 ? 1 : r === 2 ? .4 : 0; };
   let S = null; const on = new Proxy({}, { get: (_, k) => S.broken?.[k] ? 0 : S.build[k] * (S.gen?.m[k] ? 1 + .1 * S.gen.m[k] : 1) }); // Stufe einer Anlage; Kaputtes wirkt nicht
   const mix = (a, b, t) => a + (b - a) * t, newLand = () => ({ cut: {}, own: ['A1', 'A2'], open: ['A1', 'A2'], g: { A1: 72, A2: 72 } });
   /* Unbekannte Rassen im Spielstand, zum Beispiel nach dem Zurücknehmen einer Neuerung: Das Pferd bleibt, zählt als Mischling und seine Anteile gehen
