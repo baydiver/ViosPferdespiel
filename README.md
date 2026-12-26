@@ -104,6 +104,7 @@ Bis zu zwölf Spielstände liegen nebeneinander im Browser (localStorage), jeder
 | `js/packen.js` | Kompaktes Format für Spielstände |
 | `js/avatar.js`, `js/figur3d.js` | Eigene Figur und alle Menschen |
 | `js/weihnachten.js`, `js/weihnacht3d.js` | Weihnachtsfoto |
+| `js/feste.js`, `js/feste3d.js` | Eiersuche, Seifenblasen und Laternenritt |
 | `js/klang.js`, `js/toene.js` | Geräusche und die verpackten Aufnahmen, die erst nach dem Start nachgeladen werden |
 | `js/world.js` | Hof, Gebäude, Wetter, Turnierplatz, Kamera |
 | `js/ui.js` | Oberfläche, Dialoge, Speichern |
