@@ -74,7 +74,7 @@ Ink.fragHead = `
 precision highp float; precision highp sampler2DShadow;
 layout(location=0) out vec4 oC; layout(location=1) out vec4 oN;
 varying vec3 vN,vW,vR,vCol,vP; varying vec4 vC; varying float vD;
-uniform vec3 uL,uCol,uSky,uSun,uBnc; uniform float uT; uniform sampler2DShadow uSM0,uSM1; uniform mat4 uS0,uS1; uniform vec2 uSO;
+uniform vec3 uL,uCol,uSky,uSun,uBnc; uniform float uT; uniform sampler2DShadow uSM0,uSM1; uniform mat4 uS0,uS1; uniform vec2 uSO; uniform float uLn; uniform vec4 uLp[8];
 ${Ink.noise}
 ${Ink.lin}
 float smap(sampler2DShadow m,mat4 M,vec3 p,float t){vec3 q=(M*vec4(p,1.)).xyz;vec2 e=abs(q.xy-.5);float k=max(e.x,e.y);if(k>.495||q.z>.999)return 1.;
@@ -90,6 +90,8 @@ vec3 paint(vec3 c,vec3 N,float sh,float lift,float ao,vec3 gloss,float soft,floa
  float tm=smoothstep(.0,.35,d)*smoothstep(.75,.35,d)*sh; r+=a*vec3(.34,.13,.04)*tm*(1.-thru);       // warmer Saum an der Schattengrenze
  r+=(a*.55+.045)*uSky*fr*ao*smoothstep(-.5,.6,N.y+.25)*1.1;                                        // Himmelslicht an den Rändern
  r+=a*uSun*thru*sh*(.30+.55*pow(clamp(dot(-V,uL)*.5+.5,0.,1.),2.))*(1.-s*.6);
+ // Laternen: bis zu acht warme Lichter (Ort, Stärke), nur im Dunkeln gebraucht
+ if(uLn>.5)for(int i=0;i<8;i++){vec3 e_=uLp[i].xyz-vW;float q_=dot(e_,e_);r+=a*vec3(2.3,1.28,.50)*uLp[i].w*clamp(dot(N,e_/sqrt(q_+.001))*.65+.35,0.,1.)/(1.+q_*1.7);}
  return r+gloss*(sh*(.35+.65*s)+.22);
 }
 float gDepth=-1.;
@@ -100,7 +102,7 @@ void put(vec3 c,vec3 N){if(vD<440.)c=mix(c,uFog.rgb,uFog.a*(1.-exp(-max(0.,vD-uF
 // Unebenheit aus einem Höhenfeld h: kippt die Normale, ohne Geometrie zu brauchen
 vec3 bump(vec3 N,float h,float k){vec3 dx=dFdx(vW),dy=dFdy(vW);float hx=dFdx(h),hy=dFdy(h);vec3 r1=cross(dy,N),r2=cross(N,dx);float det=dot(dx,r1);vec3 g=sign(det)*(hx*r1+hy*r2);float m=abs(det)+1e-9;vec3 q=g/m*k;float l=length(q);return normalize(N-q/(1.+l*.6));}
 `;
-Ink.time = { value: 0 };
+Ink.time = { value: 0 }; Ink.lampen = { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, -99, 0, 0)) }; Ink.lampAn = { value: 0 };
 Ink.sky = { value: new THREE.Color(.30, .38, .52) };
 Ink.sun = { value: new THREE.Color(1, 1, 1) };
 Ink.far = { value: 22 }; Ink.fogK = { value: .0066 }; Ink.wet = { value: 0 }; Ink.wind = { value: 1 }; Ink.fog = { value: new THREE.Vector4(.7, .85, .9, .84) };
@@ -123,7 +125,7 @@ Ink.mat = function (o = {}) {
       ${o.unlit ? 'c=lin(c);' : 'c=paint(c,N,sh,lift,ao,gloss,soft,thru);'} put(c,N);}`,
     side: o.side ?? THREE.FrontSide, blending: THREE.NoBlending,
     uniforms: Object.assign({
-      uL: { value: Ink.light }, uCol: { value: new THREE.Color(o.baked ? 0xffffff : o.color ?? 0xffffff) }, uSky: Ink.sky, uSun: Ink.sun, uBnc: Ink.bounce, uFog: Ink.fog, uFar: Ink.far, uFogK: Ink.fogK, uWind: Ink.wind, uNz: Ink.nz,
+      uL: { value: Ink.light }, uCol: { value: new THREE.Color(o.baked ? 0xffffff : o.color ?? 0xffffff) }, uSky: Ink.sky, uSun: Ink.sun, uBnc: Ink.bounce, uFog: Ink.fog, uFar: Ink.far, uFogK: Ink.fogK, uLn: Ink.lampAn, uLp: Ink.lampen, uWind: Ink.wind, uNz: Ink.nz,
       uSM0: Ink.smap[0].tex, uSM1: Ink.smap[1].tex, uS0: Ink.smap[0].mat, uS1: Ink.smap[1].mat, uSO: Ink.shadowOn, uT: Ink.time, uSway: { value: o.sway || 0 }
     }, o.uniforms || {})
   });
