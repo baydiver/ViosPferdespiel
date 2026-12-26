@@ -36,17 +36,20 @@ function horseBuilder() {
     add(1, [X(-.62), Y(1.420) - .034 * ks, 0], [dock[0] + .01, dock[1], 0], .095, .044, .9, .08);
     /* Hals: Die Wirbelsäule tritt tief in der Brust aus und schwingt S-förmig nach oben. Vor dem Widerrist liegt
        die Oberlinie leicht hohl, zum Genick hin wölbt sie sich. Am Ansatz ist der Hals tief, an der Kehle schmal. */
-    const nl = mix(.90, .67, f) * mix(1.03, .93, bk) * (1 + hLa * .15), na = mix(.80, .97, s.arch) + f * .10 + hAn * .185;
-    const N0 = [X(.46) - hAn * .012, Y(1.27) + hAn * .040], P0 = [N0[0] + Math.cos(na) * nl, N0[1] + Math.sin(na) * nl], dir = [Math.cos(na), Math.sin(na)], up = [-dir[1], dir[0]], hump = .022 + s.arch * .050 + bk * .008 - f * .015 + hSt * .008 + Math.max(0, hAn) * .008, swan = .030 + s.arch * .012;
-    const at = (t, q, z = 0) => { const c = q + Math.sin(cl(t) * Math.PI) * hump - Math.sin(cl(t) * 2 * Math.PI) * swan; return [N0[0] + dir[0] * nl * t + up[0] * c, N0[1] + dir[1] * nl * t + up[1] * c, z]; };
-    const NR = [[0, .285 * br], [.20, .236 * mix(br, nt, .5)], [.40, .200 * nt], [.60, .163 * nt], [.80, .122 * nt], [.915, .088 * nt]], NQ = [-.01, -.004, -.012, -.016, -.002, .010]; // Mitte rückt nach unten, was unten dazukommt
-    for (let i = 0; i < 5; i++) add(i < 2 ? 2 : i < 3 ? 3 : 4, at(NR[i][0], NQ[i] * (i ? nt : 1)), at(NR[i + 1][0], NQ[i + 1] * nt), NR[i][1], NR[i + 1][1], [.50, .52, .52, .47, .42][i], i > 3 ? .034 : i ? .05 : .10);
+    /* bo: stolz gebogener Hals der aufgerichteten Rassen. Die Aufrichtung bleibt, aber die Mittellinie wölbt sich vor dem Genick nach oben und neigt sich dann nach vorn;
+       der Kopf hängt weiter vorn am Genick, und die Kehle bleibt frei. */
+    const bo = cl((s.arch - .50) / .42) * (1 - f * .55), nl = mix(.90, .67, f) * mix(1.03, .93, bk) * (1 + hLa * .15) * (1 + .055 * bo), na = mix(.80, .97, s.arch) + f * .10 + hAn * .185 - .085 * bo;
+    const N0 = [X(.46) - hAn * .012, Y(1.27) + hAn * .040], P0 = [N0[0] + Math.cos(na) * nl, N0[1] + Math.sin(na) * nl], dir = [Math.cos(na), Math.sin(na)], up = [-dir[1], dir[0]], hump = .022 + s.arch * .050 + bk * .008 - f * .015 + hSt * .008 + Math.max(0, hAn) * .008, swan = (.030 + s.arch * .012) * (1 - .55 * bo);
+    const at = (t, q, z = 0) => { const c = q + Math.sin(cl(t) * Math.PI) * hump - Math.sin(cl(t) * 2 * Math.PI) * swan + Math.sin(cl(t) ** 1.25 * Math.PI) * .055 * bo; return [N0[0] + dir[0] * nl * t + up[0] * c, N0[1] + dir[1] * nl * t + up[1] * c, z]; };
+    const NR = [[0, .285 * br], [.20, .236 * mix(br, nt, .5)], [.40, .200 * nt], [.60, .163 * nt], [.80, .122 * nt * (1 - .07 * bo)], [.915, .088 * nt * (1 - .10 * bo)]], NQ = [-.01, -.004, -.012, -.016, -.002, .010]; // Mitte rückt nach unten, was unten dazukommt
+    // Bei gebogenem Hals wird jedes Stück noch einmal geteilt, sonst bekäme der Kamm Ecken
+    const zw = bo > .05 ? 2 : 1, nq = i => NQ[i] * (i ? nt : 1); for (let i = 0; i < 5; i++) for (let j = 0; j < zw; j++) { const p = u => [mix(NR[i][0], NR[i + 1][0], u), mix(nq(i), nq(i + 1), u), mix(NR[i][1], NR[i + 1][1], u)], a = p(j / zw), b = p((j + 1) / zw); add(i < 2 ? 2 : i < 3 ? 3 : 4, at(a[0], a[1]), at(b[0], b[1]), a[2] * (1 - .055 * (zw - 1) * Math.min(1, a[0] * 4)), b[2] * (1 - .055 * (zw - 1) * Math.min(1, b[0] * 4)), [.50, .52, .52, .47, .42][i], i > 3 ? .034 : i ? .05 : .10); }
     add(4, at(.86, .030 * nt), at(.985, .012), .078 * nt, .070 * nt, .62, .03); // Genick
-    add(3, at(.24, .150 * nt), at(.72, .088 * nt), .058 * nt, .050 * nt, .70, .08); // Kammlinie
-    add(4, at(.70, .090 * nt), at(.98, .040), .050 * nt, .046 * nt, .70, .07);
+    if (zw > 1) { const k = [[.22, .150, .056], [.38, .134, .055], [.54, .112, .053], [.70, .086, .050], [.85, .060, .046], [.98, .036, .043]]; for (let i = 0; i < 5; i++) add(i < 3 ? 3 : 4, at(k[i][0], k[i][1] * nt), at(k[i + 1][0], k[i + 1][1] * nt), k[i][2] * nt, k[i + 1][2] * nt, .70, .07); } // Kammlinie folgt dem Bogen
+    else { add(3, at(.24, .150 * nt), at(.72, .088 * nt), .058 * nt, .050 * nt, .70, .08); add(4, at(.70, .090 * nt), at(.98, .040), .050 * nt, .046 * nt, .70, .07); }
     add(3, at(.78, -.040 * nt, .030), at(.16, -.150 * nt, .082 * nt), .036 * nt, .068 * nt, .80, .022); // Kopf-Arm-Muskel über der Drosselrinne
     // Kopf
-    const hs = mix(mix(.95, 1.07, bk) * (1 + kg * .095), .84, f), ha = -mix(.90, 1.10, s.arch), hd = [Math.cos(ha), Math.sin(ha)], hf = [-hd[1], hd[0]];
+    const hs = mix(mix(.95, 1.07, bk) * (1 + kg * .095), .84, f), ha = -mix(.90, 1.10, s.arch) + .09 * bo, hd = [Math.cos(ha), Math.sin(ha)], hf = [-hd[1], hd[0]];
     const hl = .885; // Kopflänge im Verhältnis zu den Quermaßen
     const H = (t, q, z = 0) => [P0[0] + (hd[0] * t * hl + hf[0] * q) * hs, P0[1] + (hd[1] * t * hl + hf[1] * q) * hs, z * hs];
     const dsh = mix(.010, -.022, s.dish) + bk * .006 - f * .010 + (s.ram || 0) * .026 * (1 - f * .5), hh = q => q * hs, fc = 1 - f * .10, hb = mix(1.04, 1.12, bk);
