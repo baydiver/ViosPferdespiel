@@ -44,13 +44,18 @@ const Gen = (() => {
     for (const k of SK) f.st[k] = [[a, sire], [b, dam]].map(([gm, p]) => { let v = gm.st[k]; if (rnd() < care * .5) v = Math.max(...p.st[k]); return cl(v + gauss(4.5) + 1.2 + (mixed ? 1.3 : 0) - inb * 14 - mitte(v), 5, 99.5); });
     return Object.assign(f, marks(), lineage(sire, dam));
   }
+  /* Anerkannte Kreuzungen: Es zählt allein das Blut. anteil() liefert die Prozente beider Seiten oder null, wenn eine Rasse dabei ist, die dort nicht
+     zugelassen ist. Spuren unter einem halben Prozent zählen nicht. */
+  const anteil = (c, comp) => { const v = [0, 0, 0]; for (const k in comp) { if (comp[k] < .005) continue; const i = c.A.includes(k) ? 0 : c.B.includes(k) ? 1 : c.X.includes(k) ? 2 : 3; if (i > 2) return null; v[i] += comp[k] * 100; } return v[0] > 0 && v[1] > 0 ? v : null; };
+  const imBuch = (c, comp) => { const v = anteil(c, comp), e = .01; return !!v && v[0] >= c.pa[0] - e && v[0] <= c.pa[1] + e && v[1] >= c.pb[0] - e && v[1] <= c.pb[1] + e && v[2] <= c.px + e; };
+  const crossOf = (comp, eltern = []) => (D.crosses.find(c => eltern.includes(c.id) && imBuch(c, comp)) || D.crosses.find(c => imBuch(c, comp)))?.id || 'mix';
   function lineage(s, d) {
     const comp = {}; for (const p of [s, d]) for (const k in p.comp) comp[k] = (comp[k] || 0) + p.comp[k] / 2;
     const gen = Math.max(s.gen, d.gen) + 1; let breed = 'mix';
-    const cu = x => x.breed.startsWith('own'), pure = x => D.breed[x.breed];
+    const cu = x => x.breed.startsWith('own');
     if (s.breed === d.breed && s.breed !== 'mix') breed = s.breed;
     else if (cu(s) && !cu(d) && related(s, d) || cu(d) && !cu(s) && related(s, d)) breed = cu(s) ? s.breed : d.breed;
-    else if (pure(s) && pure(d)) { const c = D.crosses.find(c => c.a === s.breed && c.b === d.breed || c.b === s.breed && c.a === d.breed); if (c) breed = c.id; }
+    else breed = crossOf(comp, [s.breed, d.breed]);
     return { comp, gen, breed };
   }
   // Fremdblut in eine eigene Rasse: erlaubt, wenn alle Ursprungsrassen des Partners schon enthalten sind
@@ -154,6 +159,6 @@ const Gen = (() => {
     for (const f of features(h)) { const v = D.rarity[f]; if (v > 1) add('c' + f, f, Math.round((v - 1) * 100), 'Gefragte Farbe oder Zeichnung.'); }
     return T.sort((a, b) => b.pct - a.pct);
   }
-  return { fresh, farben, LETHAL, rares, fitsNeed, traits, share, fit, fitOf, shapeOf, body, n, lethal, cross, lineage, color, colorName, features, look, forecast, avg, stand, gauss, pick, cl, rnd, SK, KE };
+  return { fresh, farben, LETHAL, rares, fitsNeed, traits, share, fit, fitOf, shapeOf, body, n, lethal, cross, lineage, anteil, crossOf, color, colorName, features, look, forecast, avg, stand, gauss, pick, cl, rnd, SK, KE };
 })();
 if (typeof module !== 'undefined') module.exports = Gen;

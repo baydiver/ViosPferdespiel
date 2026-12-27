@@ -1,7 +1,7 @@
 /* Besuch bei den Nachbarn: was erzählt wird und welchen Tipp es zum Abschied gibt. Drei Quellen: Rezepte für bekannte Kreuzungen (D.crosses),
    das Fachgebiet des Nachbarn und allgemeine Zuchtregeln. Alles, was dran war, merkt sich S.tp.g in der Reihenfolge des Erzählens. Ein Tipp kommt erst
    wieder, wenn der Nachbar nichts Neues mehr weiß, dann der am längsten vergessene. So hört man an einem Tag auch bei acht Besuchen nichts doppelt.
-   Erzählte Rezepte stehen in S.tp.x und sind im Zuchtbuch nachzulesen. Neue Tipps immer hinten anhängen, gemerkt wird die Nummer.
+   Erzählte Rezepte stehen in S.tp.x, das Zuchtbuch der Kreuzungen nennt den Nachbarn. Neue Tipps immer hinten anhängen, gemerkt wird die Nummer.
    Die Fakten sind nachgeprüft, die Spielregeln entsprechen game.js und genetics.js. Ohne Grafik. */
 if (typeof require !== 'undefined' && typeof Game === 'undefined') globalThis.Game = require('./game.js');
 (G => {
@@ -25,7 +25,23 @@ if (typeof require !== 'undefined' && typeof Game === 'undefined') globalThis.Ga
     lusoaraber: ['Aus Lusitano und Araber wird ein Luso-Araber.', 'Wendig und ausdauernd zugleich.'],
     arabberber: ['Aus Araber und Berber wird ein Araber-Berber.', 'In Marokko reitet man sie bei den großen Reiterspielen, der Tbourida.'],
     showhorse: ['Aus American Saddlebred und Araber wird ein National Show Horse.', 'Seit 1981 führen die Amerikaner dafür ein eigenes Register. Viel Hals und viel Knieaktion.'],
-    yorkshire: ['Aus Cleveland Bay und Englischem Vollblut wird ein Yorkshire Coach Horse.', 'Diese eleganten Kutschpferde sind ausgestorben, das Zuchtbuch schloss 1936. Vielleicht wird ja bald wieder eins geboren.']
+    yorkshire: ['Aus Cleveland Bay und Englischem Vollblut wird ein Yorkshire Coach Horse.', 'Diese eleganten Kutschpferde sind ausgestorben, das Zuchtbuch schloss 1936. Vielleicht wird ja bald wieder eins geboren.'],
+    aegidienberger: ['Aus Isländer und Paso Peruano wird ein Aegidienberger.', 'Beide tölten von Natur aus, und das Fohlen auch. Die Rasse kommt aus einem Ort am Siebengebirge.'],
+    georgian: ['Aus American Saddlebred und Friese wird ein Georgian Grande.', 'Statt des Friesen geht auch ein Kaltblut, etwa Percheron oder Clydesdale.'],
+    walkaloosa: ['Aus Appaloosa und Tennessee Walker wird ein Walkaloosa.', 'Getupft und butterweich zu sitzen, wenn man in der zweiten Generation auf den Extragang achtet.'],
+    nezperce: ['Aus Appaloosa und Achal-Tekkiner wird ein Nez-Perce-Pferd.', 'Das Volk der Nez Percé züchtet damit das schlanke Pferd seiner Vorfahren neu.'],
+    poa: ['Aus Appaloosa und Shetlandpony wird ein Pony of the Americas.', 'Die Stute muss der Appaloosa sein, und ohne Deckstation wird das nichts. Mit einem Welsh-Mountain-Pony geht es auch.'],
+    budjonny: ['Aus Don-Pferd und Englischem Vollblut wird ein Budjonny-Pferd.', 'Früher ein Kavalleriepferd, heute ein Sportler, oft mit goldenem Schimmer.'],
+    spanishnorman: ['Aus Percheron und Andalusier wird ein Spanish-Norman.', 'So sollen die Ritterpferde der Normannen ausgesehen haben.'],
+    walkingpony: ['Aus Tennessee Walker und Welsh-Mountain-Pony wird ein American Walking Pony.', 'Der weiche Gang im kleinen Format. Weil die Größen weit auseinanderliegen, braucht es eine Deckstation.'],
+    spotteddraft: ['Aus Percheron und Paint Horse wird ein Spotted Draft.', 'Auch andere Kaltblüter sind erlaubt, solange mindestens die Hälfte Kaltblut bleibt.'],
+    polopony: ['Aus Criollo und Englischem Vollblut wird ein Argentinisches Polopony.', 'Der Criollo bringt die Härte, das Vollblut das Tempo.'],
+    hackneypony: ['Aus Hackney und Fell-Pony wird ein Hackney-Pony.', 'Christopher Wilson hat das um 1872 in Nordengland vorgemacht.'],
+    partbredshetty: ['Aus Shetlandpony und Falabella wird ein Deutsches Part-Bred Shetlandpony.', 'Kleiner geht es kaum. Die Mutter sollte das Shetlandpony sein.'],
+    kleinreitpferd: ['Aus Deutschem Reitpony und Hannoveraner wird ein Kleines Deutsches Reitpferd.', 'Holsteiner, Oldenburger, Trakehner, Vollblut und Araber gehen auch.'],
+    friesiansport: ['Aus Friese und Englischem Vollblut wird ein Friesian Sporthorse.', 'Auch viele Warmblüter sind erlaubt. Ein Viertel Friese muss es am Ende mindestens sein.'],
+    barock: ['Aus Friese und Lipizzaner wird ein Barock-Reitpferd.', 'Auch Knabstrupper, Kladruber und Orlow-Traber passen dazu. Das Zuchtbuch ist offen.'],
+    welshpart: ['Aus Welsh Cob und Englischem Vollblut wird ein Welsh Partbred.', 'Ein Achtel Welsh genügt schon. Der Rest darf fast alles sein.']
   };
   // Fachgebiet und Tonfall der Nachbarn. Hinnerk ist wortkarg, der Graf siezt, Rudi will Geschäfte machen
   const EIGEN = {
@@ -36,7 +52,7 @@ if (typeof require !== 'undefined' && typeof Game === 'undefined') globalThis.Ga
       'Guter Hengst kostet mehr. Schlechtes Fohlen frisst genauso viel.', 'Nasser Boden, müde Beine. Bei Regen lieber in die Halle.', 'Holsteiner fürs Springen. Weiß hier jeder.', 'WFFS heißt der Erbfehler bei Warmblütern. Ein Träger ist gesund. Zwei Träger paart man nicht. Also testen.'],
     samira: ['Schimmel werden dunkel geboren und mit jedem Jahr heller. Ein Araberfohlen verrät dir noch lange nicht, wie es einmal aussieht.', 'Aus zwei dunklen Eltern fällt niemals ein Schimmel. Einer von beiden muss selbst einer sein.',
       'Der Achal-Tekkiner glänzt wie Metall. Beim Fohlen siehst du den Glanz erst, wenn beide Eltern das Gen weitergeben.', 'Auch manches Donpferd trägt den goldenen Glanz in sich.', 'Fehlt deinem Stall die Ausdauer, dann denk an einen Achal-Tekkiner oder einen Shagya.',
-      'Bei Arabern gibt es die Kleinhirnschwäche CA. Zwei Träger darfst du nicht miteinander paaren. Ein Gentest gibt dir Ruhe.', 'Ein Schimmel trägt unter dem Weiß seine Geburtsfarbe. Er vererbt sie, als wäre nichts gewesen.', 'Ein geschlossenes Zuchtbuch lässt kein fremdes Blut hinein. Kreuzen darfst du trotzdem, das Fohlen bekommt nur einen anderen Namen.'],
+      'Bei Arabern gibt es die Kleinhirnschwäche CA. Zwei Träger darfst du nicht miteinander paaren. Ein Gentest gibt dir Ruhe.', 'Ein Schimmel trägt unter dem Weiß seine Geburtsfarbe. Er vererbt sie, als wäre nichts gewesen.', 'Ein geschlossenes Zuchtbuch lässt kein fremdes Blut hinein. Kreuzen darfst du trotzdem, vielleicht passt das Fohlen in ein anderes Zuchtbuch.'],
     leopold: ['Aus zwei Rappen fällt niemals ein Brauner. Höchstens einmal ein Fuchs, dann wird man bei Tisch darüber sprechen.', 'Lipizzaner sind fast immer Schimmel. Ein brauner Hengst gilt in der Hofreitschule in Wien als Glücksbringer. Verkaufen Sie ihn also nicht.',
       'Camargue-Pferde geben ihr Schimmel-Gen an jedes Fohlen weiter, gleich mit wem Sie sie paaren.', 'Kreuzen Sie einen Friesen mit einem Braunen, wird das Fohlen meist braun. Man muss das mögen.', 'Für eine eigene Rasse verlangt der Verband zwei gezüchtete Generationen, 15 Ansehen und 500 Taler. Adelstitel waren früher teurer.',
       'Für die Dressur sehen Sie sich Lipizzaner, Andalusier und Lusitanos an. Gangwerk hat man, oder man hat es nicht.', 'Cleveland Bays sind braun, immer. Mit einem anderen Pferd gepaart bekommen Sie auch nie einen Rappen, es sei denn, in der übernächsten Generation.', 'Ich notiere mir zu jeder Stute, welcher Hengst ihr gutgetan hat. Eine gelungene Paarung darf man wiederholen.'],
@@ -53,7 +69,7 @@ if (typeof require !== 'undefined' && typeof Game === 'undefined') globalThis.Ga
       'Ein niedriger Startpreis lockt mehr Bieter an. Tut weh, wirkt aber.', 'Verkauf kein rohes Pferd. Ein paar Klassen Ausbildung, und die Leute zahlen richtig.', 'Seltene Farben bringen mehr. Champagner, Perlino, Silberfalbe. Klingt teuer, ist es auch.', 'Bring einen Hengst erst zur Körung und dann auf den Markt. Mit Prämie, versteht sich.', 'Schau zuerst auf die Hufe und dann aufs Gesicht. Verkäufer zeigen es dir immer andersrum.']
   };
   // Für alle Nachbarn, ohne Anrede formuliert, weil der Graf siezt
-  const ALLE = ['Ein junges Pferd ist wie ein Brief, der noch zu ist. Wie viel Talent darin steckt, weiß man erst mit vier Jahren genau.', 'Fremdes Blut macht Fohlen vitaler. Enge Verwandtschaft schwächt sie.', 'Bekannte Kreuzungen klappen nur mit zwei reinrassigen Eltern.', 'Bei einer Kreuzung ist es egal, wer Vater und wer Mutter ist. Nur die Größe muss passen.',
+  const ALLE = ['Ein junges Pferd ist wie ein Brief, der noch zu ist. Wie viel Talent darin steckt, weiß man erst mit vier Jahren genau.', 'Fremdes Blut macht Fohlen vitaler. Enge Verwandtschaft schwächt sie.', 'Bei anerkannten Kreuzungen zählt der Blutanteil. Auch ein Fohlen aus der dritten Generation gehört dazu, wenn er noch passt.', 'Bei einer Kreuzung ist es egal, wer Vater und wer Mutter ist. Nur die Größe muss passen.',
     'Sind beide Eltern von derselben Kreuzung, bleibt sie erhalten: Aus zwei Warlandern wird wieder ein Warlander.', 'Auch aus einer unbekannten Mischung kann etwas werden. Ab der zweiten Generation lässt sich damit eine eigene Rasse gründen, mit eigenem Namen.',
     'In eine eigene Rasse darf neues Blut, solange der Partner nur Rassen mitbringt, die schon darin stecken.', 'Eine eigene Rasse braucht mehrere Linien. Sonst sind nach wenigen Generationen alle miteinander verwandt.', 'Die Mutter bestimmt die Größe des Fohlens etwas stärker als der Vater.',
     'Zwei Braune können ein Fuchsfohlen bekommen, wenn beide das Fuchs-Gen verdeckt tragen.', 'Vollgeschwister können ganz verschieden ausfallen. Jedes Fohlen würfelt neu.', 'Vor dem Decken lohnt ein Blick auf die Großeltern. Steht auf beiden Seiten derselbe Name, besser weitersuchen.',
@@ -77,7 +93,7 @@ if (typeof require !== 'undefined' && typeof Game === 'undefined') globalThis.Ga
   function rezept(c, n) { const S = G.s, [a, b] = KREUZ[c.id], p = paar(c), h = !p && [...mein(c.a), ...mein(c.b)][0]; (S.tp.x ||= {})[c.id] ||= n; return { k: 'x:' + c.id, x: c.id, tip: `${p ? `${p[0].name} und ${p[1].name} würden gut zusammenpassen. ` : h ? `Bei ${h.name} fällt mir etwas ein. ` : ''}${a} ${b}` }; }
   G.besuchText = n => { const S = G.s, T = S.tp ||= {}, B = T.b ||= {}, L = [G.npcChat(n), ...BESUCH[n]], i = B[n] = ((B[n] ?? -1) + 1) % L.length; return L[i]; };
   G.tipp = n => {
-    const S = G.s, T = S.tp ||= {}, g = T.g ||= [], N = D.npcBy[n], neu = L => L.filter(k => !g.includes(k)), offen = D.crosses.filter(c => !S.dex.b.includes(c.id)), kennt = c => N.breeds.includes(c.a) || N.breeds.includes(c.b), X = L => L.map(c => 'x:' + c.id);
+    const S = G.s, T = S.tp ||= {}, g = T.g ||= [], N = D.npcBy[n], neu = L => L.filter(k => !g.includes(k)), offen = D.crosses.filter(c => !S.dex.b.includes(c.id)), kennt = c => [...c.A, ...c.B].some(b => N.breeds.includes(b)), X = L => L.map(c => 'x:' + c.id);
     const merk = k => { const i = g.indexOf(k); if (i >= 0) g.splice(i, 1); g.push(k); if (g.length > 200) g.shift(); };
     const sag = k => { merk(k); if (k[0] === 'x') return rezept(D.crosses.find(c => 'x:' + c.id === k), n); return { k, tip: k[0] === 'a' ? ALLE[+k.slice(1)] : EIGEN[n][+k.slice(n.length)] }; };
     // Was gerade gefragt ist, erzählt vor allem der Händler, und jede Neuigkeit nur einmal
