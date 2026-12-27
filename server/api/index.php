@@ -1,5 +1,5 @@
 <?php
-/* Online-Konto für „Pferde züchten“: Konten und Spielstände. Eine Datei, keine weiteren Bausteine nötig, ab PHP 8.0 mit MySQL oder MariaDB.
+/* Online-Konto für „Pferde züchten“: Konten und Spielstände. Dazu gehört nur noch welt.php (Markt, Turniere, Gemeinschaften). Ab PHP 8.0 mit MySQL 8 oder MariaDB ab 10.5.
 
    Alles läuft über POST mit JSON: { "tat": "anmelden", … }. Die Antwort ist immer JSON: { "ok": true, … } oder { "ok": false, "fehler": "…", "text": "…" }.
    Der Anmeldeschlüssel steht im JSON und nicht in Cookies. So kann keine fremde Seite im Namen eines Spielers handeln.
@@ -41,6 +41,8 @@ if ((int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > STAND_MAX + 20000) nein('zu_gross'
 $E = json_decode((string) file_get_contents('php://input', false, null, 0, STAND_MAX + 20001), true); if (!is_array($E)) nein('anfrage', 'Die Anfrage kam nicht vollständig an.');
 function feld(string $k, int $max = 200): string { global $E; $v = $E[$k] ?? ''; if (!is_string($v) || strlen($v) > $max || !mb_check_encoding($v, 'UTF-8')) nein('anfrage', 'Die Anfrage kam nicht vollständig an.'); return $v; }
 
+require __DIR__ . '/welt.php';
+
 // ---------- Datenbank ----------
 $db = new PDO('mysql:host=' . $C['host'] . ';port=' . (int) ($C['port'] ?? 3306) . ';dbname=' . $C['datenbank'] . ';charset=utf8mb4', $C['benutzer'], $C['kennwort'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC, PDO::ATTR_EMULATE_PREPARES => false, PDO::ATTR_TIMEOUT => 5]);
 $db->exec("SET time_zone = '+00:00', sql_mode = 'STRICT_ALL_TABLES,NO_ENGINE_SUBSTITUTION'");
@@ -49,7 +51,7 @@ function einrichten(PDO $db) {
     $db->exec("CREATE TABLE IF NOT EXISTS konto (id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, name VARCHAR(24) NOT NULL UNIQUE, passwort VARCHAR(255) NOT NULL, notfall BINARY(32) NOT NULL, angelegt DATETIME NOT NULL, zuletzt DATETIME NOT NULL)$E");
     $db->exec("CREATE TABLE IF NOT EXISTS anmeldung (schluessel BINARY(32) PRIMARY KEY, konto_id INT UNSIGNED NOT NULL, laeuft_ab DATETIME NOT NULL, KEY (konto_id), FOREIGN KEY (konto_id) REFERENCES konto(id) ON DELETE CASCADE)$E");
     $db->exec("CREATE TABLE IF NOT EXISTS spielstand (konto_id INT UNSIGNED NOT NULL, platz VARCHAR(20) NOT NULL, fassung INT UNSIGNED NOT NULL, t BIGINT UNSIGNED NOT NULL, weg TINYINT NOT NULL DEFAULT 0, kopf TEXT NOT NULL, daten MEDIUMTEXT NOT NULL, geaendert DATETIME NOT NULL, PRIMARY KEY (konto_id, platz), FOREIGN KEY (konto_id) REFERENCES konto(id) ON DELETE CASCADE)$E");
-    $db->exec("CREATE TABLE IF NOT EXISTS versuch (wer BINARY(32) PRIMARY KEY, zahl INT UNSIGNED NOT NULL, bis DATETIME NOT NULL, KEY (bis))$E");
+    $db->exec("CREATE TABLE IF NOT EXISTS versuch (wer BINARY(32) PRIMARY KEY, zahl INT UNSIGNED NOT NULL, bis DATETIME NOT NULL, KEY (bis))$E"); weltTabellen($db, $E);
 }
 function q(string $sql, array $p = []): PDOStatement {
     global $db; static $neu = false;
@@ -90,6 +92,21 @@ function kopfOk(): string { global $E; $k = $E['kopf'] ?? null; $j = is_array($k
 function zeile(array $r): array { return ['platz' => $r['platz'], 'fassung' => (int) $r['fassung'], 't' => (int) $r['t'], 'weg' => (int) $r['weg'], 'kopf' => json_decode($r['kopf'], true)]; }
 function ganz(string $k): int { global $E; $v = $E[$k] ?? 0; if (!is_int($v) || $v < 0 || $v > 9999999999999) nein('anfrage', 'Die Anfrage kam nicht vollständig an.'); return $v; }
 
+/* Einen Spielstand ablegen. Eröffnet den gemeinsamen Schritt, abgeschlossen wird er vom Aufrufer. Gehört der Platz zu einem Online-Hof, kommen Quittungen, Fohlen und
+   zurückgegebene Leihpferde gleich mit (welt.php). $offen: Der Schritt läuft schon. */
+function speichern(array $k, bool $offen = false): array {
+    global $db; $pl = platzOk(); $basis = ganz('basis'); $t = ganz('t'); $kopf = kopfOk(); $d = feld('daten', STAND_MAX); if (!preg_match('/^PFERDE[012]:[A-Za-z0-9+\/=_-]+$/D', $d)) nein('anfrage', 'Der Spielstand kam nicht vollständig an.');
+    if (!$offen) { q('SELECT 1 FROM hinweis LIMIT 1'); $db->beginTransaction(); q('SELECT id FROM konto WHERE id = ? FOR UPDATE', [$k['id']]); } // ein Konto speichert immer nur eins nach dem anderen
+    $r = q('SELECT platz, fassung, t, weg, kopf FROM spielstand WHERE konto_id = ? AND platz = ?', [$k['id'], $pl])->fetch();
+    if ($r && (int) $r['fassung'] !== $basis && !($r['weg'] && !$basis) || !$r && $basis) { $db->rollBack(); nein('ueberholt', 'Auf einem anderen Gerät ging es inzwischen weiter.', 409, ['dort' => $r ? zeile($r) : null]); }
+    $s = q('SELECT COUNT(*) AS n, COALESCE(SUM(CHAR_LENGTH(daten)), 0) AS z FROM spielstand WHERE konto_id = ? AND weg = 0 AND platz <> ?', [$k['id'], $pl])->fetch(); if ($s['n'] >= PLAETZE_MAX || $s['z'] + strlen($d) > KONTO_MAX) { $db->rollBack(); nein('konto_voll', 'In deinem Konto ist kein Platz mehr. Lösche zuerst einen alten Spielstand.', 413); }
+    if ($r) q('UPDATE spielstand SET fassung = fassung + 1, t = ?, weg = 0, kopf = ?, daten = ?, geaendert = UTC_TIMESTAMP() WHERE konto_id = ? AND platz = ?', [$t, $kopf, $d, $k['id'], $pl]); else q('INSERT INTO spielstand (konto_id, platz, fassung, t, kopf, daten, geaendert) VALUES (?, ?, 1, ?, ?, ?, UTC_TIMESTAMP())', [$k['id'], $pl, $t, $kopf, $d]);
+    weltSpeichern($k['id'], $pl, json_decode($kopf, true)); return ['platz' => $pl, 'fassung' => $r ? (int) $r['fassung'] + 1 : 1];
+}
+// Der Spielstand, der zusammen mit einer Aufgabe ankommt, steht unter „stand“. $hof: Er muss der Stand des Online-Hofs sein, und niemand gibt mehr aus, als er hat
+function mitStand(array $k): callable { return function (bool $hof, bool $offen = false) use ($k): array { global $E; $s = $E['stand'] ?? null; if (!is_array($s)) nein('anfrage', 'Die Anfrage kam nicht vollständig an.'); $E = $s + ['tat' => $E['tat']]; $ganz = $GLOBALS['ganzeAnfrage']; if ($hof && feld('platz', 20) !== meinHof($k['id'])['platz']) nein('anfrage', 'Das geht nur mit dem Online-Hof.'); if ((int) ($s['kopf']['m'] ?? 0) < 0) nein('geld', 'Dafür reichen deine Taler nicht.'); $r = speichern($k, $offen); $E = $ganz; return $r; }; }
+$ganzeAnfrage = $E;
+
 switch (feld('tat', 20)) {
     case 'hallo': raus(['ok' => true, 'einladung' => !empty($C['einladung'])]);
 
@@ -120,7 +137,7 @@ switch (feld('tat', 20)) {
 
     case 'passwort': $k = ich(); bestaetigt($k); $p = feld('neu', 300); passwortOk($p, $k['name']); q('UPDATE konto SET passwort = ? WHERE id = ?', [pruefwert($p), $k['id']]); q('DELETE FROM anmeldung WHERE konto_id = ? AND schluessel <> ?', [$k['id'], $k['schluessel']]); raus(['ok' => true]);
     case 'neuercode': $k = ich(); bestaetigt($k); $c = neuerCode(); q('UPDATE konto SET notfall = ? WHERE id = ?', [codeWert($c), $k['id']]); raus(['ok' => true, 'notfallcode' => $c]);
-    case 'kontoweg': $k = ich(); bestaetigt($k); q('DELETE FROM konto WHERE id = ?', [$k['id']]); raus(['ok' => true]); // Spielstände und Anmeldungen gehen mit
+    case 'kontoweg': $k = ich(); bestaetigt($k); q('SELECT 1 FROM hinweis LIMIT 1'); $db->beginTransaction(); if ($h = q('SELECT id FROM hof WHERE konto_id = ?', [$k['id']])->fetchColumn()) hofAufloesen((int) $h); q('DELETE FROM konto WHERE id = ?', [$k['id']]); $db->commit(); raus(['ok' => true]); // Spielstände und Anmeldungen gehen mit
 
     case 'liste': $k = ich(); raus(['ok' => true, 'konto' => $k['id'], 'name' => $k['name'], 'plaetze' => array_map('zeile', q('SELECT platz, fassung, t, weg, kopf FROM spielstand WHERE konto_id = ?', [$k['id']])->fetchAll())]);
 
@@ -128,18 +145,12 @@ switch (feld('tat', 20)) {
 
     case 'schreiben': /* basis ist die Fassung, auf der das Gerät aufbaut, 0 für einen neuen Stand. Passt sie nicht, hat ein anderes Gerät dazwischen gespeichert: Dann wird
                         nichts überschrieben, das Spiel bekommt die andere Fassung genannt und fragt nach. */
-        $k = ich(); $pl = platzOk(); $basis = ganz('basis'); $t = ganz('t'); $kopf = kopfOk(); $d = feld('daten', STAND_MAX); if (!preg_match('/^PFERDE[012]:[A-Za-z0-9+\/=_-]+$/D', $d)) nein('anfrage', 'Der Spielstand kam nicht vollständig an.');
-        q('SELECT 1 FROM spielstand LIMIT 1'); $db->beginTransaction();
-        q('SELECT id FROM konto WHERE id = ? FOR UPDATE', [$k['id']]); // ein Konto speichert immer nur eins nach dem anderen
-        $r = q('SELECT platz, fassung, t, weg, kopf FROM spielstand WHERE konto_id = ? AND platz = ?', [$k['id'], $pl])->fetch();
-        if ($r && (int) $r['fassung'] !== $basis && !($r['weg'] && !$basis) || !$r && $basis) { $db->rollBack(); nein('ueberholt', 'Auf einem anderen Gerät ging es inzwischen weiter.', 409, ['dort' => $r ? zeile($r) : null]); }
-        $s = q('SELECT COUNT(*) AS n, COALESCE(SUM(CHAR_LENGTH(daten)), 0) AS z FROM spielstand WHERE konto_id = ? AND weg = 0 AND platz <> ?', [$k['id'], $pl])->fetch(); if ($s['n'] >= PLAETZE_MAX || $s['z'] + strlen($d) > KONTO_MAX) { $db->rollBack(); nein('konto_voll', 'In deinem Konto ist kein Platz mehr. Lösche zuerst einen alten Spielstand.', 413); }
-        if ($r) q('UPDATE spielstand SET fassung = fassung + 1, t = ?, weg = 0, kopf = ?, daten = ?, geaendert = UTC_TIMESTAMP() WHERE konto_id = ? AND platz = ?', [$t, $kopf, $d, $k['id'], $pl]); else q('INSERT INTO spielstand (konto_id, platz, fassung, t, kopf, daten, geaendert) VALUES (?, ?, 1, ?, ?, ?, UTC_TIMESTAMP())', [$k['id'], $pl, $t, $kopf, $d]);
-        $db->commit(); raus(['ok' => true, 'fassung' => $r ? (int) $r['fassung'] + 1 : 1]);
+        $k = ich(); $r = speichern($k); $db->commit(); raus(['ok' => true] + ['fassung' => $r['fassung']]);
 
     case 'titel': $k = ich(); q('UPDATE spielstand SET kopf = ? WHERE konto_id = ? AND platz = ? AND weg = 0', [kopfOk(), $k['id'], platzOk()]); raus(['ok' => true]);
 
     case 'loeschen': // Der Eintrag bleibt als gelöscht stehen, damit andere Geräte es erfahren. Hat dort jemand weitergespielt, wird nichts gelöscht
-        $k = ich(); $n = q("UPDATE spielstand SET weg = 1, daten = '', fassung = fassung + 1, geaendert = UTC_TIMESTAMP() WHERE konto_id = ? AND platz = ? AND weg = 0 AND fassung = ?", [$k['id'], platzOk(), ganz('basis')])->rowCount(); raus(['ok' => true, 'weg' => $n]);
+        $k = ich(); q('SELECT 1 FROM hinweis LIMIT 1'); $db->beginTransaction(); $n = q("UPDATE spielstand SET weg = 1, daten = '', fassung = fassung + 1, geaendert = UTC_TIMESTAMP() WHERE konto_id = ? AND platz = ? AND weg = 0 AND fassung = ?", [$k['id'], platzOk(), ganz('basis')])->rowCount(); if ($n && $h = q('SELECT id FROM hof WHERE konto_id = ? AND platz = ?', [$k['id'], platzOk()])->fetchColumn()) hofAufloesen((int) $h); $db->commit(); raus(['ok' => true, 'weg' => $n]);
 }
+if (isset($E['schluessel'])) { $k = ich(); $r = welt(feld('tat', 20), $k, mitStand($k)); if ($r !== null) raus(['ok' => true] + $r); } // Markt, Turniere, Gemeinschaften: welt.php
 nein('anfrage', 'Diese Aufgabe kennt der Server nicht.');

@@ -27,7 +27,7 @@ const Plaetze = (() => {
     // Stand eines Platzes, der gerade nicht läuft: der neueste, den es irgendwo gibt
     async hole(i) { const e = find(i), r = roh(i), o = haupt(); let d = r?.d, t = r?.t || 0; if (o?.pl === i && o.savedAt > t) { d = JSON.stringify(o); t = o.savedAt; } if (fern && (!d || e && e.t > t)) { const x = await fern.lies(i); if (x) d = x; } try { return d ? await Packen.lies(d) : null; } catch { return null; } },
     // Eigene Kopie unter neuem Namen, das laufende Spiel bleibt, wie es ist
-    async kopie(S, n) { if (P.voll()) return null; const o = JSON.parse(JSON.stringify(S)); o.pl = neuId(); o.savedAt = Date.now(); const d = await Packen.packe(o, 1), ok = legt(o.pl, o.savedAt, d); if (!ok && geht) { del(wo(o.pl)); return null; } merk(o, kurz(n)); index(); if (fern) await fern.schreib(o.pl, d); return o.pl; },
+    async kopie(S, n) { if (P.voll()) return null; const o = JSON.parse(JSON.stringify(S)); o.pl = neuId(); o.savedAt = Date.now(); delete o.on; /* eine Kopie des Online-Hofs ist ein gewöhnlicher Hof */ const d = await Packen.packe(o, 1), ok = legt(o.pl, o.savedAt, d); if (!ok && geht) { del(wo(o.pl)); return null; } merk(o, kurz(n)); index(); if (fern) await fern.schreib(o.pl, d); return o.pl; },
     umbenennen(i, n) { const e = find(i); n = kurz(n); if (!e || !n) return false; e.n = n; e.c = Date.now(); index(); return true; },
     // Löschen legt den Stand in den Papierkorb, bis der nächste gelöscht wird
     async loeschen(i, akt) { const e = find(i); if (!e || i === akt) return false; const o = await P.hole(i); if (o) { set(K + '-papier', JSON.stringify(o)); I.papier = { ...e }; } I.L = I.L.filter(x => x !== e); I.weg[i] = Date.now(); del(wo(i)); if (P.akt === i) del(K + '-akt'); index(); fern?.weg(i); return true; },
@@ -41,7 +41,7 @@ const Plaetze = (() => {
     lokal(i) { const r = roh(i), o = haupt(); return o?.pl === i && o.horses && !(r && r.t > (o.savedAt || 1)) ? { t: o.savedAt || 1, d: JSON.stringify(o) } : r; },
     fremd(k, nurName) { const n = eintrag(k), l = find(n.i); if (!l) { delete I.weg[n.i]; I.L.push(n); return; } if (n.c > l.c) { l.n = n.n; l.c = n.c; } if (!nurName) for (const f of ['t', 'h', 'z', 'p', 'm', 'b']) l[f] = n[f]; }, // nurName: hier wurde weitergespielt, die eigenen Angaben gelten
     nurDort(i) { del(wo(i)); }, streich(i) { I.L = I.L.filter(e => e.i !== i); I.weg[i] = Date.now(); del(wo(i)); },
-    async dazu(o, n) { o = JSON.parse(JSON.stringify(o)); o.pl = neuId(); o.savedAt ||= Date.now(); const d = await Packen.packe(o, 1); if (!legt(o.pl, o.savedAt, d) && geht) { del(wo(o.pl)); return null; } merk(o, kurz(n)); index(); return o.pl; },
+    async dazu(o, n) { o = JSON.parse(JSON.stringify(o)); o.pl = neuId(); delete o.on; o.savedAt ||= Date.now(); const d = await Packen.packe(o, 1); if (!legt(o.pl, o.savedAt, d) && geht) { del(wo(o.pl)); return null; } merk(o, kurz(n)); index(); return o.pl; },
     // Ein Stand aus der Ferne, der auf diesem Gerät nicht läuft
     async nimm(o) { const e = find(o.pl); if (e && e.t >= (o.savedAt || 0)) return; const d = await Packen.packe(o, 1); legt(o.pl, o.savedAt || 1, d); merk(o); index(); if (fern) await fern.schreib(o.pl, d); }
   };
