@@ -13,7 +13,7 @@ function horseBuilder() {
   function shapeOf(s) {
     const f = s.foal, bk = s.bulk, jg = 1 - .65 * f, sx = s.sx || 0, hg = Math.max(0, sx), stu = Math.max(0, -sx), trg = s.tr || 0, /* Hengste: kräftiger Hals mit Kamm, starke Ganaschen, breite Brust. Stuten: feinerer Kopf und Hals, längere Flanke, breiteres Becken */
       [rl, ti, hAn, hLa, hSt, ks, kg, po, ro, hu, oh, au, hw = 0, ka = 0] = (s.bau || [0, 0, 0, 0, 0, 0, 0, 0, 12.6 + bk * 2.4, 7.8 + bk * bk * 2.8, 0, 0, 0, 0]).map((v, i) => i < 8 || i > 9 ? v * jg : v).map((v, i) => v + ([stu * .30 - hg * .12, 0, hg * .10, 0, hg * .52 * (1 - .65 * Math.max(0, v)) - stu * .28, 0, hg * .16 - stu * .22, hg * .18, hg * .18 - stu * .12][i] || 0)), L = mix(mix(.92, 1.11, s.legs) - bk * .055 - ti * .048, 1.17, f), len = mix(mix(.975, 1.06, bk) * (1 + rl * .082), .76, f);
-    const o = (L - 1) * .9, br = mix(mix(.89, 1.18, bk) * (1 + ti * .070), .73, f), wd = mix(mix(.85, 1.22, bk) * (1 + ti * .05 + po * .035), .80, f), lt = mix(1.03 * Math.pow(ro / 12.8, 1.5), .74 * Math.pow(ro / 12.8, .6), f), nt = mix(mix(.80, 1.46, bk) * (1 + hSt * .15), .70, f), hr = mix(hu * .00765, .048 * Math.pow(hu / 8.4, .6), f), hy = .046 + .46 * hr, pm = 1 + po * .040; // hr halbe Huflänge, hy Höhe der Hufkrone
+    const o = (L - 1) * .9, br = mix(mix(.89, 1.18, bk) * (1 + ti * .070), .73, f), wd = mix(mix(.85, 1.22, bk) * (1 + ti * .05 + po * .035), .80, f), lt = mix(1.03 * Math.pow(ro / 12.8, 1.5), .74 * Math.pow(ro / 12.8, .6), f), nt = mix(mix(.80, 1.46, bk) * (1 + hSt * .15), .70, f), hr = mix(hu * .00765, .048 * Math.pow(hu / 8.4, .6), f), hy = .031 + .45 * hr, pm = 1 + po * .040; // hr halbe Huflänge, hy mittlere Höhe des Kronrands
     const X = x => x * len, G = y => y * L, P = [], cy = 1.215 + o;
     const add = (bone, a, b, ra, rb, zs, k) => P.push({ bone, a, b, ra, rb, zs, k });
     const Y = y => cy + (y - 1.215) * br; // Rumpfhöhe, skaliert um die Körpermitte
@@ -25,10 +25,11 @@ function horseBuilder() {
        Dahinter fällt die Linie in die Sattellage ab und steigt über die Lende wieder zur Kruppe an. */
     const wi = cl(1.12 - bk * .85 + (s.legs - .5) * .25, .2, 1.15) * (1 - f * .5), kr = cl(.5 + s.arch * .35 - s.dish * .6, 0, 1);
     add(0, [X(.42), Y(1.492), 0], [X(.29), Y(1.496) + .024 * wi, 0], .088 * br, .076 * br, mix(.86, .60, wi), .10); add(0, [X(.29), Y(1.496) + .024 * wi, 0], [X(.06), Y(1.440), 0], .074 * br, .040 * br, mix(.90, .62, wi), .09);
-    add(0, [X(.535), Y(1.27), 0], [X(.575), Y(1.11), 0], .175 * br * (1 + .05 * hg - .02 * stu), .142 * br * (1 + .06 * hg), (.98 + .05 * hg) * wd, .10);
-    add(0, [X(.585), Y(1.09), .085 * wd], [X(.44), Y(1.0), .085 * wd], .090 * br, .092 * br, .95, .05);
+    /* Brust: Sie steht nach Fotos nur knapp vor den Beinen und fällt fast senkrecht zum Unterarm ab. Der Unterhals setzt oberhalb mit einem leichten Knick an */
+    add(0, [X(.500), Y(1.27), 0], [X(.530), Y(1.12), 0], .165 * br * (1 + .05 * hg - .02 * stu), .150 * br * (1 + .06 * hg), (1.08 + .05 * hg) * wd, .09);
+    add(0, [X(.560), Y(1.085), .100 * wd], [X(.505), Y(1.005), .094 * wd], .098 * br, .092 * br, .95, .05);
     add(F(0), [X(.375), Y(1.345), .150 * wd], [X(.415), Y(1.06), .150 * wd], .066 * br, .052 * br, .62, .022); // Trizeps
-    add(0, [X(.545), Y(1.165), .112 * wd], [X(.575), Y(1.085), .112 * wd], .078 * br, .070 * br, .80, .018); // Buggelenk
+    add(0, [X(.535), Y(1.185), .128 * wd], [X(.560), Y(1.100), .130 * wd], .080 * br, .074 * br, .80, .018); // Buggelenk
     // Becken und Kruppe
     add(1, [X(-.45), Y(1.332) + .008 * bk - .006 * ks, 0], [X(-.605), Y(1.306) + .010 * (1 - kr) - .050 * ks, 0], .229 * br, .212 * br * (1 + po * .02), (1.0 + .045 * stu) * wd, .06);
     const sp = cl((bk - .55) / .45); add(1, [X(-.47), Y(1.382) + .010 * sp - .008 * ks, (.085 + .030 * sp) * wd], [X(-.685), Y(1.250) - .012 * ks, (.10 + .018 * sp) * wd], .152 * br * pm, .148 * br * pm, .95 * wd, .05); // Kaltblüter: gespaltene Kruppe
@@ -42,9 +43,9 @@ function horseBuilder() {
     const bo = cl((s.arch - .50) / .42) * (1 - f * .55), nl = mix(.90, .67, f) * mix(1.03, .93, bk) * (1 + hLa * .15) * (1 + .055 * bo), na = mix(.80, .97, s.arch) + f * .10 + hAn * .185 + hw * .15 - .085 * bo;
     const N0 = [X(.46) - hAn * .012, Y(1.27) + hAn * .040], P0 = [N0[0] + Math.cos(na) * nl, N0[1] + Math.sin(na) * nl], dir = [Math.cos(na), Math.sin(na)], up = [-dir[1], dir[0]], hump = .022 + s.arch * .050 + hg * .013 + bk * .008 - f * .015 + hSt * .008 + Math.max(0, hAn) * .008 + ka * .030, swan = (.030 + s.arch * .012) * (1 - .55 * bo) * (1 - .55 * Math.max(0, -ka)); // hw Halshaltung, ka Kammlinie: gerader Kamm heißt auch weniger Schwung
     const at = (t, q, z = 0) => { const c = q + Math.sin(cl(t) * Math.PI) * hump - Math.sin(cl(t) * 2 * Math.PI) * swan + Math.sin(cl(t) ** 1.25 * Math.PI) * .055 * bo; return [N0[0] + dir[0] * nl * t + up[0] * c, N0[1] + dir[1] * nl * t + up[1] * c, z]; };
-    const NR = [[0, .285 * br], [.20, .236 * mix(br, nt, .5)], [.40, .200 * nt], [.60, .163 * nt], [.80, .122 * nt * (1 - .07 * bo)], [.915, .088 * nt * (1 - .10 * bo)]], NQ = [-.01, -.004, -.012, -.016, -.002, .010]; // Mitte rückt nach unten, was unten dazukommt
+    const NR = [[0, .262 * br], [.20, .208 * mix(br, nt, .5)], [.40, .188 * nt], [.60, .163 * nt], [.80, .122 * nt * (1 - .07 * bo)], [.915, .088 * nt * (1 - .10 * bo)]], NQ = [.010, .020, -.002, -.014, -.002, .010]; // Mitte rückt nach unten, was unten dazukommt
     // Bei gebogenem Hals wird jedes Stück noch einmal geteilt, sonst bekäme der Kamm Ecken
-    const zw = bo > .05 ? 2 : 1, nq = i => NQ[i] * (i ? nt : 1); for (let i = 0; i < 5; i++) for (let j = 0; j < zw; j++) { const p = u => [mix(NR[i][0], NR[i + 1][0], u), mix(nq(i), nq(i + 1), u), mix(NR[i][1], NR[i + 1][1], u)], a = p(j / zw), b = p((j + 1) / zw); add(i < 2 ? 2 : i < 3 ? 3 : 4, at(a[0], a[1]), at(b[0], b[1]), a[2] * (1 - .055 * (zw - 1) * Math.min(1, a[0] * 4)), b[2] * (1 - .055 * (zw - 1) * Math.min(1, b[0] * 4)), [.50, .52, .52, .47, .42][i], i > 3 ? .034 : i ? .05 : .10); }
+    const zw = bo > .05 ? 2 : 1, nq = i => NQ[i] * (i ? nt : 1); for (let i = 0; i < 5; i++) for (let j = 0; j < zw; j++) { const p = u => [mix(NR[i][0], NR[i + 1][0], u), mix(nq(i), nq(i + 1), u), mix(NR[i][1], NR[i + 1][1], u)], a = p(j / zw), b = p((j + 1) / zw); add(i < 2 ? 2 : i < 3 ? 3 : 4, at(a[0], a[1]), at(b[0], b[1]), a[2] * (1 - .055 * (zw - 1) * Math.min(1, a[0] * 4)), b[2] * (1 - .055 * (zw - 1) * Math.min(1, b[0] * 4)), [.64, .58, .54, .48, .42][i], i > 3 ? .034 : i ? .05 : .10); }
     add(4, at(.86, .030 * nt), at(.985, .012), .078 * nt, .070 * nt, .62, .03); // Genick
     if (hg) { add(3, at(.30, .140 * nt), at(.60, .118 * nt), .052 * nt * (1 + .18 * hg), .054 * nt * (1 + .24 * hg), .74, .07); add(4, at(.60, .118 * nt), at(.92, .056 * nt), .054 * nt * (1 + .24 * hg), .046 * nt, .72, .07); } // Hengstkamm
     if (zw > 1) { const k = [[.22, .150, .056], [.38, .134, .055], [.54, .112, .053], [.70, .086, .050], [.85, .060, .046], [.98, .036, .043]]; for (let i = 0; i < 5; i++) add(i < 3 ? 3 : 4, at(k[i][0], k[i][1] * nt), at(k[i + 1][0], k[i + 1][1] * nt), k[i][2] * nt, k[i + 1][2] * nt, .70, .07); } // Kammlinie folgt dem Bogen
@@ -70,20 +71,22 @@ function horseBuilder() {
     add(5, H(.500, .022, .048), H(.560, .006, .052), hh(.031), hh(.031), 1.0, .014); // Nüstern
     add(5, H(.560, -.006, .014), H(.592, -.038, .014), hh(.048), hh(.040), 1.0, .018); // Oberlippe
     add(5, H(.490, -.104), H(.560, -.102), hh(.033), hh(.030), 1.25, .012); // Unterlippe und Kinn
+    /* Huf: Zehenwand und Trachten laufen parallel, vorn gut 50, hinten gut 55 Grad, und die Fessel steht in derselben Richtung. Vorn breiter und runder als hinten.
+       Der Fesselkopf steht so weit hinter dem Huf, dass ein Lot durch ihn knapp hinter den Ballen auf den Boden trifft. x ist die Mitte der Sohle, tn der Tangens des Winkels */
+    const huf = (B, x, tn, zs) => { const r = hr * tn / Math.hypot(1, tn), u = .05, w = .15 * r; add(B(4), [x - hy / tn, hy, zl], [x + u / tn, -u, zl], r - w, r + w * u / hy, zs, .008); }, TV = 1.31, TH = 1.46;
     // Vorderbein
     const zl = mix(.150, .195, bk) * mix(1, .72, f), stufe = (y, o, u) => { const v = cl((o - y) / (o - u)); return v * v * (3 - 2 * v); }, /* Lot: Vom Ellbogen bis zum Fesselkopf steht das Vorderbein senkrecht, ebenso das Röhrbein hinten */
-      g = (x, y) => [X(.47) + (x - .47) * mix(1, .85, f) - .034 * stufe(y, .97, .50), G(y), zl];
-    add(F(0), [X(.36), Y(1.43), .115 * wd], [X(.58), Y(1.17), .135 * wd], .105 * br, .118 * br, .58, .035);
-    add(F(0), [X(.39), Y(1.20), .150 * wd], [g(.430, .97)[0], G(.97), zl], .134 * br, .094 * mix(lt, br, .5), .60, .058);
-    add(F(1), g(.436, .955), g(.462, .74), .090 * lt, .068 * lt, .82, .06);
-    add(F(1), g(.462, .74), g(.470, .55), .070 * lt, .048 * lt, .84, .03);
+      g = (x, y) => [X(.47) + .082 * (1 - f * .5) + (x - .47) * mix(1, .85, f) - .054 * stufe(y, .97, .50), G(y), zl];
+    add(F(0), [X(.36), Y(1.43), .115 * wd], [X(.565), Y(1.17), .150 * wd], .105 * br, .118 * br, .58, .035);
+    add(F(0), [X(.415), Y(1.20), .150 * wd], [g(.452, .97)[0], G(.97), zl], .134 * br, .098 * mix(lt, br, .5), .60, .058);
+    add(F(1), g(.462, .955), g(.474, .74), .094 * lt, .070 * lt, .82, .06); // Unterarm: vorn kräftig, das Bein steht von der Seite gesehen im Lot
+    add(F(1), g(.474, .74), g(.472, .55), .070 * lt, .048 * lt, .84, .03);
     add(F(1), g(.478, .540), g(.480, .497), .052 * lt, .054 * lt, .94, .020);
     add(F(2), g(.480, .497), g(.476, .455), .054 * lt, .045 * lt, .94, .020);
     add(F(2), g(.472, .45), g(.463, .215), .0355 * lt, .0345 * lt, .90, .020);
     add(F(2), g(.439, .47), g(.430, .215), .0205 * lt, .0225 * lt, .78, .014);
     add(F(3), g(.452, .200), g(.450, .178), .049 * lt, .049 * lt, .94, .020);
-    add(F(3), g(.456, .175), g(.500, .098), .040 * lt, mix(.040 * lt, hr * .74, .6), .98, .02);
-    { const x = g(.510, 0)[0]; add(F(4), [x - .006, hy, zl], [x + .012, 0, zl], hr * .76, hr, 1, .010); } // Zehenwand gut 50 Grad, vorn rund, hinten schmaler
+    const hvx = g(.454, .19)[0] + .103 * L * mix(1, .84, f); add(F(3), g(.456, .180), [hvx - hy / TV - .004, hy + .012, zl], .041 * lt, mix(.037 * lt, hr * .68, .55), 1, .022); huf(F, hvx, TV, 1.20);
     // Hinterbein
     const h = (x, y) => [X(-.60) + (x + .60) * mix(1, .85, f) - .030 * stufe(y, .66, .20), G(y), zl];
     const sf = .66 + .24 * cl((bk - .3) / .6) * (1 - f);
@@ -98,8 +101,7 @@ function horseBuilder() {
     add(H_(2), h(-.697, .555), h(-.676, .215), .0395 * lt, .0350 * lt, .84, .018);
     add(H_(2), h(-.731, .56), h(-.705, .215), .0215 * lt, .0225 * lt, .76, .015);
     add(H_(3), h(-.674, .200), h(-.670, .178), .051 * lt, .051 * lt, .94, .020);
-    add(H_(3), h(-.664, .175), h(-.622, .098), .042 * lt, mix(.041 * lt, hr * .72, .6), .98, .02);
-    { const x = h(-.612, 0)[0]; add(H_(4), [x - .006, hy, zl], [x + .012, 0, zl], hr * .74, hr * .96, .92, .010); }
+    const hhx = h(-.672, .19)[0] + .094 * L * mix(1, .84, f); add(H_(3), h(-.666, .180), [hhx - hy / TH - .004, hy + .012, zl], .043 * lt, mix(.038 * lt, hr * .68, .55), 1, .022); huf(H_, hhx, TH, 1.08);
     /* Muskellinien: weiche Rillen auf der Oberfläche. [Anfang, Ende, halbe Breite, Tiefe], Lage nach Fotos stehender Pferde.
        Bei Fohlen kaum zu sehen, bei Sportpferden deutlicher als bei runden Kaltblütern und Ponys. */
     const mk = (1 - .85 * f) * mix(1.75, 1.10, bk), zs = .24 * wd, R = [], ri = (ax, ay, bx, by, w, t) => R.push([[X(ax), Y(ay), zs], [X(bx), Y(by), zs], w, t * mk]);
@@ -116,14 +118,14 @@ function horseBuilder() {
     const fb = cl((s.feather - .30) / .7) * (1 - f); if (fb > 0) for (const [B, q] of [[F, g], [H_, h]]) { const x = B === F ? .452 : -.676, v = B === F ? .036 : .040; add(B(2), q(x - .008, .20 + .16 * fb), q(x + .004, .135), (v + .008 * fb) * lt, (v + .030 * fb) * lt, .96, .05); add(B(3), q(x + .004, .135), q(x + .022, .052), (v + .030 * fb) * lt, (v + .046 * fb) * lt, 1, .04); }
     const p2 = a => [a[0], a[1]], J = {
       root: [0, cy], pelvis: [X(-.40), Y(1.33)], neck: [p2(at(0, 0)), p2(at(.24, 0)), p2(at(.49, 0)), p2(at(.75, 0))], head: p2(H(.01, -.01)), dock,
-      F: [[X(.41), Y(1.45)], [g(.403, .97)[0], G(.935)], p2(g(.475, .49)), p2(g(.454, .19)), [g(.510, 0)[0], .080]],
-      H: [[X(-.54), Y(1.28)], p2(h(-.425, .97)), p2(h(-.706, .605)), p2(h(-.668, .19)), [h(-.612, 0)[0], .080]]
+      F: [[X(.440), Y(1.45)], [g(.403, .97)[0], G(.935)], p2(g(.475, .49)), p2(g(.454, .19)), [hvx, .080]],
+      H: [[X(-.54), Y(1.28)], p2(h(-.425, .97)), p2(h(-.706, .605)), p2(h(-.668, .19)), [hhx, .080]]
     };
     const kc = H(.20, -.20), kd = at(.90, 0), kl = Math.hypot(kd[0] - kc[0], kd[1] - kc[1]); // Richtung, in die sich die Kehle einzieht
     let top = cy + .37 * br;
     /* Stellen zum Berühren (putzplatz.js): [Knochen, x, y, seitlich]; ohne seitlich liegt der Punkt auf der Oberfläche der sichtbaren Seite */
     const kz = (t, q, z) => { const p = H(t, q); return [5, p[0], p[1], z * hs]; }, zo = { stirn: kz(.20, .085, .035), ohren: kz(.015, .075, .055), ganasche: kz(.19, -.09, .085), nase: kz(.52, 0, .055), maehne: [3, ...p2(at(.55, .16))], hals: [31, ...p2(at(.42, -.02))], widerrist: [0, X(.24), Y(1.60)], schulter: [0, X(.40), Y(1.30)], brust: [0, X(.52), Y(1.10)], ruecken: [0, X(-.10), Y(1.55)], bauch: [0, X(-.02), Y(1.02)], flanke: [1, X(-.25), Y(1.18)], kruppe: [1, X(-.46), Y(1.56)], schweif: [1, dock[0] + .05, dock[1]], keule: [1, X(-.58), Y(1.14)], vorarm: [6, g(.455, .80)[0], G(.80)] };
-    return { zo, huf: [hy, g(.510, 0)[0] + .004, h(-.612, 0)[0] + .004, hr], P, R, J, hd, hf, hs, hl, P0, N0, zl, L, elbow: G(.90), top, lt, nt, br, wd, loft, hj, brust: [X(.20), Y(1.49), X(.585), Y(1.13)], kehl: [(kd[0] - kc[0]) / kl * .085 * hs, (kd[1] - kc[1]) / kl * .085 * hs], muz: p2(H(.628, -.060)), bit: p2(H(.470, -.066)), seat: [X(.06), Y(1.465)], half: .31 * br * .88 * wd, foal: f, na, nl, at, H, G, X, Y };
+    return { zo, huf: [hy, hvx - .5 * hy / TV, hhx - .5 * hy / TH, hr], P, R, J, hd, hf, hs, hl, P0, N0, zl, L, elbow: G(.90), top, lt, nt, br, wd, loft, hj, brust: [X(.20), Y(1.49), X(.585), Y(1.13)], kehl: [(kd[0] - kc[0]) / kl * .085 * hs, (kd[1] - kc[1]) / kl * .085 * hs], muz: p2(H(.628, -.060)), bit: p2(H(.470, -.066)), seat: [X(.06), Y(1.465)], half: .31 * br * .88 * wd, foal: f, na, nl, at, H, G, X, Y };
   }
 
   function build(s, c = .025) {
@@ -140,7 +142,7 @@ function horseBuilder() {
       return y < .001 && d < .001 - y ? .001 - y : d; };
     { // Rumpfbreite als Raster und Umfang des Halsansatzes: Danach liegen Sattel und Geschirr genau auf der Haut
       const wz = (x, y) => { let a = 0, b = .6; if (field(x, y, 0) > 0) return 0; for (let i = 0; i < 9; i++) { const m = (a + b) / 2; field(x, y, m) < 0 ? a = m : b = m; } return a; }, S = K.skin = { x: K.X(-.62), dx: .05, nx: 27, y: K.Y(.80), dy: .035, ny: 29, z: [] }; for (let j = 0; j < S.ny; j++) for (let i = 0; i < S.nx; i++) S.z.push(+wz(S.x + i * S.dx, S.y + j * S.dy).toFixed(4));
-      const c = K.at(.20, 0), a = .50, ux = -Math.sin(a), uy = Math.cos(a), go = q => { let d = .05; while (d < .6 && field(c[0] + ux * d * q, c[1] + uy * d * q, 0) < 0) d += .006; return d; }, hi = go(1), lo = go(-1); let w = 0; for (let k = -4; k <= 4; k++) { const d = (hi - lo) / 2 + k * (hi + lo) / 10; w = Math.max(w, wz(c[0] + ux * d, c[1] + uy * d)); } K.kumt = { x: c[0] + ux * (hi - lo) / 2, y: c[1] + uy * (hi - lo) / 2, a, r: (hi + lo) / 2, w }; }
+      const c = K.at(.13, -.01), a = .36, ux = -Math.sin(a), uy = Math.cos(a), go = q => { let d = .05; while (d < .6 && field(c[0] + ux * d * q, c[1] + uy * d * q, 0) < 0) d += .006; return d; }, hi = go(1), lo = go(-1); let w = 0; for (let k = -4; k <= 4; k++) { const d = (hi - lo) / 2 + k * (hi + lo) / 10; w = Math.max(w, wz(c[0] + ux * d, c[1] + uy * d)); } K.kumt = { x: c[0] + ux * (hi - lo) / 2, y: c[1] + uy * (hi - lo) / 2, a, r: (hi + lo) / 2, w }; }
     let x0 = 9, x1 = -9, y1 = 0, z1 = 0;
     for (const p of P) for (const [q, r] of [[p.a, p.ra], [p.b, p.rb]]) { x0 = Math.min(x0, q[0] - r); x1 = Math.max(x1, q[0] + r); y1 = Math.max(y1, q[1] + r); z1 = Math.max(z1, q[2] + r * p.zs); }
     x0 -= .08; x1 += .08; y1 += .08; z1 += .08; const y0 = -.05, nx = Math.ceil((x1 - x0) / c), ny = Math.ceil((y1 - y0) / c), hz = Math.ceil(z1 / c), nz = hz * 2 + 1, Fd = new Float32Array(nx * ny * nz), I = (i, j, k) => i + nx * (j + ny * k), B = 4, lim = c * B * .87 * 1.9;
@@ -171,6 +173,7 @@ function horseBuilder() {
       let sx = 0, sy = 0, sz = 0, cnt = 0; for (let e = 0; e < 12; e++) { const a = ea[e], b = eb[e]; if ((g8[a] < 0) === (g8[b] < 0)) continue; const t = g8[a] / (g8[a] - g8[b]); sx += mix(a & 1, b & 1, t); sy += mix(a >> 1 & 1, b >> 1 & 1, t); sz += mix(a >> 2, b >> 2, t); cnt++; }
       let x = x0 + (i + sx / cnt) * c, y = y0 + (j + sy / cnt) * c, z = (k - hz + sz / cnt) * c; const e = .010;
       const a = field(x + e, y - e, z - e), b = field(x - e, y - e, z + e), d = field(x - e, y + e, z - e), f = field(x + e, y + e, z + e); let gx = a - b - d + f, gy = -a - b + d + f, gz = -a + b - d + f; const gl = Math.hypot(gx, gy, gz) || 1; gx /= gl; gy /= gl; gz /= gl;
+      if (y < .013) { const Y = .006, q = field(x, Y, z), u = field(x + e, Y, z) - field(x - e, Y, z), w = field(x, Y, z + e) - field(x, Y, z - e), l = Math.hypot(u, w); y = .002; if (l > 1e-5 && Math.abs(q) < c * .9) { x -= u / l * q; z -= w / l * q; gx = u / l; gy = 0; gz = w / l; } } // Tragrand: Die Hufwand endet sauber am Boden
       if (y > .004) { const q = cl(field(x, y, z), -.4 * c, .4 * c); x -= gx * q; y -= gy * q; z -= gz * q; } // Punkt genau auf die Oberfläche ziehen
       const ao = cl(.5 * cl(field(x + gx * .05, y + gy * .05, z + gz * .05) / .05) + .5 * cl(field(x + gx * .16, y + gy * .16, z + gz * .16) / .16)) + (y > K.elbow * .5 ? wolb(x, y, z, gx, gy, gz) : 0); // Verschattung in Falten, dazu Muskelwölbung
       const skin = near(x, y, z); let hw = 0; skin[0].forEach((b, q) => { if (b === 5) hw += skin[1][q]; }); const cr = hairy(x, y, z); vmap[I(i, j, k)] = push([x, y, z], [gx, gy, gz], 0, cr, skin, coat(x, y, hw), ao);
@@ -183,7 +186,7 @@ function horseBuilder() {
 
     const coarse = idx.slice(), nb = pos.length / 3; { const fine = new Uint8Array(nb), Mid = new Map(), out = [], hot = i => { const y = pos[i * 3 + 1]; return aC[i * 4 + 3] > .35 || y < K.elbow * .98; }; for (let i = 0; i < nb; i++) fine[i] = hot(i) ? 1 : 0;
       const mid = (a, b) => { const k = a < b ? a * 1e6 + b : b * 1e6 + a; let m = Mid.get(k); if (m !== undefined) return m; let x = (pos[a * 3] + pos[b * 3]) / 2, y = (pos[a * 3 + 1] + pos[b * 3 + 1]) / 2, z = (pos[a * 3 + 2] + pos[b * 3 + 2]) / 2; let g = [nor[a * 3] + nor[b * 3], nor[a * 3 + 1] + nor[b * 3 + 1], nor[a * 3 + 2] + nor[b * 3 + 2]]; { const l = Math.hypot(...g) || 1; g = [g[0] / l, g[1] / l, g[2] / l]; } if (y > .004) { const q = cl(field(x, y, z), -.5 * c, .5 * c); x -= g[0] * q; y -= g[1] * q; z -= g[2] * q; }
-        if (aC[a * 4 + 3] > .35) { const e = .006, A = field(x + e, y - e, z - e), B = field(x - e, y - e, z + e), D = field(x - e, y + e, z - e), F = field(x + e, y + e, z + e), gx = A - B - D + F, gy = -A - B + D + F, gz = -A + B - D + F, l = Math.hypot(gx, gy, gz) || 1; g = [gx / l, gy / l, gz / l]; }
+        if (y > .004 && y < .11 || aC[a * 4 + 3] > .35) { const e = .006, A = field(x + e, y - e, z - e), B = field(x - e, y - e, z + e), D = field(x - e, y + e, z - e), F = field(x + e, y + e, z + e), gx = A - B - D + F, gy = -A - B + D + F, gz = -A + B - D + F, l = Math.hypot(gx, gy, gz) || 1; g = [gx / l, gy / l, gz / l]; }
         const ao = (aP[a * 3 + 2] + aP[b * 3 + 2]) / 2, wt = new Map(); for (const v of [a, b]) for (let q = 0; q < 4; q++) { const w = sw[v * 4 + q] / 2; if (w > 0) wt.set(si[v * 4 + q], (wt.get(si[v * 4 + q]) || 0) + w); } const ws = [...wt].sort((p, q) => q[1] - p[1]).slice(0, 4), wn = ws.reduce((t, q) => t + q[1], 0) || 1; while (ws.length < 4) ws.push([0, 0]); const skin = [ws.map(q => q[0]), ws.map(q => q[1] / wn)], hw = (aC[a * 4 + 3] + aC[b * 4 + 3]) / 2; m = push([x, y, z], g, 0, (aP[a * 3 + 1] + aP[b * 3 + 1]) / 2, skin, coat(x, y, hw), ao); Mid.set(k, m); return m; };
       for (let i = 0; i < idx.length; i += 3) { const [a, b, d] = [idx[i], idx[i + 1], idx[i + 2]], E = [[a, b], [b, d], [d, a]].map(([p, q]) => fine[p] && fine[q] ? mid(p, q) : -1), n = E.filter(e => e >= 0).length; if (!n) out.push(a, b, d); else if (n === 3) out.push(a, E[0], E[2], E[0], b, E[1], E[2], E[1], d, E[0], E[1], E[2]); else if (n === 1) { const q = E.findIndex(e => e >= 0), T = [a, b, d], u = T[q], v = T[(q + 1) % 3], w = T[(q + 2) % 3]; out.push(u, E[q], w, E[q], v, w); } else { const q = E.findIndex(e => e < 0), T = [a, b, d], u = T[q], v = T[(q + 1) % 3], w = T[(q + 2) % 3], m1 = E[(q + 1) % 3], m2 = E[(q + 2) % 3]; out.push(w, m2, m1, m2, u, v, m2, v, m1); } }
       idx.length = 0; for (const v of out) idx.push(v); }
@@ -247,7 +250,8 @@ const Horse3D = (() => {
   const keyOf = s => JSON.stringify(s), has = s => cache.has(keyOf(s));
   function prepare(shape, cb) { const k = keyOf(shape); if (cache.has(k)) return cb?.(); const q = wait.get(k); if (q) { if (cb) q.cb.push(cb); return; } if (!tried) start(); wait.set(k, { s: shape, cb: cb ? [cb] : [] }); if (worker) worker.postMessage({ k, s: shape, c: O.cell }); else setTimeout(() => wait.has(k) && store(k, local.build(shape, O.cell)), 0); }
 
-  const FUR = `uniform vec3 uBase,uPt,uMane,uSkin,uEye,uHal,uBri;uniform vec4 uSock,uFace,uG1,uG2,uG3,uG4,uBein,uHaube,uBrust,uBrL;uniform float uSeed,uBlink,uTack,uWetP,uApf,uHuf,uZaum,uZwei;uniform vec4 uHu;`;
+  const FUR = `float rm(vec2 p,vec2 a,vec2 b){ vec2 d=b-a; return length(p-a-d*clamp(dot(p-a,d)/dot(d,d),0.,1.)); }
+uniform vec3 uBase,uPt,uMane,uSkin,uEye,uHal,uBri;uniform vec4 uSock,uFace,uG1,uG2,uG3,uG4,uBein,uHaube,uBrust,uBrL;uniform float uSeed,uBlink,uTack,uWetP,uApf,uHuf,uZaum,uZwei;uniform vec4 uHu;`;
   // uG1: points, mealy, dun, dapple | uG2: roan, tobi, leopard, blanket | uG3: sheen, curly, -, fleck
   const FURMAIN = `
    float part=vP.x,wo=part<.5?clamp((vP.z-.86)*2.2,-1.,1.):0.; ao=min(vP.z,1.); vec3 q=vR+uSeed*3.7; float lt=vC.x, ht=vC.y, hw=vC.w;
@@ -297,10 +301,19 @@ const Horse3D = (() => {
        float jl=smoothstep(.096,.104,jr)*(.62*smoothstep(.113,.105,jr)+.38*smoothstep(.140,.108,jr)); c*=1.-.40*ja*jl; ao*=1.-.45*ja*jl; c*=1.+.10*ja*smoothstep(.066,.088,jr)*smoothstep(.101,.092,jr); }
      float ml=smoothstep(.0045,.001,abs(vC.z+.058-(ht-.9)*.06))*smoothstep(.80,.87,ht)*step(.5,hw); c=mix(c,c*.50,ml);
      float eyeR=length(vec2((ht-.331)*.62,vC.z-.038)); c=mix(c,mix(c*.66,uSkin,.22),smoothstep(.050,.028,eyeR)*mix(1.,.55,dot(c,vec3(.33)))*step(.5,hw)*step(.02,abs(vR.z)));
-     float hz=uHu.x*(1.+.20*clamp((vR.x-(vR.x>-.05?uHu.y:uHu.z))/uHu.w,-1.,1.)); if(vR.y<hz+nz*.004){ c=mix(vec3(.25,.22,.22),vec3(.80,.70,.58),max(step(.02,legI),smoothstep(.42,.58,uSkin.g))); c*=1.-.12*smoothstep(.3,.8,sin(vR.y*300.)); }
+     float hz=uHu.x*(1.+.34*clamp((vR.x-(vR.x>-.05?uHu.y:uHu.z))/uHu.w,-1.,1.)); if(vR.y<hz+nz*.004){ c=mix(vec3(.27,.245,.24),vec3(.80,.71,.60),max(step(.02,legI),smoothstep(.42,.58,uSkin.g))); c*=.97+.06*vn(vec3(vR.x*160.,vR.y*16.,vR.z*160.)); c*=1.-.045*smoothstep(.2,.9,sin(vR.y/hz*22.)); }
      else if(vR.y<hz+.010) c*=.86;
-     if(uTack>.1&&uTack<.5&&hw>.45){ float nb=step(abs(ht-.60+vC.z*.10),.026),cr=step(abs(ht-.075+vC.z*.55),.024)*step(-.16,vC.z),ck=step(abs(vC.z+.030+(ht-.60)*.10),.014)*step(.12,ht)*step(ht,.61),th=step(abs(ht-.30-(vC.z+.10)*.8),.020)*step(vC.z,-.045); float hl=max(max(nb,cr),max(ck,th)); if(hl>.5){ c=uHal*(.86+.24*vn(vR*vec3(150.,150.,150.))); float ri=length(vec2((ht-.60)*.62,vC.z+.030)); if(ri<.020) c=vec3(.78,.66,.40); } }
-     if(uTack>.5&&hw>.45){ float gl=step(1.5,uZaum),ka=step(.5,uZaum)*(1.-gl),nb=step(abs(ht-mix(.62,.68,gl)),mix(.022,.030,gl)),bb=step(abs(ht-.10+vC.z*.4),.020)*step(-.04,vC.z),ck=step(abs(vC.z+.010+(ht-.62)*.06),.010)*step(.08,ht)*step(ht,mix(.86,.68,gl)),k2=ka*step(abs(vC.z+.034+(ht-.62)*.05),.007)*step(.16,ht)*step(ht,.90); if(max(max(nb,k2),max(bb,ck))>.5) c=uBri; if(ka>.5&&length(vec2((ht-.88)*.55,vC.z+.050))<.014) c=vec3(.74,.76,.80); }
+     /* Halfter und Trense in Metern am Kopf: k.x vom Genick zum Maul, k.y vom Kiefer zur Stirn. Das Auge liegt um (.20, .03).
+        Das Backenstück läuft gut drei Finger hinter dem Augenwinkel, das Genickstück hinter den Ohren, der Kehlriemen hinter der Ganasche, der Nasenriemen unter der Jochbeinleiste */
+     if(uTack>.1&&hw>.12){ vec2 k=vec2(ht*.62,vC.z); vec2 T=vec2(.072,-.048); float bri=step(.5,uTack),gl=step(1.5,uZaum)*bri,ka=step(.5,uZaum)*bri*(1.-gl),kopf=step(.45,hw);
+       float e=min(rm(k,T,vec2(-.020,.088)),rm(k,T,vec2(.122,-.215)))-mix(.0125,.0075,bri); // Genickstück und Kehlriemen
+       vec2 M=bri>.5&&gl<.5?vec2(.468,-.062):vec2(mix(.405,.425,gl),-.044); e=min(e,rm(k,M,T)-mix(.0125,.0085,bri)); // Backenstück
+       if(ka>.5) e=min(e,rm(k,vec2(.475,-.084),T-vec2(-.03,.014))-.0055);
+       e=min(e,max(abs(k.x-(bri>.5?mix(.385,.425,gl):.405)+(k.y+.044)*.10)-mix(.0145,mix(.0105,.0165,gl),bri),.45-hw)); // Nasenriemen
+       if(bri>.5) e=min(e,max(abs(k.x-.090+k.y*.14)-.0095,max(-.050-k.y,.45-hw))); // Stirnriemen
+       if(e<0.){ c=mix(uHal*(.90+.18*vn(vR*vec3(150.,150.,150.))),uBri*(.94+.12*vn(vR*90.)),bri); c*=mix(.70,1.,smoothstep(0.,-.0035,e)); }
+       else if(e<.006) c*=mix(.70,1.,e/.006);
+       float ri=length(k-(bri>.5?vec2(.480,-.064):M)); if(gl<.5&&(bri<.5||ka>.5)&&kopf>.5&&ri<mix(.0185,.0125,bri)) c=ri<mix(.0095,.006,bri)?c*.8:mix(vec3(.80,.67,.38),vec3(.76,.78,.82),bri); }
      // Bandagen und Gamaschen liegen am Röhrbein, Glocken am Kronrand, Hufschuhe am Huf
      if(uBein.w>.5&&hw<.1&&lt<.62){ float lo=uBein.w>1.5?.19:.225,hi=vR.x>0.?.505:.585,u=(lt-lo)/(hi-lo); if(u>0.&&u<1.){ c=uBein.rgb*(.88+.22*vn(vR*vec3(130.,60.,130.))); if(uBein.w>1.5){ float r=fract(u*7.+vR.x*5.*sign(vR.z)); c*=1.-.30*smoothstep(.84,.97,r); if(u<.055||u>.945) c=vec3(.96,.95,.91); } else { c*=1.-.42*smoothstep(.36,.42,abs(fract(u*3.)-.5)); c*=.88+.20*step(.02,abs(vR.z)); } }
        if(uBein.w<1.5&&vR.y>.066&&vR.y<.118) c=uBein.rgb*(.62+.34*smoothstep(.068,.11,vR.y)); }
@@ -340,7 +353,7 @@ const Horse3D = (() => {
     const mesh = new THREE.SkinnedMesh(e.lo, mat), grp = new THREE.Group(), inner = new THREE.Group(); mesh.frustumCulled = false; inner.add(root, mesh); grp.add(inner); inner.updateMatrixWorld(true); const sk = new THREE.Skeleton(bones); mesh.bind(sk);
     const sc = look.h / K.top, h = { curl: look.shape.curl, obj: grp, inner, bones, mesh, mat, K, key, scale: sc, U, flow, kehl, lippe, sk };
     if (shadowMat) shadow(h, shadowMat);
-    inner.scale.setScalar(sc); initPose(h);
+    inner.scale.setScalar(sc); h.gw = look.gw || [0, 0, 0, 0, 0]; initPose(h);
     h.fine = on => { const g = on ? e.g : e.lo; if (mesh.geometry !== g) mesh.geometry = g; }; // Feines Netz nur aus der Nähe
     h.dispose = () => { mat.dispose(); h.sh?.dispose(); sk.dispose(); e.n--; grp.removeFromParent(); }; return h;
   }
@@ -353,12 +366,13 @@ const Horse3D = (() => {
     trot: { td: [1.0, .50, .50, 0], b: .42, T: v => cl(.80 - .028 * v, .60, .80), lift: [.17, .13], kn: 1.35, sink: .34 },
     canter: { td: [.48, .27, .27, 0], b: .31, T: () => .61, lift: [.21, .19], kn: 1.45, sink: .40 },
     gallop: { td: [.52, .38, .13, 0], b: .195, T: () => .50, lift: [.27, .25], kn: 1.6, sink: .44 },
-    toelt: { td: [.75, .25, .50, 0], b: .46, T: v => cl(.74 - .035 * v, .50, .66), lift: [.235, .12], kn: 1.5, sink: .24 } // Viertakt wie im Schritt, aber ohne Schwebephase und mit hoher Vorhand: Der Rücken bleibt ruhig
+    toelt: { td: [.75, .25, .50, 0], b: .46, T: v => cl(.74 - .035 * v, .50, .66), lift: [.235, .12], kn: 1.5, sink: .24 }, // Viertakt wie im Schritt, aber ohne Schwebephase und mit hoher Vorhand: Der Rücken bleibt ruhig
+    pass: { td: [.545, .045, .50, 0], b: .235, T: v => cl(.60 - .012 * v, .44, .54), lift: [.20, .15], kn: 1.25, sink: .40 } // Rennpass: Das Beinpaar einer Seite schwingt gemeinsam, der Hinterhuf fußt einen Hauch früher, dazwischen fliegt das Pferd
   };
   const GN = Object.keys(GAIT), ang = v => Math.atan2(v[1], v[0]), sub = (a, b) => [a[0] - b[0], a[1] - b[1]], len = v => Math.hypot(v[0], v[1]), rotv = (v, a) => { const c = C(a), s = S(a); return [v[0] * c - v[1] * s, v[0] * s + v[1] * c]; };
   function initPose(h) {
     const J = h.K.J, seg = L => { const v = [0, 1, 2, 3].map(i => sub(L[i + 1], L[i])); return { p0: L[0], v, a: v.map(ang), l: v.map(len), co: L[4] }; };
-    h.F = seg(J.F); h.H = seg(J.H); h.ph = Math.random(); h.t = Math.random() * 60; h.gait = 'idle'; h.g = { walk: 0, trot: 0, canter: 0, gallop: 0, toelt: 0, graze: 0 }; h.mv = 0; h.act = 0; h.rear = 0; h.relax = .4; h.tail = { z: 0, vz: 0, x: 0, vx: 0 }; h.v0 = 0; h.yaw = 0; h.err = { slide: 0, miss: 0 };
+    h.F = seg(J.F); h.H = seg(J.H); h.ph = Math.random(); h.t = Math.random() * 60; h.gait = 'idle'; h.g = { walk: 0, trot: 0, canter: 0, gallop: 0, toelt: 0, pass: 0, graze: 0 }; h.mv = 0; h.act = 0; h.rear = 0; h.relax = .4; h.tail = { z: 0, vz: 0, x: 0, vx: 0 }; h.v0 = 0; h.yaw = 0; h.err = { slide: 0, miss: 0 };
     const r = () => (Math.random() - .5) * .07; h.ft = [0, 1, 2, 3].map(i => ({ on: true, x: r(), z: 0, y: 0, u: 0, fx: 0, fz: 0, st: r() + (i > 1 ? .01 : 0), th: 0, tp: 0, k: 0, ld: 0 }));
     grazeFit(h);
   }
@@ -416,14 +430,16 @@ const Horse3D = (() => {
     { const n = cl(vm * w * .055, -.10, .10) * (jt === null ? 1 : 0), k = Math.min(1, dt * 4); h.neig = (h.neig || 0) + (n - (h.neig || 0)) * k; h.bieg = (h.bieg || 0) + (cl(w * .085, -.075, .075) - (h.bieg || 0)) * k; h.senk = (h.senk || 0) + ((opt.senk || 0) - (h.senk || 0)) * Math.min(1, dt * 2.6); h.inner.rotation.x = -h.neig; } // In der Kurve neigt sich das Pferd nach innen, die Hinterhand folgt dem Bogen
     h.lz ??= tausch; h.lz += cl(tausch - h.lz, -dt * 4, dt * 4); // Der Galoppwechsel braucht einen Sprung, die Beine tauschen dabei weich
     const P = { td: [0, 0, 0, 0], b: 0, T: 0, l0: 0, l1: 0, kn: 0, sink: 0 }; GN.forEach((n, i) => { const q = GAIT[n], a = ws[i]; if (!a) return; for (let k = 0; k < 4; k++) P.td[k] += (i > 1 && i < 4 ? mix(q.td[k], q.td[k ^ 1], h.lz) : q.td[k]) * a; P.b += q.b * a; P.T += q.T(spd) * a; P.l0 += q.lift[0] * a; P.l1 += q.lift[1] * a; P.kn += q.kn * a; P.sink += q.sink * a; });
-    const boost = 1 + h.act * (h.rear ? 0 : .9); P.T = opt.T || Math.min(P.T * (1 + h.act * .10), 1.12 * (1 - .30 * K.foal) / (Math.max(.05, spd) * P.b)); if (opt.ph !== undefined) h.ph = opt.ph; else if (moving) h.ph = (h.ph + dt / P.T) % 1; const ph = h.ph, stride = vm * P.T;
+    /* Gangbild der Rasse (gangwerk.js): Aktion hebt Knie und Sprunggelenk, Schwebe verkürzt die Stützphase und lässt den Rumpf federn, Raumgriff macht lange ruhige Tritte daraus, Aufrichtung hebt Hals und Vorhand */
+    const [gA, gH, gS, gR, gV, gQ = 0, gT = 0, gL = 0] = h.gw, gF = 1 - ws[3] * .7; P.l0 *= 1 + (gA > 0 ? .70 : .58) * gA * gF; P.l1 *= 1 + .62 * gH * gF; P.kn *= 1 + .40 * gA * gF; P.b -= (.065 * ws[1] + .02 * ws[2]) * gS; P.T *= 1 + (gR > 0 ? .15 : .24) * gR; if (gL && ws[4]) { P.td[0] += .22 * gL * ws[4]; P.td[1] += .22 * gL * ws[4]; }
+    const boost = 1 + h.act * (h.rear ? 0 : .9); P.l0 = Math.min(P.l0, .42 / boost); P.l1 = Math.min(P.l1, .34 / boost); P.T = opt.T || Math.min(P.T * (1 + h.act * .10), 1.12 * (1 - .30 * K.foal) / (Math.max(.05, spd) * P.b)); if (opt.ph !== undefined) h.ph = opt.ph; else if (moving) h.ph = (h.ph + dt / P.T) % 1; const ph = h.ph, stride = vm * P.T;
     if (O.onStep && dt) { if (jt !== null && jt > -.64 && jt < .74) { if (h.jt0 !== undefined) for (const [q, s] of [[.43, 1.3], [.49, 1.15], [.64, 1], [.69, .9]]) if (h.jt0 < q && jt >= q) O.onStep(h, s, spd); h.jt0 = jt; } else { h.jt0 = undefined; if (moving && mv > .35 && h.ph0 !== undefined) for (let k = 0; k < 4; k++) if ((ph - P.td[k] + 2) % 1 < (h.ph0 - P.td[k] + 2) % 1 - .5) O.onStep(h, k < 2 ? 1 : .88, spd); } h.ph0 = ph; }
 
     // Rumpf
-    const [ww, wt, wc, wg, wo] = ws, c1 = x => C(TAU * (ph - x)), c2 = x => C(2 * TAU * (ph - x)); let y = 0, pitch = 0, pel = 0, n1 = 0, n2 = 0, n3 = 0, hp = 0, roll = 0, dx = 0;
-    y += mv * (ww * (-.010 - .008 * c2(.06)) + wt * (-.026 - .030 * boost * c2(.21)) + wc * (-.036 + .040 * c1(.92)) + wg * (-.075 + .030 * c1(.88)));
-    pitch += mv * (wc * .070 * c1(.04) + wg * .040 * c1(.02) + wt * .008 * c2(.1)); pel += mv * (wc * .10 * c1(.98) + wg * .16 * c1(.96) + ww * .02 * c2(.0)); roll += mv * (ww * .018 + wt * .010) * S(TAU * ph);
-    n1 += mv * (ww * (-.13 + .062 * c2(.30)) + wo * (.16 + .018 * c2(.30)) + wt * -.03 + wc * (-.13 + .055 * c1(.06)) + wg * (-.40 + .06 * c1(.05))); hp += mv * (ww * (.06 - .03 * c2(.30)) + wt * -.04 + wc * .05 + wg * .24);
+    const [ww, wt, wc, wg, wo, wp] = ws, c1 = x => C(TAU * (ph - x)), c2 = x => C(2 * TAU * (ph - x)); let y = 0, pitch = 0, pel = 0, n1 = 0, n2 = 0, n3 = 0, hp = 0, roll = 0, dx = 0;
+    y += mv * (ww * (-.010 - .008 * c2(.06)) + wt * (-.026 - .030 * boost * (1 + .85 * gS) * c2(.21)) + wc * (-.036 + .040 * (1 + .45 * gV + .30 * gS) * c1(.92)) + wg * (-.075 + .030 * c1(.88)) + wp * (-.060 - .016 * c2(.13)));
+    pitch += mv * (wc * .070 * (1 + .40 * gV) * c1(.04) + (wt + wc + wo) * .028 * Math.max(0, gV) + wg * .040 * c1(.02) + wt * .008 * c2(.1)); pel += mv * (wc * .10 * c1(.98) + wg * .16 * c1(.96) + ww * .02 * c2(.0)); roll += mv * ((ww * .018 + wt * .010) * S(TAU * ph) + wp * .042 * S(TAU * (ph + .13)));
+    n1 += mv * (ww * (-.13 + .062 * c2(.30)) + wo * (.16 + .018 * c2(.30)) + wt * -.03 + wc * (-.13 + .055 * c1(.06)) + wg * (-.40 + .06 * c1(.05)) + wp * -.16); hp += mv * (ww * (.06 - .03 * c2(.30)) + wt * -.04 + wc * .05 + wg * .24 + wp * .10); { const k = mv * (1 - wg * .8) * (1 - .55 * ww); n1 += k * (gV > 0 ? .13 : .34) * gV; n2 -= k * .05 * Math.max(0, gV); hp -= k * (gV > 0 ? .17 : -.10) * gV; } // Aufrichtung und Beizäumung
     const br = S(t * 1.35), id = (1 - mv) * (1 - gz); h.relax += ((opt.square ? .02 : S(t * .083 + h.ph * 9) > .05 ? .85 : .22) - h.relax) * Math.min(1, dt * (opt.square ? 3 : .5)); const rx = h.relax * id;
     n1 += -.26 * rx + br * .006 * id + S(t * .31) * .025 * id; n2 += -.05 * rx; hp += .17 * rx + S(t * .47 + 1) * .035 * id; pitch += br * .0015 * id;
     const glance = S(t * .19) * S(t * .113 + 2) * id;
@@ -444,7 +460,7 @@ const Horse3D = (() => {
     const Rw = [J.root[0] + dx, J.root[1] + y], toW = (p, a = pitch) => { const d = rotv(sub(p, J.root), a); return [Rw[0] + d[0], Rw[1] + d[1]]; }, pw = toW(J.pelvis), out = h.out || (h.out = [{}, {}, {}, {}]); let swing = h.ft.filter(f => !f.on).length; h.err.slide = h.err.miss = 0;
     const heel = (th, r = K.huf?.[3] || .062) => [r - r * C(th) - .080 * S(th), -r * S(th) + .080 * C(th) - .080]; // Abrollen über die Zehe
     for (let i = 0; i < 4; i++) {
-      const f = h.ft[i], fore = i < 2, L = fore ? h.F : h.H, sg = i % 2 ? -1 : 1, x0 = L.co[0], cx = (fore ? -.035 : .045) * (1 - .8 * wt * mv), zo = fore ? 0 : sg * mv * (wt * .085 + wc * .07 + wg * .12 + ww * .015) * (1 + K.foal * .35), S2 = stride * P.b / 2; let p = ((ph - P.td[i]) % 1 + 1) % 1;
+      const f = h.ft[i], fore = i < 2, L = fore ? h.F : h.H, sg = i % 2 ? -1 : 1, x0 = L.co[0], cx = (fore ? -.035 : .045) * (1 - .8 * wt * mv), zo = fore ? 0 : sg * mv * (wt * .085 + wc * .07 + wg * .12 + ww * .015 + wp * .06) * (1 + K.foal * .35), S2 = stride * P.b / 2; let p = ((ph - P.td[i]) % 1 + 1) % 1;
       const stand = gz > .5 && fore ? (i ? -.13 : .17) * (1 - h.gz.pitch * 3.4) : opt.square ? 0 : f.st, vxl = (-vm - w * sg * K.zl) * dt; if (f.on) { f.x += vxl; f.z += (w * (x0 + f.x) - vq) * dt; }
       const airborne = rr > .05 && fore, S2l = cx + S2, forced = jt !== null && jt >= JP.off[i] && jt < JP.land[i];
       let X, Y, th = 0, tp = 0, kap = 0;
@@ -465,12 +481,12 @@ const Horse3D = (() => {
         const weit = Math.abs(f.x - cx) > Math.abs(S2) + .17 || Math.abs(f.z) > .26; // Beim Wechsel der Gangart kann ein Huf sein Abheben verpassen, dann hebt er jetzt ab
         if (moving) { if (f.on && (p >= P.b && p < .97 || weit)) { grab(); f.step = false; } else if (f.step) { f.fx = f.x - (f.hx = 0); f.fz = f.z; f.lth = f.th; f.ltp = f.tp; f.y0 = f.ly || 0; f.u = 0; f.step = false; } }
         else if (f.on && swing === 0 && !rr && (Math.abs(f.x - stand) > (opt.square ? .03 : .085) || Math.abs(f.z) > .04)) { grab(); f.step = true; swing++; } else if (!f.on && !f.step) { grab(); f.hx = 0; f.step = true; }
-        if (f.on) { const u = !moving ? .4 : p > .9 ? 0 : p / P.b, ld = moving ? S(Math.PI * cl(u)) * mv : 0, off = moving ? ss(cl(.52 + P.b * .45), 1, u) * mv : 0, rest = !moving && i > 1 && rx > .35 ? ss(.35, .7, rx) * (S(t * .06 + 2) > 0 === (i === 2) ? 1 : 0) : 0; f.rs = (f.rs || 0) + (rest - (f.rs || 0)) * Math.min(1, dt * 1.6);
+        if (f.on) { const u = !moving ? .4 : p > .9 ? 0 : p / P.b, ld = moving ? S(Math.PI * cl(u)) * mv : 0, off = moving ? ss(cl(.64 + P.b * .33), 1, u) * mv : 0, rest = !moving && i > 1 && rx > .35 ? ss(.35, .7, rx) * (S(t * .06 + 2) > 0 === (i === 2) ? 1 : 0) : 0; f.rs = (f.rs || 0) + (rest - (f.rs || 0)) * Math.min(1, dt * 1.6);
           th = -.62 * off - .52 * f.rs; tp = P.sink * ld - .46 * off * 1 - .30 * f.rs; const q = heel(th); X = x0 + f.x + q[0] + f.rs * .05; Y = L.co[1] + q[1]; f.th = th; f.tp = tp; f.y = q[1]; f.hx = q[0]; }
         else { const dur = (1 - P.b) * P.T, want = p >= P.b ? (p - P.b) / (1 - P.b) : 1; f.u = f.step ? Math.min(1, f.u + dt / .42) : Math.min(Math.max(want, f.u), f.u + dt / dur * (want - f.u > .12 ? 1.9 : 1.25)); const u = f.u, late = p < P.b ? vm * P.T * p : 0;
           const tx = f.step ? stand : cx + S2 - late, tz = f.step ? 0 : (vq - w * x0) * P.T * P.b / 2; f.tz = tz; const m = f.step ? 0 : -vm * dur * .5, e0 = hermite(f.fx + (f.hx || 0), m, tx, m, 1, u), gr = (1.7 * spd + 3) * dt, e = dt && f.ex !== undefined && !f.step ? cl(e0, f.ex - gr, f.ex + gr) : e0, lift = f.step ? .055 : (fore ? P.l0 : P.l1) * boost * cl(.45 + spd * .55), bell = Math.pow(S(Math.PI * Math.pow(u, fore ? .82 : .78)), 1.25);
           if (u >= 1) { f.on = true; f.step = false; }
-          X = x0 + e; f.z = mix(f.fz, tz, ss(0, 1, u)); const y0 = (f.y0 || 0) * (1 - ss(0, .45, u)); f.ex = e; Y = L.co[1] + y0 + lift * bell; if (dt && f.ey !== undefined) Y = cl(Y, f.ey - 3.4 * dt, f.ey + 3.4 * dt); f.ey = Y; // Beim Wechsel der Gangart ändert sich das Ziel mitten im Flug, der Huf folgt dann zügig statt zu springen
+          X = x0 + e; f.z = mix(f.fz, tz, ss(0, 1, u)) + (fore && gT ? sg * gT * .15 * S(Math.PI * u) ** 2 * mv : 0); const y0 = (f.y0 || 0) * (1 - ss(0, .45, u)); f.ex = e; Y = L.co[1] + y0 + lift * bell; if (dt && f.ey !== undefined) Y = cl(Y, f.ey - 3.4 * dt, f.ey + 3.4 * dt); f.ey = Y; // Beim Wechsel der Gangart ändert sich das Ziel mitten im Flug, der Huf folgt dann zügig statt zu springen
           const k = f.step || !moving ? .45 : 1; f.x = e; if (f.on) { Y = L.co[1]; }
           f.y = f.on ? 0 : f.y; th = key([[0, f.lth || 0], [.28, -1.15 * k], [.62, -.55 * k], [.86, .05], [1, 0]], u); tp = key([[0, f.ltp || 0], [.26, -.95 * k], [.60, -.45 * k], [.86, .10], [1, .04]], u); f.th = th; f.tp = tp; kap = fore ? (f.step ? .5 : P.kn * Math.min(1.35, boost) * cl(.4 + spd * .6)) * Math.pow(S(Math.PI * cl(u * 1.12)), 1.1) : 0; }
       }
@@ -488,7 +504,7 @@ const Horse3D = (() => {
     const flick = (a, o) => Math.pow(Math.max(0, S(t * a + o)), 24); b[29].rotation.set(0, -.25 * flick(.9, 1), .10 * S(t * .5) + .35 * flick(1.1, 4) - .28 * mv * (wg + wc * .3)); b[30].rotation.set(0, .25 * flick(.8, 3), .10 * S(t * .43 + 2) + .35 * flick(.7, 0) - .28 * mv * (wg + wc * .3));
     if (h.miAn) { const e = -.75 * Math.max(0, -mi.ohr) + .22 * Math.max(0, mi.ohr); for (const [B, s] of [[29, 1], [30, -1]]) { b[B].rotation.z = b[B].rotation.z * (1 - Math.min(1, Math.abs(mi.ohr) + mi.seit)) + e - .35 * mi.seit; b[B].rotation.x = s * .62 * mi.seit; b[B].rotation.y += s * -.55 * mi.seit; } h.lippe.value.z = mi.lippe * (.85 + .15 * S(t * 9)); h.schlag = mi.schweif; } else { b[29].rotation.x = b[30].rotation.x = 0; h.lippe.value.z = 0; h.schlag = 0; }
     h.U.uBlink.value = Math.max(h.miAn ? mi.lid * .62 : 0, flick(.77, 2) > .86 || flick(1.31, 5) > .92 ? 1 : 0);
-    const T = h.tail, run = mv * (wt * .22 + wc * .55 + wg * .95) + (jt !== null ? .25 : 0) + rr * .1, sway = (h.schlag || 0) * .75 * S(t * 7.5) + S(t * 1.7) * (.05 + .20 * Math.max(0, S(t * .41)) ** 2) + roll * 4, st = 42, dm = 6.5; for (let k = 0, n = Math.max(1, Math.ceil(dt / .017)), d = dt / n; k < n; k++) { T.vz += ((-run - T.z) * st - T.vz * dm - (y - (h.y0 ?? y)) / Math.max(dt, .008) * 3.2 * 0) * d; T.z += T.vz * d; T.vx += ((sway - T.x) * st * .6 - T.vx * dm) * d; T.x += T.vx * d; }
+    const T = h.tail, run = mv * (gQ * (.95 - .5 * ww) + wt * .22 + wo * .25 + wc * .55 + wp * .75 + wg * .95) + (jt !== null ? .25 : 0) + rr * .1, sway = (h.schlag || 0) * .75 * S(t * 7.5) + S(t * 1.7) * (.05 + .20 * Math.max(0, S(t * .41)) ** 2) + roll * 4, st = 42, dm = 6.5; for (let k = 0, n = Math.max(1, Math.ceil(dt / .017)), d = dt / n; k < n; k++) { T.vz += ((-run - T.z) * st - T.vz * dm - (y - (h.y0 ?? y)) / Math.max(dt, .008) * 3.2 * 0) * d; T.z += T.vz * d; T.vx += ((sway - T.x) * st * .6 - T.vx * dm) * d; T.x += T.vx * d; }
     const lagY = dt ? cl(((h.y0 ?? y) - y) / dt, -3, 3) : 0; h.lag = (h.lag || 0) + (lagY - (h.lag || 0)) * Math.min(1, dt * 9); h.y0 = y; b[26].rotation.set(T.x, 0, T.z - pitch * .5 - h.lag * .05 - .75 * (opt.tief || 0)); b[27].rotation.set(T.x * .7 + S(t * 1.7 - .8) * .04, 0, T.z * .15 + run * .28 - h.lag * .06); b[28].rotation.set(T.x * .5 + S(t * 1.7 - 1.5) * .05, 0, run * .35 - h.lag * .07);
     // Mähne: Luftwiderstand wächst mit dem Quadrat des Tempos, dazu schwingt das Haar gedämpft nach
     const M = h.mane || (h.mane = { x: 0, vx: 0, y: 0, vy: 0 }), wd = Math.min(1.35, (v / 9) ** 2 * 1.1), ax = dt ? cl((v - (h.vp ?? v)) / dt, -8, 8) : 0; h.vp = v; for (let k = 0, n = Math.max(1, Math.ceil(dt / .017)), d = dt / n; k < n; k++) { M.vx += ((wd + ax * .035 - M.x) * 70 - M.vx * 7) * d; M.x += M.vx * d; M.vy += ((h.lag * .16 - M.y) * 90 - M.vy * 8) * d; M.y += M.vy * d; }

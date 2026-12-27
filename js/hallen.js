@@ -3,10 +3,10 @@ if (typeof require !== 'undefined' && typeof Game === 'undefined') globalThis.Ga
 (G => {
   // k = was hier besser trainiert wird, d = Turnierdisziplin mit Punkten, need = Voraussetzung, x = Besonderheit je Stufe
   D.hallen = {
-    dressur: { n: 'Dressurhalle', t: 'Viereck mit Buchstaben, große Spiegel und weicher Sand.', k: ['dressur', 'gang', 'ext'], d: ['dressur', 'schau'], need: [['halle', 1], ['platz', 2]], x: '' },
+    dressur: { n: 'Dressurhalle', t: 'Viereck mit Buchstaben, große Spiegel und weicher Sand.', k: ['dressur', 'gang', 'ext'], d: ['dressur', 'schau', 'toelt'], need: [['halle', 1], ['platz', 2]], x: '' },
     spring: { n: 'Springhalle', t: 'Federnder Boden und ein Parcours, der jede Woche umgebaut wird.', k: ['springen', 'spr'], d: ['springen'], need: [['halle', 1], ['parcours', 1]], x: '' },
     fahr: { n: 'Fahrhalle', t: 'Breites Tor, Kegel und viel Platz zum Wenden.', k: ['fahren', 'zug'], d: ['fahren'], need: [['halle', 1], ['platz', 2]], x: l => `Kutschfahrten bringen ${l * 10} % mehr` },
-    lauf: { n: 'Laufhalle', t: 'Lange Gerade mit Zeitmessung und Laufband.', k: ['tempo', 'ausd'], d: ['rennen', 'distanz'], need: [['halle', 1], ['bahn', 1]], x: l => `Erholung +${l * 3} je Jahreszeit für alle Pferde` },
+    lauf: { n: 'Laufhalle', t: 'Lange Gerade mit Zeitmessung und Laufband.', k: ['tempo', 'ausd'], d: ['rennen', 'distanz', 'pass'], need: [['halle', 1], ['bahn', 1]], x: l => `Erholung +${l * 3} je Jahreszeit für alle Pferde` },
     jung: { n: 'Jungpferdehalle', t: 'Ruhe, runde Ecken und viel Spielzeug zum Kennenlernen.', k: ['nerv'], d: ['fohlen'], need: [['halle', 1], ['fohlen', 1]], x: l => `Bodenarbeit unter drei Jahren +${l * 25} %, Vertrauen +${l} je Einheit` }
   };
   const COST = [5200, 12500], cl = (v, a, b) => Math.max(a, Math.min(b, v)); const MEHR = [1, 1.4, 1.9, 2.6, 3.5], preis = (l, i) => COST[l] === undefined ? undefined : Math.round(COST[l] * MEHR[Math.min(4, Math.max(0, i))] / 100) * 100;
