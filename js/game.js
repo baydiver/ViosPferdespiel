@@ -103,7 +103,7 @@ const Game = (() => {
   { const raw = mk; mk = (g, o) => { const h = raw(g, o); eduInit(h); return h; }; }
   G.mk = mk;
   function book(h) { S.book[h.id] = { n: h.name, b: G.breedName(h), c: Gen.colorName(h.g), s: h.sire, d: h.dam, x: h.sex, ...(h.ko ? { k: h.ko.r } : {}) }; }
-  function discover(h) { const n = []; for (const f of Gen.features(h)) if (!S.dex.c.includes(f)) { S.dex.c.push(f); n.push(f); } for (const R of Gen.rares(h)) if (!(S.dex.r ||= []).includes(R.k)) { S.dex.r.push(R.k); S.rep += 15; n.push('Rarität ' + R.n); } if (h.breed !== 'mix' && !S.dex.b.includes(h.breed)) { S.dex.b.push(h.breed); n.push(G.breedName(h)); } return n; }
+  function discover(h) { const n = []; for (const f of Gen.features(h)) if (!S.dex.c.includes(f)) { S.dex.c.push(f); n.push(D.farbe(f)); } for (const R of Gen.rares(h)) if (!(S.dex.r ||= []).includes(R.k)) { S.dex.r.push(R.k); S.rep += 15; n.push('Rarität ' + R.n); } if (h.breed !== 'mix' && !S.dex.b.includes(h.breed)) { S.dex.b.push(h.breed); n.push(G.breedName(h)); } return n; }
   G.log = t => { S.log.unshift({ t, turn: S.turn }); S.log.length = Math.min(S.log.length, 40); };
   // Freundschaft mit Gedächtnis: jede Veränderung hat einen Grund, der beim Nachbarn steht
   const npcRel = (n, d, why) => { const r = S.npc[n]; if (!r) return 0; const o = r.rel; if (d > 0 && o > 60) d = Math.max(1, Math.round(d * (o > 80 ? .4 : .65))); r.rel = cl(r.rel + d, 0, 100); if (d > 0) r.last = S.turn; if (why && Math.round(r.rel - o)) { const L = (r.log ||= []), e = L.find(e => e[0] === S.turn && e[2] === why); if (e) e[1] += Math.round(r.rel - o); else L.unshift([S.turn, Math.round(r.rel - o), why]); L.length = Math.min(L.length, 4); } return Math.round(r.rel - o); };
