@@ -46,7 +46,7 @@ if (typeof require !== 'undefined' && typeof Game === 'undefined') globalThis.Ga
   G.kreuz = id => D.crosses.find(c => c.id === id);
   // Was die erste Generation im Mittel kann: die Mitte beider Elternrassen
   G.kreuzStats = c => Object.fromEntries(SK.map((k, i) => [k, Math.round(avg(D.breed[c.a].stats[i], D.breed[c.b].stats[i]))]));
-  G.kreuzSuit = c => { const s = G.kreuzStats(c); return Object.entries(D.disc).filter(([, X]) => !X.young).map(([d, X]) => { let v = 0; for (const k in X.w) v += X.w[k] * s[k]; return [d, v]; }).sort((a, b) => b[1] - a[1]); };
+  G.kreuzSuit = c => { const s = G.kreuzStats(c); const ab = d => { const g = D.disc[d].gang; return !g || G.gangB(c.a, d) && G.gangB(c.b, d); }; return Object.entries(D.disc).filter(([d, X]) => !X.young && ab(d)).map(([d, X]) => { let v = X.plus || 0; for (const k in X.w) v += X.w[k] * s[k]; return [d, v]; }).sort((a, b) => b[1] - a[1]); };
   G.kreuzCm = c => { const m = avg(D.breed[c.a].shape[0], D.breed[c.b].shape[0]); return [Math.round(m * .96), Math.round(m * 1.04)]; };
   // Extragang: beide Eltern müssen das Gen mitgeben
   G.kreuzGang = c => { const a = D.breed[c.a].genes.Ga || 0, b = D.breed[c.b].genes.Ga || 0; return a * b > .5 ? 'Fast jedes Fohlen hat den Extragang.' : Math.max(a, b) > .5 ? 'Das Gang-Gen kommt nur von einer Seite. Den Extragang gibt es meist erst, wenn beide Eltern es tragen, also ab der zweiten Generation.' : ''; };

@@ -13,7 +13,7 @@ if (typeof require !== 'undefined' && typeof Game === 'undefined') globalThis.Ga
     for (const q of S.orders || []) { const c = q.c, C = []; if (c.breed) C.push({ k: 'b', b: c.breed }); if (c.f) C.push({ k: 'f', f: c.f }); if (c.hmax) C.push({ k: 'hx', v: c.hmax }); if (c.hmin) C.push({ k: 'hn', v: c.hmin }); if (c.stat) C.push({ k: 'sk', s: c.stat, min: c.min }); if (c.sex) C.push({ k: 's', s: c.sex }); if (C.length) X.a.push({ id: neuId(X), npc: q.npc, fr: 'k', c: C, st: 1, pz: 20, rep: 4, bis: q.until, alt: 1, t: 'Ich suche schon eine ganze Weile.' }); }
     S.orders = []; return X; }, neuId = X => X.i = (X.i || 0) + 1; G.wListe = L;
   // Stärke ohne Müdigkeit, damit ein müder Tag niemanden um die Belohnung bringt
-  const kraft = (h, d) => { const f = h.fat; h.fat = 0; const v = G.showA(h, d); h.fat = f; return v; };
+  const kraft = (h, d) => { const f = h.fat; h.fat = 0; const v = G.gangOk(h, d) ? G.showA(h, d) : 0; h.fat = f; return v; };
   const probe = (b, lv, n = 110) => Array.from({ length: n }, () => { const h = G.mk(Gen.fresh(b), { age: 28, trust: 60 }); for (const k of SK) h.tr[k] = lv; for (const d of D.dirs) h.edu[d] = G.eduCap(h, d) * lv; return h; });
   const TXT = { k: ['Bei uns ist gerade ein Platz im Stall frei geworden.', 'Meine Kinder reden seit Wochen von nichts anderem.', 'Ich hätte gern bald eins, am liebsten noch vor dem Winter.', 'Für den Anfang muss es kein Weltmeister sein.', 'Ein Bekannter hat so eins. Seitdem will ich auch.', 'Hauptsache, es passt zu uns.'],
     f: ['Seit meiner Kindheit träume ich von genau diesem Pferd.', 'So eines stand früher auf dem Hof meiner Großeltern.', 'Ich weiß, das ist speziell. Aber du hast ein Händchen dafür.', 'Auf einem alten Foto habe ich so eins gesehen. Seitdem lässt es mich nicht los.'],
@@ -40,7 +40,7 @@ if (typeof require !== 'undefined' && typeof Game === 'undefined') globalThis.Ga
   // Nach Farbe kann man suchen, dann passt sie bei jedem Treffer. Mit den Leistungen hat sie nichts zu tun, deshalb muss die Probe nicht danach suchen
   const suchbar = C => { const f = C.find(c => c.k === 'f')?.f; return f && G.wantColors(C.find(c => c.k === 'b')?.b || '').some(e => e[0] === f && e[1] > .02) ? C.filter(c => c.k !== 'f') : C; };
   // Pferde, die so eine Suche zeigt. „Stark in“ wird nachträglich ausgesiebt, das geht viel schneller als mitzusuchen
-  const markt = (C, fr) => { const M = G.marktProbe(bild(C), 30, fr !== 'k').flat(), d = stark(C); if (!d) return M; const P = M.map(h => [h, G.suit(h).findIndex(e => e[0] === d)]), T = P.filter(x => x[1] === 0); return (T.length > 34 ? T : P.sort((a, b) => a[1] - b[1]).slice(0, Math.max(34, T.length))).map(x => x[0]); };
+  const markt = (C, fr) => { const M = G.marktProbe(bild(C), 30, fr !== 'k').flat(), d = stark(C); if (!d) return M; const P = M.map(h => [h, (i => i < 0 ? 99 : i)(G.suit(h).findIndex(e => e[0] === d))]), T = P.filter(x => x[1] === 0); return (T.length > 34 ? T : P.sort((a, b) => a[1] - b[1]).slice(0, Math.max(34, T.length))).map(x => x[0]); };
   const wert = (h, c) => c.k === 'd' ? G.isHand(h) || h.unfit ? 0 : kraft(h, c.d) : G.age(h) >= G.ADULT ? G.lvl(h, c.s) : 0, passt = (h, C) => C.every(c => ok[c.k](h, c));
   G.wChance = o => { const M = markt(o.c, o.fr); return jeSuche(M.filter(h => passt(h, suchbar(o.c))).length / M.length); };
   /* Einen Wunsch auf die passende Schwierigkeit einstellen: Der geforderte Wert wird so gewählt, dass am Markt gerade so viele Pferde darüberliegen, wie es zur Frist passt.
