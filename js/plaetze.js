@@ -35,6 +35,13 @@ const Plaetze = (() => {
     liste(S) { const L = I.L.map(e => e.i === S.pl ? { ...e, ...kopf(S), akt: 1 } : { ...e }); return L.sort((a, b) => (b.akt || 0) - (a.akt || 0) || b.t - a.t); },
     /* Verzeichnis eines anderen Geräts einarbeiten. Der neuere Eintrag gewinnt, Gelöschtes bleibt gelöscht. Danach wandert hinaus, was dort fehlt oder älter ist */
     async verbinde(f, t, akt) { const o = lesen(t) || { L: [], weg: {} }, da = new Map(o.L.map(e => [e.i, e])); for (const [k, v] of Object.entries(o.weg)) I.weg[k] = Math.max(I.weg[k] || 0, v); if (o.alt) I.alt = 1; for (const e of o.L) { const l = find(e.i); if (!l) I.L.push({ ...e }); else { if (e.c > l.c) { l.n = e.n; l.c = e.c; } if (e.t > l.t) for (const k of ['t', 'h', 'z', 'p', 'm', 'b']) l[k] = e[k]; } } I.L = I.L.filter(e => { if (e.i === akt || !(I.weg[e.i] > Math.max(e.t, e.c))) return true; del(wo(e.i)); return false; }); fern = f; for (const e of I.L) { const r = roh(e.i); if (e.i !== akt && r && !(da.get(e.i)?.t >= r.t)) await fern.schreib(e.i, r.d); } index(); },
+    /* Für das Online-Konto (js/online.js): Abgleich je Hof statt über das Verzeichnis. lokal() ist der neueste Stand auf diesem Gerät, fremd() übernimmt einen
+       Eintrag aus dem Konto, nurDort() wirft einen veralteten Stand vom Gerät, der Eintrag bleibt. dazu() legt einen Stand als weiteren Hof ab, auch über die zwölf hinaus */
+    alle: () => I.L.map(e => ({ ...e })), geloescht: i => I.weg[i] || 0, auffrischen: S => { if (find(S.pl)) merk(S); }, sauber: eintrag, setFern(f) { fern = f; }, ablage: () => index(),
+    lokal(i) { const r = roh(i), o = haupt(); return o?.pl === i && o.horses && !(r && r.t > (o.savedAt || 1)) ? { t: o.savedAt || 1, d: JSON.stringify(o) } : r; },
+    fremd(k) { const n = eintrag(k), l = find(n.i); if (!l) { delete I.weg[n.i]; I.L.push(n); return; } if (n.c > l.c) { l.n = n.n; l.c = n.c; } if (n.t > l.t) for (const f of ['t', 'h', 'z', 'p', 'm', 'b']) l[f] = n[f]; },
+    nurDort(i) { del(wo(i)); }, streich(i) { I.L = I.L.filter(e => e.i !== i); I.weg[i] = Date.now(); del(wo(i)); },
+    async dazu(o, n) { o = JSON.parse(JSON.stringify(o)); o.pl = neuId(); o.savedAt ||= Date.now(); const d = await Packen.packe(o, 1); if (!legt(o.pl, o.savedAt, d) && geht) { del(wo(o.pl)); return null; } merk(o, kurz(n)); index(); return o.pl; },
     // Ein Stand aus der Ferne, der auf diesem Gerät nicht läuft
     async nimm(o) { const e = find(o.pl); if (e && e.t >= (o.savedAt || 0)) return; const d = await Packen.packe(o, 1); legt(o.pl, o.savedAt || 1, d); merk(o); index(); if (fern) await fern.schreib(o.pl, d); }
   };
