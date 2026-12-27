@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pferde züchten: Konto löschen</title>
+<style>body{font:17px/1.5 Andika,system-ui,sans-serif;max-width:38rem;margin:0 auto;padding:24px 18px;color:#2b2740;background:#fffcf5}h1{font:400 34px "Caveat Brush",Andika,sans-serif;margin:.2em 0}label{display:block;margin:12px 0 4px}input{font:inherit;width:100%;padding:10px 12px;border:1px solid #cfc7b4;border-radius:12px;box-sizing:border-box}button{font:inherit;margin-top:18px;padding:12px 20px;border:0;border-radius:14px;background:#b8304c;color:#fff}button:disabled{opacity:.5}.n{padding:12px 14px;border-radius:12px;background:#f4ecd8}.b{background:#f8dfe2}.g{background:#e4f0d2}mark{background:#ffe9a8}</style></head><body>
+<h1>Konto löschen</h1>
+<p>Hier löschst du dein Online-Konto von „Pferde züchten“, auch ohne das Spiel zu öffnen. Im Spiel geht es genauso: Zahnrad, Online-Konto, Konto löschen.</p>
+<p class="n">Gelöscht werden sofort: Name und Passwort, alle Spielstände im Konto, dein Online-Hof mit Angeboten, Turnierergebnissen und Mitgliedschaft. Pferde, die andere von dir gekauft haben, bleiben bei ihnen, in ihrem Stammbaum steht nur der Name der Vorfahren. Spielstände auf deinem Gerät bleiben.</p>
+<form id="f"><label for="n">Name</label><input id="n" autocomplete="username" required maxlength="24"><label for="p">Passwort</label><input id="p" type="password" autocomplete="current-password" required maxlength="72"><button>Konto endgültig löschen</button></form>
+<p id="m" role="status"></p>
+<script>
+const $ = i => document.getElementById(i), sag = (t, c) => { $('m').textContent = t; $('m').className = 'n ' + c; }, ruf = async d => { const r = await fetch('api/index.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'omit', body: JSON.stringify(d) }), j = await r.json(); if (!j.ok) throw Error(j.text); return j; };
+$('f').onsubmit = async e => { e.preventDefault(); if (!confirm('Wirklich löschen? Das lässt sich nicht rückgängig machen.')) return; const b = $('f').querySelector('button'); b.disabled = true; try { const passwort = $('p').value, a = await ruf({ tat: 'anmelden', name: $('n').value, passwort }); await ruf({ tat: 'kontoweg', schluessel: a.schluessel, passwort }); $('f').hidden = true; sag('Dein Konto ist gelöscht. Danke fürs Mitspielen!', 'g'); } catch (x) { sag(x.message === 'Failed to fetch' ? 'Gerade keine Verbindung.' : x.message, 'b'); } b.disabled = false; };
+</script></body></html>

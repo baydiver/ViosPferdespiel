@@ -1,0 +1,6 @@
+node_modules/
+dist/
+app/www/
+app/android/
+werkzeug/package-lock.json
+app/package-lock.json

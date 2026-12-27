@@ -1,3 +1,7 @@
+/* Schriften liegen bei, damit beim Spielen keine fremde Adresse aufgerufen wird. Lizenz: SIL Open Font License, siehe css/schrift */
+@font-face{font-family:Andika;font-weight:400;font-display:swap;src:url(schrift/andika-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Andika;font-weight:700;font-display:swap;src:url(schrift/andika-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Caveat Brush";font-weight:400;font-display:swap;src:url(schrift/caveat-brush-latin-400-normal.woff2) format("woff2")}
 :root{color-scheme:light;--paper:#fffcf5;--ink:#2e2a33;--soft:#6b6470;--line:#e4ddd0;--edge:rgba(74,56,38,.20);--lift:0 1px 2px rgba(62,44,26,.12),0 6px 18px rgba(62,44,26,.14);--deep:0 2px 6px rgba(62,44,26,.14),0 18px 44px rgba(62,44,26,.24);--berry:#b93348;--berry2:#96253a;--sky:#2f6f9e;--skyl:#e3f0f7;--leaf:#4d7f3c;--leafl:#e9f2dc;--gold:#e0a52c;--goldl:#fbf0d2;--wob:14px;--panel:440px}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}

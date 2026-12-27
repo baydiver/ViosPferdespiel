@@ -1,0 +1,8 @@
+{
+  "appId": "de.beispiel.pferdehof",
+  "appName": "Pferde züchten",
+  "webDir": "www",
+  "backgroundColor": "#fffcf5",
+  "android": { "allowMixedContent": false, "webContentsDebuggingEnabled": false },
+  "server": { "androidScheme": "https", "hostname": "localhost" }
+}

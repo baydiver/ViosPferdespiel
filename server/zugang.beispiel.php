@@ -11,4 +11,5 @@ return [
     // 'einladung' => 'Apfelschimmel',
     // Weitere Adressen, von denen aus das Spiel dieses Konto nutzen darf:
     // 'herkunft' => ['https://beispiel.de'],
+    // Für die Android-App gehört diese Adresse dazu: 'https://localhost'
 ];

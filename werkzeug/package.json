@@ -1,0 +1,1 @@
+{ "name": "pferdehof-werkzeug", "private": true, "description": "Nur zum Bauen, wird nicht ausgeliefert", "dependencies": { "esbuild": "^0.25.0" } }
