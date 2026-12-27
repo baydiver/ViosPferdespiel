@@ -25,10 +25,11 @@ function horseBuilder() {
        Dahinter fällt die Linie in die Sattellage ab und steigt über die Lende wieder zur Kruppe an. */
     const wi = cl(1.12 - bk * .85 + (s.legs - .5) * .25, .2, 1.15) * (1 - f * .5), kr = cl(.5 + s.arch * .35 - s.dish * .6, 0, 1);
     add(0, [X(.42), Y(1.492), 0], [X(.29), Y(1.496) + .024 * wi, 0], .088 * br, .076 * br, mix(.86, .60, wi), .10); add(0, [X(.29), Y(1.496) + .024 * wi, 0], [X(.06), Y(1.440), 0], .074 * br, .040 * br, mix(.90, .62, wi), .09);
-    add(0, [X(.535), Y(1.27), 0], [X(.575), Y(1.11), 0], .175 * br * (1 + .05 * hg - .02 * stu), .142 * br * (1 + .06 * hg), (.98 + .05 * hg) * wd, .10);
-    add(0, [X(.585), Y(1.09), .085 * wd], [X(.44), Y(1.0), .085 * wd], .090 * br, .092 * br, .95, .05);
+    /* Brust: Sie steht nach Fotos nur knapp vor den Beinen und fällt fast senkrecht zum Unterarm ab. Der Unterhals setzt oberhalb mit einem leichten Knick an */
+    add(0, [X(.500), Y(1.27), 0], [X(.530), Y(1.12), 0], .165 * br * (1 + .05 * hg - .02 * stu), .150 * br * (1 + .06 * hg), (1.08 + .05 * hg) * wd, .09);
+    add(0, [X(.560), Y(1.085), .100 * wd], [X(.505), Y(1.005), .094 * wd], .098 * br, .092 * br, .95, .05);
     add(F(0), [X(.375), Y(1.345), .150 * wd], [X(.415), Y(1.06), .150 * wd], .066 * br, .052 * br, .62, .022); // Trizeps
-    add(0, [X(.545), Y(1.165), .112 * wd], [X(.575), Y(1.085), .112 * wd], .078 * br, .070 * br, .80, .018); // Buggelenk
+    add(0, [X(.535), Y(1.185), .128 * wd], [X(.560), Y(1.100), .130 * wd], .080 * br, .074 * br, .80, .018); // Buggelenk
     // Becken und Kruppe
     add(1, [X(-.45), Y(1.332) + .008 * bk - .006 * ks, 0], [X(-.605), Y(1.306) + .010 * (1 - kr) - .050 * ks, 0], .229 * br, .212 * br * (1 + po * .02), (1.0 + .045 * stu) * wd, .06);
     const sp = cl((bk - .55) / .45); add(1, [X(-.47), Y(1.382) + .010 * sp - .008 * ks, (.085 + .030 * sp) * wd], [X(-.685), Y(1.250) - .012 * ks, (.10 + .018 * sp) * wd], .152 * br * pm, .148 * br * pm, .95 * wd, .05); // Kaltblüter: gespaltene Kruppe
@@ -42,9 +43,9 @@ function horseBuilder() {
     const bo = cl((s.arch - .50) / .42) * (1 - f * .55), nl = mix(.90, .67, f) * mix(1.03, .93, bk) * (1 + hLa * .15) * (1 + .055 * bo), na = mix(.80, .97, s.arch) + f * .10 + hAn * .185 + hw * .15 - .085 * bo;
     const N0 = [X(.46) - hAn * .012, Y(1.27) + hAn * .040], P0 = [N0[0] + Math.cos(na) * nl, N0[1] + Math.sin(na) * nl], dir = [Math.cos(na), Math.sin(na)], up = [-dir[1], dir[0]], hump = .022 + s.arch * .050 + hg * .013 + bk * .008 - f * .015 + hSt * .008 + Math.max(0, hAn) * .008 + ka * .030, swan = (.030 + s.arch * .012) * (1 - .55 * bo) * (1 - .55 * Math.max(0, -ka)); // hw Halshaltung, ka Kammlinie: gerader Kamm heißt auch weniger Schwung
     const at = (t, q, z = 0) => { const c = q + Math.sin(cl(t) * Math.PI) * hump - Math.sin(cl(t) * 2 * Math.PI) * swan + Math.sin(cl(t) ** 1.25 * Math.PI) * .055 * bo; return [N0[0] + dir[0] * nl * t + up[0] * c, N0[1] + dir[1] * nl * t + up[1] * c, z]; };
-    const NR = [[0, .285 * br], [.20, .236 * mix(br, nt, .5)], [.40, .200 * nt], [.60, .163 * nt], [.80, .122 * nt * (1 - .07 * bo)], [.915, .088 * nt * (1 - .10 * bo)]], NQ = [-.01, -.004, -.012, -.016, -.002, .010]; // Mitte rückt nach unten, was unten dazukommt
+    const NR = [[0, .262 * br], [.20, .208 * mix(br, nt, .5)], [.40, .188 * nt], [.60, .163 * nt], [.80, .122 * nt * (1 - .07 * bo)], [.915, .088 * nt * (1 - .10 * bo)]], NQ = [.010, .020, -.002, -.014, -.002, .010]; // Mitte rückt nach unten, was unten dazukommt
     // Bei gebogenem Hals wird jedes Stück noch einmal geteilt, sonst bekäme der Kamm Ecken
-    const zw = bo > .05 ? 2 : 1, nq = i => NQ[i] * (i ? nt : 1); for (let i = 0; i < 5; i++) for (let j = 0; j < zw; j++) { const p = u => [mix(NR[i][0], NR[i + 1][0], u), mix(nq(i), nq(i + 1), u), mix(NR[i][1], NR[i + 1][1], u)], a = p(j / zw), b = p((j + 1) / zw); add(i < 2 ? 2 : i < 3 ? 3 : 4, at(a[0], a[1]), at(b[0], b[1]), a[2] * (1 - .055 * (zw - 1) * Math.min(1, a[0] * 4)), b[2] * (1 - .055 * (zw - 1) * Math.min(1, b[0] * 4)), [.50, .52, .52, .47, .42][i], i > 3 ? .034 : i ? .05 : .10); }
+    const zw = bo > .05 ? 2 : 1, nq = i => NQ[i] * (i ? nt : 1); for (let i = 0; i < 5; i++) for (let j = 0; j < zw; j++) { const p = u => [mix(NR[i][0], NR[i + 1][0], u), mix(nq(i), nq(i + 1), u), mix(NR[i][1], NR[i + 1][1], u)], a = p(j / zw), b = p((j + 1) / zw); add(i < 2 ? 2 : i < 3 ? 3 : 4, at(a[0], a[1]), at(b[0], b[1]), a[2] * (1 - .055 * (zw - 1) * Math.min(1, a[0] * 4)), b[2] * (1 - .055 * (zw - 1) * Math.min(1, b[0] * 4)), [.64, .58, .54, .48, .42][i], i > 3 ? .034 : i ? .05 : .10); }
     add(4, at(.86, .030 * nt), at(.985, .012), .078 * nt, .070 * nt, .62, .03); // Genick
     if (hg) { add(3, at(.30, .140 * nt), at(.60, .118 * nt), .052 * nt * (1 + .18 * hg), .054 * nt * (1 + .24 * hg), .74, .07); add(4, at(.60, .118 * nt), at(.92, .056 * nt), .054 * nt * (1 + .24 * hg), .046 * nt, .72, .07); } // Hengstkamm
     if (zw > 1) { const k = [[.22, .150, .056], [.38, .134, .055], [.54, .112, .053], [.70, .086, .050], [.85, .060, .046], [.98, .036, .043]]; for (let i = 0; i < 5; i++) add(i < 3 ? 3 : 4, at(k[i][0], k[i][1] * nt), at(k[i + 1][0], k[i + 1][1] * nt), k[i][2] * nt, k[i + 1][2] * nt, .70, .07); } // Kammlinie folgt dem Bogen
@@ -72,11 +73,11 @@ function horseBuilder() {
     add(5, H(.490, -.104), H(.560, -.102), hh(.033), hh(.030), 1.25, .012); // Unterlippe und Kinn
     // Vorderbein
     const zl = mix(.150, .195, bk) * mix(1, .72, f), stufe = (y, o, u) => { const v = cl((o - y) / (o - u)); return v * v * (3 - 2 * v); }, /* Lot: Vom Ellbogen bis zum Fesselkopf steht das Vorderbein senkrecht, ebenso das Röhrbein hinten */
-      g = (x, y) => [X(.47) + (x - .47) * mix(1, .85, f) - .034 * stufe(y, .97, .50), G(y), zl];
-    add(F(0), [X(.36), Y(1.43), .115 * wd], [X(.58), Y(1.17), .135 * wd], .105 * br, .118 * br, .58, .035);
-    add(F(0), [X(.39), Y(1.20), .150 * wd], [g(.430, .97)[0], G(.97), zl], .134 * br, .094 * mix(lt, br, .5), .60, .058);
-    add(F(1), g(.436, .955), g(.462, .74), .090 * lt, .068 * lt, .82, .06);
-    add(F(1), g(.462, .74), g(.470, .55), .070 * lt, .048 * lt, .84, .03);
+      g = (x, y) => [X(.47) + .082 * (1 - f * .5) + (x - .47) * mix(1, .85, f) - .054 * stufe(y, .97, .50), G(y), zl];
+    add(F(0), [X(.36), Y(1.43), .115 * wd], [X(.565), Y(1.17), .150 * wd], .105 * br, .118 * br, .58, .035);
+    add(F(0), [X(.415), Y(1.20), .150 * wd], [g(.452, .97)[0], G(.97), zl], .134 * br, .098 * mix(lt, br, .5), .60, .058);
+    add(F(1), g(.462, .955), g(.474, .74), .094 * lt, .070 * lt, .82, .06); // Unterarm: vorn kräftig, das Bein steht von der Seite gesehen im Lot
+    add(F(1), g(.474, .74), g(.472, .55), .070 * lt, .048 * lt, .84, .03);
     add(F(1), g(.478, .540), g(.480, .497), .052 * lt, .054 * lt, .94, .020);
     add(F(2), g(.480, .497), g(.476, .455), .054 * lt, .045 * lt, .94, .020);
     add(F(2), g(.472, .45), g(.463, .215), .0355 * lt, .0345 * lt, .90, .020);
@@ -116,7 +117,7 @@ function horseBuilder() {
     const fb = cl((s.feather - .30) / .7) * (1 - f); if (fb > 0) for (const [B, q] of [[F, g], [H_, h]]) { const x = B === F ? .452 : -.676, v = B === F ? .036 : .040; add(B(2), q(x - .008, .20 + .16 * fb), q(x + .004, .135), (v + .008 * fb) * lt, (v + .030 * fb) * lt, .96, .05); add(B(3), q(x + .004, .135), q(x + .022, .052), (v + .030 * fb) * lt, (v + .046 * fb) * lt, 1, .04); }
     const p2 = a => [a[0], a[1]], J = {
       root: [0, cy], pelvis: [X(-.40), Y(1.33)], neck: [p2(at(0, 0)), p2(at(.24, 0)), p2(at(.49, 0)), p2(at(.75, 0))], head: p2(H(.01, -.01)), dock,
-      F: [[X(.41), Y(1.45)], [g(.403, .97)[0], G(.935)], p2(g(.475, .49)), p2(g(.454, .19)), [g(.510, 0)[0], .080]],
+      F: [[X(.440), Y(1.45)], [g(.403, .97)[0], G(.935)], p2(g(.475, .49)), p2(g(.454, .19)), [g(.510, 0)[0], .080]],
       H: [[X(-.54), Y(1.28)], p2(h(-.425, .97)), p2(h(-.706, .605)), p2(h(-.668, .19)), [h(-.612, 0)[0], .080]]
     };
     const kc = H(.20, -.20), kd = at(.90, 0), kl = Math.hypot(kd[0] - kc[0], kd[1] - kc[1]); // Richtung, in die sich die Kehle einzieht
@@ -140,7 +141,7 @@ function horseBuilder() {
       return y < .001 && d < .001 - y ? .001 - y : d; };
     { // Rumpfbreite als Raster und Umfang des Halsansatzes: Danach liegen Sattel und Geschirr genau auf der Haut
       const wz = (x, y) => { let a = 0, b = .6; if (field(x, y, 0) > 0) return 0; for (let i = 0; i < 9; i++) { const m = (a + b) / 2; field(x, y, m) < 0 ? a = m : b = m; } return a; }, S = K.skin = { x: K.X(-.62), dx: .05, nx: 27, y: K.Y(.80), dy: .035, ny: 29, z: [] }; for (let j = 0; j < S.ny; j++) for (let i = 0; i < S.nx; i++) S.z.push(+wz(S.x + i * S.dx, S.y + j * S.dy).toFixed(4));
-      const c = K.at(.20, 0), a = .50, ux = -Math.sin(a), uy = Math.cos(a), go = q => { let d = .05; while (d < .6 && field(c[0] + ux * d * q, c[1] + uy * d * q, 0) < 0) d += .006; return d; }, hi = go(1), lo = go(-1); let w = 0; for (let k = -4; k <= 4; k++) { const d = (hi - lo) / 2 + k * (hi + lo) / 10; w = Math.max(w, wz(c[0] + ux * d, c[1] + uy * d)); } K.kumt = { x: c[0] + ux * (hi - lo) / 2, y: c[1] + uy * (hi - lo) / 2, a, r: (hi + lo) / 2, w }; }
+      const c = K.at(.13, -.01), a = .36, ux = -Math.sin(a), uy = Math.cos(a), go = q => { let d = .05; while (d < .6 && field(c[0] + ux * d * q, c[1] + uy * d * q, 0) < 0) d += .006; return d; }, hi = go(1), lo = go(-1); let w = 0; for (let k = -4; k <= 4; k++) { const d = (hi - lo) / 2 + k * (hi + lo) / 10; w = Math.max(w, wz(c[0] + ux * d, c[1] + uy * d)); } K.kumt = { x: c[0] + ux * (hi - lo) / 2, y: c[1] + uy * (hi - lo) / 2, a, r: (hi + lo) / 2, w }; }
     let x0 = 9, x1 = -9, y1 = 0, z1 = 0;
     for (const p of P) for (const [q, r] of [[p.a, p.ra], [p.b, p.rb]]) { x0 = Math.min(x0, q[0] - r); x1 = Math.max(x1, q[0] + r); y1 = Math.max(y1, q[1] + r); z1 = Math.max(z1, q[2] + r * p.zs); }
     x0 -= .08; x1 += .08; y1 += .08; z1 += .08; const y0 = -.05, nx = Math.ceil((x1 - x0) / c), ny = Math.ceil((y1 - y0) / c), hz = Math.ceil(z1 / c), nz = hz * 2 + 1, Fd = new Float32Array(nx * ny * nz), I = (i, j, k) => i + nx * (j + ny * k), B = 4, lim = c * B * .87 * 1.9;
