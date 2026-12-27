@@ -27,13 +27,13 @@ const Online = (() => {
   async function vergleich(S, frag) {
     if (S?.savedAt) Plaetze.auffrischen(S); const r = await ruf('liste'); frisch(); if (sync?.konto !== r.konto) { sync = { konto: r.konto, v: {} }; merke(K + '-sync', sync); } const akt = S?.savedAt ? S.pl : null, da = new Set(), hin = []; let laden = null;
     const beide = async (p, l) => { // hier und dort wurde weitergespielt
-      const i = p.platz, n = kopf(i)?.n || 'Spiel'; if (i !== akt) { const o = await Packen.lies(l.d), neu = o && await Plaetze.dazu(o, `${n.slice(0, 13)} (dieses Gerät)`); if (neu) { hin.push(neu); Plaetze.nurDort(i); vergiss(i); } return; }
-      const w = await frag(Plaetze.sauber({ ...p.kopf, i }), { ...kopf(i), t: l.t }), x = await runter(i); if (w === 'dort') { const neu = await Plaetze.dazu(JSON.parse(JSON.stringify(S)), `${n.slice(0, 13)} (dieses Gerät)`); if (neu) hin.push(neu); setz(i, x.fassung, x.t); laden = { i, o: x.o }; }
+      const i = p.platz, n = kopf(i)?.n || 'Spiel'; if (i !== akt) { const o = await Packen.lies(l.d), neu = o && await Plaetze.dazu(o, `${n.slice(0, 13)} (dieses Gerät)`); if (neu) { hin.push(neu); Plaetze.nurDort(i); vergiss(i); Plaetze.fremd({ ...p.kopf, i }); } return; }
+      const w = await frag(Plaetze.sauber({ ...p.kopf, i }), { ...kopf(i), t: l.t }), x = await runter(i); if (w === 'dort') { const neu = await Plaetze.dazu(JSON.parse(JSON.stringify(S)), `${n.slice(0, 13)} (dieses Gerät)`); if (neu) hin.push(neu); setz(i, x.fassung, x.t); Plaetze.fremd({ ...x.kopf, i }); laden = { i, o: x.o }; }
       else { const neu = x.o && await Plaetze.dazu({ ...x.o, savedAt: x.t }, `${n.slice(0, 13)} (anderes Gerät)`); if (neu) hin.push(neu); await hoch(i, Plaetze.lokal(i), x.fassung); } };
     for (const p of r.plaetze) { const i = p.platz, B = sync.v[i], l = Plaetze.lokal(i), hier = !!l && (!B || l.t > B.t), dort = !B || p.fassung !== B.f; da.add(i);
       if (p.weg) { if (!Plaetze.eintrag(i)) continue; if (hier || i === akt) { if (l) await hoch(i, l, p.fassung); } else Plaetze.streich(i); vergissWennWeg(i); continue; }
       if (Plaetze.geloescht(i) && !Plaetze.eintrag(i)) { if (B && !dort) { await ruf('loeschen', { platz: i, basis: p.fassung }); vergiss(i); continue; } } // hier gelöscht, ohne dass es das Konto erfuhr
-      Plaetze.fremd({ ...p.kopf, i }); namen[i] = p.kopf?.n; if (!l) { if (B) vergiss(i); continue; }
+      Plaetze.fremd({ ...p.kopf, i }, hier); namen[i] = p.kopf?.n; if (!l) { if (B) vergiss(i); continue; }
       if (hier && dort) { if (l.t === p.t) setz(i, p.fassung, p.t); else await beide(p, l); } else if (hier) await hoch(i, l); else if (dort) { if (i === akt) { const x = await runter(i); setz(i, x.fassung, x.t); laden = { i, o: x.o }; } else { Plaetze.nurDort(i); vergiss(i); } } }
     for (const e of Plaetze.alle()) if (!da.has(e.i) && !hin.includes(e.i)) hin.push(e.i); for (const i of hin) await hoch(i, Plaetze.lokal(i), 0); Plaetze.ablage(); lage('gut'); return laden;
   }

@@ -39,7 +39,7 @@ const Plaetze = (() => {
        Eintrag aus dem Konto, nurDort() wirft einen veralteten Stand vom Gerät, der Eintrag bleibt. dazu() legt einen Stand als weiteren Hof ab, auch über die zwölf hinaus */
     alle: () => I.L.map(e => ({ ...e })), geloescht: i => I.weg[i] || 0, auffrischen: S => { if (find(S.pl)) merk(S); }, sauber: eintrag, setFern(f) { fern = f; }, ablage: () => index(),
     lokal(i) { const r = roh(i), o = haupt(); return o?.pl === i && o.horses && !(r && r.t > (o.savedAt || 1)) ? { t: o.savedAt || 1, d: JSON.stringify(o) } : r; },
-    fremd(k) { const n = eintrag(k), l = find(n.i); if (!l) { delete I.weg[n.i]; I.L.push(n); return; } if (n.c > l.c) { l.n = n.n; l.c = n.c; } if (n.t > l.t) for (const f of ['t', 'h', 'z', 'p', 'm', 'b']) l[f] = n[f]; },
+    fremd(k, nurName) { const n = eintrag(k), l = find(n.i); if (!l) { delete I.weg[n.i]; I.L.push(n); return; } if (n.c > l.c) { l.n = n.n; l.c = n.c; } if (!nurName) for (const f of ['t', 'h', 'z', 'p', 'm', 'b']) l[f] = n[f]; }, // nurName: hier wurde weitergespielt, die eigenen Angaben gelten
     nurDort(i) { del(wo(i)); }, streich(i) { I.L = I.L.filter(e => e.i !== i); I.weg[i] = Date.now(); del(wo(i)); },
     async dazu(o, n) { o = JSON.parse(JSON.stringify(o)); o.pl = neuId(); o.savedAt ||= Date.now(); const d = await Packen.packe(o, 1); if (!legt(o.pl, o.savedAt, d) && geht) { del(wo(o.pl)); return null; } merk(o, kurz(n)); index(); return o.pl; },
     // Ein Stand aus der Ferne, der auf diesem Gerät nicht läuft
