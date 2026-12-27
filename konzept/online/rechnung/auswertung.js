@@ -6,10 +6,6 @@ console.log('\n1) Wie weit liegen Höfe auseinander? (Mittlerer Hof, echte Regel
 for (const t of TYPEN) for (const j of [1, 3, 5, 8, 12, 16, 24, 30]) { const X = von(t, j); console.log([t, j, med(X.map(s => s.taler)), med(X.map(s => s.pferdewert)), med(X.map(s => s.top)).toFixed(0), KL[med(X.map(s => s.klasse)) + 1], med(X.map(s => s.bau))].join(' | ')); }
 console.log('Größe eines Spielstands (Zeichen JSON):', med(L.map(x => x.stand)));
 
-console.log('\n2) Tempo: erreichtes Hofjahr nach echten Tagen\nRegel | Vielspieler (täglich, bis 40 Jahreszeiten) | Feierabend (täglich 6) | Wochenende (Sa und So, je bis 16) | Abstand');
-const lauf = (tage, soll, takt, vorrat) => { let v = takt ? takt * 2 : Infinity, z = 0; for (let d = 0; d < tage; d++) { if (takt && d) v = Math.min(vorrat, v + takt); const n = Math.min(v, soll(d)); z += n; if (takt) v -= n; } return z / 4; }, viel = () => 40, abend = () => 6, wo = d => d % 7 > 4 ? 16 : 0;
-for (const [n, t, v] of [['ohne Grenze', 0, 0], ['4 am Tag, Vorrat 12', 4, 12], ['4 am Tag, Vorrat 20', 4, 20], ['6 am Tag, Vorrat 30', 6, 30]]) for (const tage of [30, 90]) { const a = lauf(tage, viel, t, v), b = lauf(tage, abend, t, v), c = lauf(tage, wo, t, v); console.log(`${n}, nach ${tage} Tagen | ${a.toFixed(0)} | ${b.toFixed(0)} | ${c.toFixed(0)} | ${(a / c).toFixed(1)}-fach`); }
-
 console.log('\n3) Turniere zwischen Spielern: 60 Spieler, Hofjahr 1 bis 16 gemischt, 4000 Turniere\nEinteilung | Anteil junger Höfe (Jahr 1 bis 4) unter den Startern | an den Siegen | an Platz 1 bis 3 | Siegchance des Schwächsten je Feld | des Stärksten');
 const form = () => { const x = r(); return x < .07 ? -(7 + r() * 7) : x > .95 ? 5 + r() * 4 : gauss(4.4); }, RITT = { gemuetlich: -.04, normal: 0, ehrgeizig: .04 }, wert = p => p.A * (1 + RITT[p.typ] + gauss(.02)) + form() + gauss(.75 * Math.sqrt(10)), GR = [38, 50, 63, 76];
 const pool = () => Array.from({ length: 60 }, () => { const x = pick(L), j = 1 + Math.floor(r() * 16), s = x.J[j]; return { typ: x.typ, j, A: s.start?.[0] || s.top || 30 }; });

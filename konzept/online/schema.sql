@@ -36,15 +36,12 @@ CREATE TABLE hof (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   konto_id INT UNSIGNED NOT NULL UNIQUE,
   name VARCHAR(40) NOT NULL,
-  jahreszeit INT UNSIGNED NOT NULL DEFAULT 0,
+  jahreszeit INT UNSIGNED NOT NULL DEFAULT 0,  -- eigener Kalender, ohne Grenze je Tag
   taler INT NOT NULL DEFAULT 2600,
   ansehen INT UNSIGNED NOT NULL DEFAULT 0,
   schleifen INT UNSIGNED NOT NULL DEFAULT 0,
-  vorrat DECIMAL(5,2) NOT NULL DEFAULT 8,      -- angesparte Jahreszeiten
-  vorrat_stand DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   daten MEDIUMTEXT NOT NULL,                   -- Gebäude, Leute, Weiden usw.
   fassung INT UNSIGNED NOT NULL DEFAULT 1,
-  CHECK (vorrat >= 0 AND vorrat <= 20),
   FOREIGN KEY (konto_id) REFERENCES konto(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -93,6 +90,7 @@ CREATE TABLE angebot (
   hof_id INT UNSIGNED NOT NULL,
   nur_gemeinschaft INT UNSIGNED NULL,
   preis INT UNSIGNED NOT NULL,                 -- Festpreis, Startpreis, Decktaxe oder Leihgebühr
+  portionen TINYINT UNSIGNED NULL,             -- nur beim Decken: übrige Samenportionen, unabhängig vom Alter des Hengstes
   hoechstgebot INT UNSIGNED NULL,              -- sichtbarer Stand
   fuehrend_id INT UNSIGNED NULL,
   endet DATETIME NOT NULL,
@@ -118,8 +116,8 @@ CREATE TABLE leihe (
   pferd_id BIGINT UNSIGNED NOT NULL,
   von_id INT UNSIGNED NOT NULL,
   an_id INT UNSIGNED NOT NULL,
-  start_von INT UNSIGNED NOT NULL,             -- Jahreszeit beider Höfe zu Beginn: Das Pferd altert nach dem schnelleren
-  start_an INT UNSIGNED NOT NULL,
+  start_an INT UNSIGNED NOT NULL,              -- Jahreszeit beim Leihenden zu Beginn, zurück nach zwei Jahreszeiten dort
+  jahreszeiten TINYINT UNSIGNED NOT NULL DEFAULT 2, -- so viel älter kommt das Pferd zurück
   bis DATETIME NOT NULL,
   zurueck DATETIME NULL,
   KEY (zurueck, bis),
@@ -204,7 +202,7 @@ CREATE TABLE regel (
   notiz VARCHAR(120) NOT NULL DEFAULT ''
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 INSERT INTO regel (name, wert, notiz) VALUES
-  ('jahreszeiten_am_tag', 4, ''), ('jahreszeiten_vorrat', 20, ''), ('gebuehr_verkauf', .05, 'Anteil am Preis'),
+  ('gebuehr_verkauf', .05, 'Anteil am Preis'),
   ('preis_min', .6, 'Anteil am Schätzwert'), ('preis_max', 1.5, 'Anteil am Schätzwert'), ('turnier_stunden', 8, ''),
   ('gruppe', 8, 'Starter je Gruppe'), ('vorgabe_unter', 32, 'Vorgabe, wenn weniger starten'), ('preisgeld_figuren', .8, 'ab Stufe 3');
 

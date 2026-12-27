@@ -1,0 +1,35 @@
+A) Entwicklung über 60 Jahre, 15 Höfe ohne Grenze
+Hofjahr | Stärke bestes Pferd, Mitte | schwächstes und stärkstes Zehntel | Taler, Mitte | Wert aller Pferde, Mitte
+1 | 45 | 43 bis 52 | 1671 | 5220
+3 | 53 | 50 bis 59 | 2124 | 7860
+5 | 61 | 53 bis 71 | 2174 | 10860
+8 | 72 | 60 bis 81 | 2141 | 14760
+12 | 80 | 70 bis 88 | 823 | 17650
+16 | 80 | 66 bis 94 | 656 | 18500
+24 | 86 | 75 bis 90 | 100 | 20200
+30 | 88 | 79 bis 92 | 115 | 22610
+45 | 82 | 77 bis 90 | 100 | 21610
+60 | 87 | 81 bis 95 | 100 | 22510
+
+B) Wann sind andere auf demselben Niveau? Echte Tage bis Hofjahr 12 und 16
+Spieler | bis Jahr 12 | bis Jahr 16
+Vielspieler, täglich 40 Jahreszeiten | 2 Tage | 2 Tage
+Feierabend, täglich 6 | 8 Tage | 11 Tage
+Wochenende, Sa und So je 16 | 13 Tage | 14 Tage
+Gelegentlich, täglich 2 | 24 Tage | 32 Tage
+
+C) Turniere nach 30 Tagen ohne Grenze, je ein Viertel jeder Spielerart. Anteil der Siege von Anteil der Starter
+Turnier | neu (Jahr 1 bis 4) | Wochenende (16 bis 30) | Feierabend (30 bis 45) | Vielspieler (45 und mehr)
+60 Starter, Achtergruppen nach Stärke | 23 % von 27 % | 26 % von 25 % | 26 % von 25 % | 25 % von 24 %
+16 Starter, Achtergruppen ohne Vorgabe | 0 % von 25 % | 29 % von 25 % | 35 % von 25 % | 35 % von 25 %
+16 Starter, Achtergruppen mit voller Vorgabe | 26 % von 25 % | 24 % von 25 % | 25 % von 25 % | 25 % von 25 %
+8 Starter ohne Vorgabe | 0 % von 25 % | 33 % von 25 % | 33 % von 25 % | 35 % von 25 %
+8 Starter mit voller Vorgabe | 23 % von 25 % | 25 % von 25 % | 26 % von 25 % | 25 % von 25 %
+
+D) Nur weiterklicken, ohne etwas zu tun (4 gut ausgebaute Höfe, zu Beginn im Mittel 1602 Taler)
+nach Jahren | Taler, Mitte | Wert aller Pferde, Mitte
+1 | 100 | 22690
+3 | 100 | 16970
+8 | 100 | 8680
+16 | 873 | 1220
+24 | 451 | 140

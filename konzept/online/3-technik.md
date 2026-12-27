@@ -48,15 +48,16 @@ Für Stufe 1 ist im Spiel schon eine Andockstelle vorhanden: `js/plaetze.js` kan
 - **Jeder Stand hat eine laufende Nummer.** Spielt man auf zwei Geräten, wird der neuere nicht überschrieben, sondern das Spiel fragt nach.
 - **Tägliche Sicherung** und ein Kontobuch, mit dem sich jeder Fehler nachvollziehen lässt.
 
-Der [Datenbankentwurf](schema.sql) ist in einer MariaDB angelegt und geprüft: Ein sechstes Mitglied, eine doppelte Buchung oder zu viele angesparte Jahreszeiten werden schon dort abgewiesen.
+Der [Datenbankentwurf](schema.sql) ist in einer MariaDB angelegt und geprüft: Ein sechstes Mitglied oder eine doppelte Buchung werden schon dort abgewiesen.
 
 ## Schutz vor Schummeln
 
 | Risiko | Stufe A | Stufe B |
 |---|---|---|
 | Taler oder Pferde erfinden | Grenzen je Jahreszeit, Kontobuch | Unmöglich, der Server rechnet |
-| Zufall wiederholen, bis das Fohlen passt | Jahreszeit zählt sofort als verbraucht | Server würfelt |
+| Zufall wiederholen, bis das Fohlen passt | Ergebnis wird sofort zentral gespeichert, kein Zurückladen | Server würfelt |
 | Hilfsprogramm fürs Tippen | Wirkung höchstens 5 % | Ebenso |
+| Programm, das Jahreszeiten durchklickt | Bringt kein Geld, siehe [Balancing](2-balancing.md) | Ebenso |
 | Zweitkonten | Einladungscode, Handel erst ab dem 2. Hofjahr | Dazu Preisgrenzen und Hinweise bei auffälligen Paaren |
 
 ## Reicht die Leistung?
@@ -64,7 +65,8 @@ Der [Datenbankentwurf](schema.sql) ist in einer MariaDB angelegt und geprüft: E
 Gemessen auf einem Kern dieses Testrechners:
 
 - Eine Jahreszeit eines Hofs im 12. Jahr dauert samt Laden und Speichern knapp 50 Millisekunden, das sind etwa **20 je Sekunde**.
-- 1.000 tägliche Spieler mit je vier Jahreszeiten brauchen damit rund dreieinhalb Minuten Rechenzeit **am Tag**.
+- Es gibt keine Grenze für Jahreszeiten. Selbst wenn 1.000 Spieler täglich je 40 spielen, sind das rund 33 Minuten Rechenzeit **am Tag** auf einem Kern.
+- Aufrufe eines Hofs werden nacheinander bearbeitet. Das ist keine Begrenzung, es verhindert nur, dass sich zwei Geräte in die Quere kommen.
 - Ein Spielstand ist als JSON rund 100.000 Zeichen groß. Das gepackte Format aus dem Spiel schaffte in früheren Messungen etwa ein Drittel davon. 1.000 Höfe brauchen also grob 35 bis 100 MB.
 
 Ein kleiner Server genügt lange. Eng wird es eher bei der Zeit für Betreuung und Meldungen.

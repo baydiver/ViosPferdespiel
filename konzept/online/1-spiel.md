@@ -5,7 +5,7 @@
 Ein Online-Hof ist ein eigener Spielstand in der Liste „Spielstände“. Er unterscheidet sich vom bisherigen Hof in vier Punkten:
 
 - **Neuer Anfang.** Kein Import aus Dateien oder Codes. Eigene Figur, Fotos und Abzeichen dürfen mit, Pferde und Taler nicht.
-- **Begrenztes Tempo.** Vier Jahreszeiten am Tag, bis zu 20 werden angespart. Neue Spieler starten mit acht.
+- **Unbegrenzt spielen.** So viele Jahreszeiten, wie man Lust hat, genau wie beim bisherigen Hof.
 - **Der Server führt Buch** über Pferde, Taler und Besitzer.
 - **Ohne Internet** kann man trainieren und pflegen. Für die nächste Jahreszeit, Handel und Turniere braucht es eine Verbindung.
 
@@ -13,11 +13,14 @@ Ein Online-Hof ist ein eigener Spielstand in der Liste „Spielstände“. Er un
 
 | Möglichkeit | Vorteil | Nachteil |
 |---|---|---|
-| **Jeder Hof hat seinen eigenen Kalender, aber begrenztes Tempo** (Vorschlag) | Niemand verpasst Geburten oder Turniere, weil er schläft | Höfe sind in verschiedenen Jahren |
+| **Jeder Hof hat seinen eigenen Kalender, ohne Grenze** (festgelegt) | Jeder spielt so viel und so schnell, wie er mag. Niemand verpasst Geburten, weil er schläft | Höfe sind in sehr verschiedenen Jahren. Das fangen die Regeln unten auf |
 | Eine Weltzeit, die Jahreszeit wechselt für alle gleichzeitig | Alle sind im selben Jahr | Wer arbeitet oder krank ist, fällt zurück, sein Hof läuft ohne ihn weiter |
-| Eigener Kalender ohne Grenze | Keine Einschränkung | Vielspieler laufen davon, siehe Balancing |
 
-Verschiedene Kalender sind unproblematisch, weil ein Pferd sein **Alter** mitbringt und kein Geburtsjahr. Markt und Turniere laufen in echter Zeit.
+Damit ein Hof im 5. und einer im 300. Jahr miteinander handeln können, gelten drei Grundsätze:
+
+- Ein Pferd bringt sein **Alter** mit und kein Geburtsjahr.
+- **Was zwischen zwei Höfen liegt, steht still.** Ein Pferd im Verkauf oder in der Auktion altert nicht, auch wenn der Verkäufer inzwischen 50 Jahre weiterspielt.
+- **Markt und Turniere laufen in echter Zeit.** Eine Auktion dauert 24 Stunden, egal wie viele Jahreszeiten jemand in dieser Zeit spielt.
 
 ## Handel
 
@@ -26,8 +29,8 @@ Verschiedene Kalender sind unproblematisch, weil ein Pferd sein **Alter** mitbri
 | **Verkauf** | Fester Preis, wer zuerst zusagt, bekommt das Pferd | 60 bis 150 % des Schätzwerts |
 | **Auktion** | 24 Stunden, Höchstgebot im Voraus möglich. Bietet jemand in den letzten fünf Minuten, verlängert sie sich um fünf | Start ab 50 % des Schätzwerts, nach oben offen |
 | **Gesuch** | „Suche Friesenstute, tragend, bis 2.500 Taler“ | Kostenlos, 14 Tage |
-| **Decken** | Hengst wird angeboten, das Fohlen gehört dem Besitzer der Stute | 3 bis 12 % des Hengstwerts, höchstens drei Stuten am Tag je Hengst |
-| **Leihen** | Stute oder Reitpferd auf Zeit | Zwei Jahreszeiten beim Leihenden, längstens sieben echte Tage |
+| **Decken** | Samen des Hengstes wird portionsweise angeboten, das Fohlen gehört dem Besitzer der Stute | 3 bis 12 % des Hengstwerts je Portion, zehn Portionen je Angebot |
+| **Leihen** | Stute oder Reitpferd auf Zeit | Zwei Jahreszeiten auf dem Hof des Leihenden, längstens sieben echte Tage |
 | **Beritt und Fohlenschule** | Jemand bildet dein Pferd aus | Preis je Lektion, Pferd kommt danach zurück |
 
 **Gebühr:** 5 % jedes Verkaufs gehen an den Verband. Das nimmt Taler aus dem Umlauf und hält die Preise stabil.
@@ -36,7 +39,13 @@ Verschiedene Kalender sind unproblematisch, weil ein Pferd sein **Alter** mitbri
 
 **Wiederverkauf:** Ein gekauftes Pferd kann frühestens nach vier eigenen Jahreszeiten weiterverkauft werden.
 
-**Alter beim Verleihen:** Ein verliehenes Pferd altert so viel, wie auf dem Hof vergangen ist, auf dem mehr Zeit verging. Sonst könnte man Pferde bei langsamen Freunden „einfrieren“.
+**Decken wie in echt:** Tiefgefrorener Samen hält sich in der Wirklichkeit jahrzehntelang. Genau das löst das Kalenderproblem: Das Angebot bleibt gültig, auch wenn der Hengst auf seinem Hof längst in Rente ist. Zehn Portionen je Angebot verhindern, dass bald alle Pferde vom selben Hengst abstammen.
+
+**Alter beim Verleihen:** Ein verliehenes Pferd kommt genau zwei Jahreszeiten älter zurück, egal wie viel der Besitzer inzwischen gespielt hat. Danach bleibt es mindestens vier Jahreszeiten zu Hause. Sonst könnte man Pferde bei Freunden „einfrieren“.
+
+**Übersichtlicher Markt:** Wer sehr viel spielt, züchtet auch sehr viele Pferde. Jeder darf beliebig viele anbieten, in der Liste stehen von jedem Hof aber höchstens fünf gleichzeitig, die übrigen rücken nach. So gehen kleine Höfe nicht unter.
+
+**Einsteigerhalle:** Ein Teil der Auktionen ist Höfen bis zum 8. Hofjahr vorbehalten. Dort können sie nicht von vollen Kassen überboten werden.
 
 ### Warum junge und alte Höfe einander brauchen
 
@@ -58,7 +67,7 @@ Verschiedene Kalender sind unproblematisch, weil ein Pferd sein **Alter** mitbri
 **Was man teilt:**
 
 - **Hengststation:** bis zu drei Hengste der Mitglieder. Sie bleiben Eigentum ihres Hofs. Jedes Mitglied hat je eigener Jahreszeit eine freie Bedeckung, der Besitzer bekommt dafür Zuchtpunkte.
-- **Zuchtziel:** alle zwei Wochen eines, gemeinsam aus drei Vorschlägen gewählt. Beispiele: „Sechs Friesenfohlen“, „Eine Farbe, die noch keiner im Zuchtbuch hat“, „Vier Fohlen, die besser sind als der eigene Schnitt“.
+- **Zuchtziel:** alle zwei Wochen eines, gemeinsam aus drei Vorschlägen gewählt. Von jedem Hof zählen die besten sechs Beiträge. So kann niemand das Ziel an einem Abend allein erledigen, und es kommt auf alle an. Beispiele: „Sechs Friesenfohlen“, „Eine Farbe, die noch keiner im Zuchtbuch hat“, „Vier Fohlen, die besser sind als der eigene Schnitt“.
 - **Zuchtbuch:** gemeinsamer Stammbaum aller Fohlen mit Ehrentafel.
 - **Kasse:** jeder zahlt höchstens 10 % seiner Einnahmen ein. Ausgezahlt wird nie, bezahlt werden nur gemeinsame Dinge wie Station, Schild und Deko. So lässt sich darüber kein Geld verschieben.
 
@@ -71,17 +80,17 @@ Verschiedene Kalender sind unproblematisch, weil ein Pferd sein **Alter** mitbri
 ## Turniere
 
 ### Gegen Spielfiguren
-Bleiben als verlässliche Einnahme. Die Preisgelder sinken auf 80 %, und ab dem vierten Start je Jahreszeit bringt jeder weitere 15 % weniger. Das trifft vor allem Höfe, die nur noch Turniere abarbeiten.
+Bleiben als verlässliche Einnahme, so oft man möchte. Die Preisgelder sinken auf 80 %.
 
 ### Gegen echte Spieler
-- **Alle acht Stunden** öffnet ein Turnier. Man reitet irgendwann in dieser Zeit, gewertet wird am Ende. Niemand muss gleichzeitig online sein.
+- **Alle acht Stunden** öffnet ein Turnier. Jeder Hof startet mit einem Pferd, irgendwann in dieser Zeit. Gewertet wird am Ende, niemand muss gleichzeitig online sein. Es zählt das Pferd, wie es beim Start war. Danach spielt man einfach weiter.
 - **Gruppen zu acht**, eingeteilt nach der Stärke des Pferdes in dieser Disziplin.
 - **Wenn zu wenige starten:** Aufgefüllt wird mit den letzten echten Ritten anderer Spieler, höchstens 14 Tage alt und als „Ritt von neulich“ gekennzeichnet. Es bleiben also immer echte Gegner. Reicht auch das nicht, gilt eine Vorgabe wie beim Golf: Schwächere Pferde bekommen ihren Rückstand gutgeschrieben.
 - **Eigener Ritt zählt:** Das bekannte Tippen im Takt entscheidet mit, höchstens aber um 5 %. So bleiben Pferd und Tagesform wichtiger als ein schnelles Handy oder ein Hilfsprogramm.
 
 ### Ligen und Belohnungen
 - Eine Saison dauert vier Wochen. Punkte gibt es für jeden Start und mehr für die Plätze eins bis drei.
-- **Nur die zehn besten Ergebnisse je Woche zählen.** Wer jeden Tag mehrmals startet, hat dadurch keinen Vorteil.
+- **Für die Liga zählen die zehn besten Ergebnisse je Woche.** Starten darf man immer. So hat auch eine Chance, wer nur am Wochenende Zeit hat.
 - Fünf Ligen von Bronze bis Champion. Am Saisonende steigt jeder um eine Liga ab, damit es wieder etwas zu erreichen gibt.
 - Punkte werden zu **Schleifen**, mit denen man Schönes kauft: besondere Schabracken, Mähnenfrisuren, Hofschilder, Deko, Rahmen für Fotos, Titel am Stallschild. Nichts davon macht Pferde stärker.
 - Der Sieger bekommt ein Abzeichen, das am Pferd bleibt und das auch andere sehen, dazu ein kleines Preisgeld wie bei einem Dorffest, höchstens fünfmal je Woche.

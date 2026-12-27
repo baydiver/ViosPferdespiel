@@ -2,9 +2,9 @@
 
 ## Wie gerechnet wurde
 
-Drei Testspieler (gemütlich, normal, ehrgeizig) haben mit den **echten Regeln** des Spiels zusammen 32 Höfe über je 30 Jahre geführt. Dazu kommen 30 Höfe über 16 Jahre mit gekürzten Preisgeldern. Die Mehrspieler-Ideen wurden mit diesen Höfen durchgespielt.
+Drei Testspieler (gemütlich, normal, ehrgeizig) haben mit den **echten Regeln** des Spiels zusammen 32 Höfe über je 30 Jahre geführt. Dazu kommen 30 Höfe über 16 Jahre mit gekürzten Preisgeldern und 15 Höfe über 60 Jahre für das Spielen ohne Grenze. Die Mehrspieler-Ideen wurden mit diesen Höfen durchgespielt.
 
-**Grenzen:** Testspieler sind keine Menschen. Sie züchten ohne Lieblinge, nehmen keine Wünsche an und nutzen weder Sponsoren noch Fohlenschule. Echte Höfe dürften etwas wohlhabender sein. Die Abstände und Reihenfolgen halte ich für belastbar, einzelne Talerbeträge nicht. Alle Ausgaben stehen in [rechnung/ergebnis.txt](rechnung/ergebnis.txt).
+**Grenzen:** Testspieler sind keine Menschen. Sie züchten ohne Lieblinge, nehmen keine Wünsche an und nutzen weder Sponsoren noch Fohlenschule. Echte Höfe dürften etwas wohlhabender sein. Die Abstände und Reihenfolgen halte ich für belastbar, einzelne Talerbeträge nicht. Alle Ausgaben stehen in [ergebnis.txt](rechnung/ergebnis.txt) und [ergebnis_lang.txt](rechnung/ergebnis_lang.txt).
 
 ## Der Abstand zwischen den Höfen
 
@@ -21,24 +21,38 @@ Mittlerer Hof des normalen Testspielers:
 
 - **Bei der Stärke ist der Abstand groß:** 21 Punkte zwischen Jahr 3 und Jahr 12. Im direkten Vergleich ist das aussichtslos.
 - **Beim Geld ist er klein:** Selbst ältere Höfe haben im Mittel kaum mehr als 3.000 Taler in der Kasse, weil sie ihr Geld verbauen. Große Höfe können den Markt also nicht einfach leerkaufen.
-- **Nach oben flacht es ab:** Von Jahr 12 bis 24 kommen nur noch 11 Punkte dazu.
+- **Nach oben flacht es ab:** Von Jahr 12 bis 24 kommen nur noch 11 Punkte dazu, danach kaum noch etwas.
 
-## Tempo
+## Unbegrenzt spielen: Läuft jemand davon?
 
-Erreichtes Hofjahr nach 30 Tagen:
+Festgelegt ist: Jeder spielt so viele Jahreszeiten, wie er mag. Ein Vielspieler kann in 30 Tagen 300 Hofjahre schaffen, ein Wochenendspieler rund 30. Deshalb habe ich 15 Höfe je 60 Jahre lang durchgespielt, dazu drei einzelne über 100 Jahre:
 
-| Regel | Vielspieler | Feierabend | Wochenende | Abstand |
-|---|---:|---:|---:|---:|
-| Ohne Grenze | 300 | 45 | 32 | 9,4-fach |
-| 4 am Tag, 12 ansparen | 31 | 31 | 16 | 1,9-fach |
-| **4 am Tag, 20 ansparen** | **31** | **31** | **24** | **1,3-fach** |
-| 6 am Tag, 30 ansparen | 47 | 45 | 32 | 1,5-fach |
+| Hofjahr | Stärke des besten Pferds | Die meisten Höfe liegen zwischen |
+|---:|---:|---|
+| 1 | 45 | 43 und 52 |
+| 5 | 61 | 53 und 71 |
+| 8 | 72 | 60 und 81 |
+| 12 | 80 | 70 und 88 |
+| 16 | 80 | 66 und 94 |
+| 30 | 88 | 79 und 92 |
+| 60 | 87 | 81 und 95 |
 
-Angenommen sind täglich bis zu 40 Jahreszeiten (Vielspieler), täglich sechs (Feierabend) und samstags und sonntags je bis zu 16 (Wochenende).
+**Die Stärke wächst nicht endlos.** Ab etwa dem 12. bis 16. Hofjahr pendelt sie auf hohem Niveau, weil Pferde altern, in Rente gehen und jede Generation neu ausgebildet werden muss. Auch die Höfe über 100 Jahre lagen am Ende bei 81 bis 91. Entscheidend ist also nur, wann jemand dieses Niveau erreicht:
 
-Das Ansparen ist entscheidend: Es schützt alle, die nicht jeden Tag spielen. Zwischen Vielspieler und Feierabendspieler gibt es dann keinen Unterschied mehr.
+| Spieler | Echte Tage bis Hofjahr 12 | bis Hofjahr 16 |
+|---|---:|---:|
+| Vielspieler, täglich 40 Jahreszeiten | 2 | 2 |
+| Feierabend, täglich 6 | 8 | 11 |
+| Wochenende, samstags und sonntags je 16 | 13 | 14 |
+| Gelegentlich, täglich 2 | 24 | 32 |
 
-**Wer später einsteigt**, bleibt trotzdem zurück. Dagegen helfen die Einteilung nach Stärke, fremde Hengste, Patenschaften und die Saison mit Neustart der Ligen. Zusätzlich möglich: In den ersten acht Hofjahren gibt es sechs statt vier Jahreszeiten am Tag.
+Nach spätestens zwei bis fünf Wochen sind alle auf Augenhöhe. Einen Vorsprung hat ein Vielspieler vor allem in den ersten Tagen einer neuen Spielwelt.
+
+**Was viel Spielen trotzdem bringt:** mehr seltene Farben, ein volleres Zuchtbuch, mehr Ansehen, mehr Auswahl beim Züchten. Das ist gewollt, es macht andere nicht chancenlos.
+
+**Bloßes Weiterklicken bringt nichts.** Vier gut ausgebaute Höfe, auf denen niemand etwas tat, hatten nach einem Jahr noch 100 Taler, und nach acht Jahren war der Pferdewert auf weniger als die Hälfte gesunken. Eine Bremse gegen Durchklicken ist also unnötig.
+
+**Was ich nicht ausschließen kann:** Menschen züchten gezielter als meine Testspieler und könnten näher an die Höchstwerte kommen. Die Werte sind im Spiel aber nach oben begrenzt, ein endloser Vorsprung ist auch dann nicht möglich. Beim Geld bin ich unsicherer: Meine Testspieler verbauen fast alles, ein sparsamer Vielspieler könnte viel anhäufen. Dagegen helfen Einsteigerhalle, Gebühren und die Kontrollwerte am Ende dieser Seite.
 
 ## Turniere
 
@@ -51,6 +65,20 @@ Das Ansparen ist entscheidend: Es schützt alle, die nicht jeden Tag spielen. Zw
 | **Gruppen zu acht nach Stärke des Pferdes** | **24 %** | **6 %** |
 
 Die heutigen Klassen sind zu breit: Wer gerade so hineinkommt, hat kaum eine Chance. In Achtergruppen nach Stärke hat jeder eine reelle. Bei völligem Gleichstand wären es 12,5 %.
+
+### Nach 30 Tagen ohne Grenze
+
+Je ein Viertel Neulinge (Jahr 1 bis 4), Wochenend-, Feierabend- und Vielspieler. Fair wären jeweils rund 25 % der Siege:
+
+| Turnier | Neulinge | Wochenende | Feierabend | Vielspieler |
+|---|---:|---:|---:|---:|
+| **60 Starter in Achtergruppen** | **23 %** | **26 %** | **26 %** | **25 %** |
+| 16 Starter ohne Vorgabe | 0 % | 29 % | 35 % | 35 % |
+| **16 Starter mit voller Vorgabe** | **26 %** | **24 %** | **25 %** | **25 %** |
+| 8 Starter ohne Vorgabe | 0 % | 33 % | 33 % | 35 % |
+| **8 Starter mit voller Vorgabe** | **23 %** | **25 %** | **26 %** | **25 %** |
+
+Zwischen Wochenend- und Vielspielern gibt es kaum noch einen Unterschied. Schutz brauchen nur Neulinge, und den geben Achtergruppen oder in kleinen Runden die Vorgabe.
 
 ### Wenn wenige mitmachen
 
@@ -85,7 +113,7 @@ Mögliche Stärke des Fohlens, wenn es voll ausgebildet ist:
 
 Mit einem Spitzenhengst ist ein junger Hof bei den **Anlagen** in einer Generation auf Augenhöhe. Bis das Fohlen erwachsen und ausgebildet ist, vergehen aber mehrere Hofjahre. Das ist erwünscht: Es lohnt sich, die Großen zu fragen, und niemand wird über Nacht stark.
 
-Die Kehrseite: Wenn alle denselben Spitzenhengst nutzen, wird das Blut überall gleich. Deshalb höchstens drei Stuten am Tag je Hengst. Außerdem wirkt Inzucht wie bisher.
+Die Kehrseite: Wenn alle denselben Spitzenhengst nutzen, wird das Blut überall gleich. Deshalb zehn Portionen je Angebot. Außerdem wirkt Inzucht wie bisher.
 
 ## Kaufen
 
@@ -128,4 +156,4 @@ Schulden entstehen auch bei 50 % nicht, aber der Hof wächst deutlich langsamer.
 | Fohlen vom selben Hengst | über 10 % aller Fohlen |
 | Neue Spieler, die nach sieben Tagen noch da sind | unter 30 % |
 
-Die Stellschrauben (Tempo, Gebühren, Preisgelder, Gruppengröße) gehören deshalb in eine Tabelle auf dem Server. So lassen sie sich ohne neue Spielversion ändern.
+Die Stellschrauben (Gebühren, Preisgelder, Gruppengröße, Vorgabe) gehören deshalb in eine Tabelle auf dem Server. So lassen sie sich ohne neue Spielversion ändern.
