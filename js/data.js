@@ -1,6 +1,6 @@
 /* Stammdaten: Rassen, Kreuzungen, Merkmale, Disziplinen, Personen, Ausbau. */
 const D = {};
-D.fassung = 2612271436; // Stand des Spiels, gleich in index.html, data.js und ui.js
+D.fassung = 2612271513; // Stand des Spiels, gleich in index.html, data.js und ui.js
 D.stats = [['tempo', 'Tempo'], ['ausd', 'Ausdauer'], ['spr', 'Springkraft'], ['gang', 'Gangwerk'], ['nerv', 'Gelassenheit'], ['ext', 'Exterieur'], ['zug', 'Zugkraft']];
 // Körperbau: h Stockmaß cm, bulk Masse, legs Beinlänge, arch Halsbogen, dish Hechtkopf, mane Langhaar, fea Behang, stand Stehmähne,
 // mealy helles Maul/Bauch, sock Beinabzeichen, face Kopfabzeichen, shade Farbtiefe
@@ -193,7 +193,7 @@ D.crosses = [
 D.baseColors = ['Fuchs', 'Lichtfuchs', 'Mushroom', 'Brauner', 'Rappe', 'Palomino', 'Buckskin', 'Rauchrappe', 'Cremello', 'Perlino', 'Smoky Cream', 'Rotfalbe', 'Braunfalbe', 'Mausfalbe', 'Dunalino', 'Dunskin', 'Rauchfalbe', 'Gold-Champagner', 'Amber-Champagner', 'Classic-Champagner', 'Ivory-Champagner', 'Silberbrauner', 'Silberrappe', 'Silberfalbe', 'Silberbuckskin', 'Silber-Rauchrappe'];
 D.patterns = ['Schimmel', 'Stichelhaar', 'Schecke', 'Volltiger', 'Schabrackentiger', 'Weißtiger', 'Splash-Schecke', 'Sabino', 'Sabinoweiß', 'Rahmenschecke', 'Locken', 'Metallglanz', 'Blaue Augen', 'Stehmähne'];
 // Anzeigenamen: Im Spielstand stehen die kurzen Namen, gezeigt werden die Fachbegriffe der Pferdeleute
-D.farbN = { Schecke: 'Tobiano-Schecke', Rahmenschecke: 'Overo-Schecke', Lichtfuchs: 'Fuchs mit hellem Langhaar' }; D.farbe = x => D.farbN[x] || x;
+D.farbN = { Schecke: 'Tobiano-Schecke', Rahmenschecke: 'Overo-Schecke', Lichtfuchs: 'Fuchs mit hellem Langhaar', Rauchrappe: 'Smoky Black', 'Silber-Rauchrappe': 'Silber-Smoky-Black' }; D.farbe = x => D.farbN[x] || x;
 D.rarity = { Mushroom: 1.3, Palomino: 1.15, Buckskin: 1.12, Cremello: 1.3, Perlino: 1.3, 'Smoky Cream': 1.35, Mausfalbe: 1.15, Dunalino: 1.3, Dunskin: 1.25, Rauchfalbe: 1.35, 'Gold-Champagner': 1.35, 'Amber-Champagner': 1.35, 'Classic-Champagner': 1.4, 'Ivory-Champagner': 1.6, Silberbrauner: 1.2, Silberrappe: 1.25, Silberfalbe: 1.45, Lichtfuchs: 1.05, Schecke: 1.08, Volltiger: 1.18, Schabrackentiger: 1.12, 'Weißtiger': 1.25, Locken: 1.12, Metallglanz: 1.2, 'Blaue Augen': 1.2, Stichelhaar: 1.08, Silberbuckskin: 1.4, 'Silber-Rauchrappe': 1.35, 'Splash-Schecke': 1.25, Sabino: 1.08, Sabinoweiß: 1.35, Rahmenschecke: 1.2 };
 D.disc = {
   schau: { name: 'Zuchtschau', w: { ext: .55, gang: .3, nerv: .15 }, info: 'Richter bewerten Körperbau und Gang. Ab Landesebene gibt es die Prämierung.', gait: 'trot', v: 2.8, cues: ['Aufstellen', 'Stillstehen', 'Antreten', 'Schritt zeigen', 'Antraben', 'Trab zeigen', 'Freier Trab', 'Durchparieren', 'Aufstellen', 'Mustern'] },
