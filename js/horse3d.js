@@ -354,12 +354,13 @@ const Horse3D = (() => {
     trot: { td: [1.0, .50, .50, 0], b: .42, T: v => cl(.80 - .028 * v, .60, .80), lift: [.17, .13], kn: 1.35, sink: .34 },
     canter: { td: [.48, .27, .27, 0], b: .31, T: () => .61, lift: [.21, .19], kn: 1.45, sink: .40 },
     gallop: { td: [.52, .38, .13, 0], b: .195, T: () => .50, lift: [.27, .25], kn: 1.6, sink: .44 },
-    toelt: { td: [.75, .25, .50, 0], b: .46, T: v => cl(.74 - .035 * v, .50, .66), lift: [.235, .12], kn: 1.5, sink: .24 } // Viertakt wie im Schritt, aber ohne Schwebephase und mit hoher Vorhand: Der Rücken bleibt ruhig
+    toelt: { td: [.75, .25, .50, 0], b: .46, T: v => cl(.74 - .035 * v, .50, .66), lift: [.235, .12], kn: 1.5, sink: .24 }, // Viertakt wie im Schritt, aber ohne Schwebephase und mit hoher Vorhand: Der Rücken bleibt ruhig
+    pass: { td: [.545, .045, .50, 0], b: .235, T: v => cl(.60 - .012 * v, .44, .54), lift: [.20, .15], kn: 1.25, sink: .40 } // Rennpass: Das Beinpaar einer Seite schwingt gemeinsam, der Hinterhuf fußt einen Hauch früher, dazwischen fliegt das Pferd
   };
   const GN = Object.keys(GAIT), ang = v => Math.atan2(v[1], v[0]), sub = (a, b) => [a[0] - b[0], a[1] - b[1]], len = v => Math.hypot(v[0], v[1]), rotv = (v, a) => { const c = C(a), s = S(a); return [v[0] * c - v[1] * s, v[0] * s + v[1] * c]; };
   function initPose(h) {
     const J = h.K.J, seg = L => { const v = [0, 1, 2, 3].map(i => sub(L[i + 1], L[i])); return { p0: L[0], v, a: v.map(ang), l: v.map(len), co: L[4] }; };
-    h.F = seg(J.F); h.H = seg(J.H); h.ph = Math.random(); h.t = Math.random() * 60; h.gait = 'idle'; h.g = { walk: 0, trot: 0, canter: 0, gallop: 0, toelt: 0, graze: 0 }; h.mv = 0; h.act = 0; h.rear = 0; h.relax = .4; h.tail = { z: 0, vz: 0, x: 0, vx: 0 }; h.v0 = 0; h.yaw = 0; h.err = { slide: 0, miss: 0 };
+    h.F = seg(J.F); h.H = seg(J.H); h.ph = Math.random(); h.t = Math.random() * 60; h.gait = 'idle'; h.g = { walk: 0, trot: 0, canter: 0, gallop: 0, toelt: 0, pass: 0, graze: 0 }; h.mv = 0; h.act = 0; h.rear = 0; h.relax = .4; h.tail = { z: 0, vz: 0, x: 0, vx: 0 }; h.v0 = 0; h.yaw = 0; h.err = { slide: 0, miss: 0 };
     const r = () => (Math.random() - .5) * .07; h.ft = [0, 1, 2, 3].map(i => ({ on: true, x: r(), z: 0, y: 0, u: 0, fx: 0, fz: 0, st: r() + (i > 1 ? .01 : 0), th: 0, tp: 0, k: 0, ld: 0 }));
     grazeFit(h);
   }
@@ -421,10 +422,10 @@ const Horse3D = (() => {
     if (O.onStep && dt) { if (jt !== null && jt > -.64 && jt < .74) { if (h.jt0 !== undefined) for (const [q, s] of [[.43, 1.3], [.49, 1.15], [.64, 1], [.69, .9]]) if (h.jt0 < q && jt >= q) O.onStep(h, s, spd); h.jt0 = jt; } else { h.jt0 = undefined; if (moving && mv > .35 && h.ph0 !== undefined) for (let k = 0; k < 4; k++) if ((ph - P.td[k] + 2) % 1 < (h.ph0 - P.td[k] + 2) % 1 - .5) O.onStep(h, k < 2 ? 1 : .88, spd); } h.ph0 = ph; }
 
     // Rumpf
-    const [ww, wt, wc, wg, wo] = ws, c1 = x => C(TAU * (ph - x)), c2 = x => C(2 * TAU * (ph - x)); let y = 0, pitch = 0, pel = 0, n1 = 0, n2 = 0, n3 = 0, hp = 0, roll = 0, dx = 0;
-    y += mv * (ww * (-.010 - .008 * c2(.06)) + wt * (-.026 - .030 * boost * c2(.21)) + wc * (-.036 + .040 * c1(.92)) + wg * (-.075 + .030 * c1(.88)));
-    pitch += mv * (wc * .070 * c1(.04) + wg * .040 * c1(.02) + wt * .008 * c2(.1)); pel += mv * (wc * .10 * c1(.98) + wg * .16 * c1(.96) + ww * .02 * c2(.0)); roll += mv * (ww * .018 + wt * .010) * S(TAU * ph);
-    n1 += mv * (ww * (-.13 + .062 * c2(.30)) + wo * (.16 + .018 * c2(.30)) + wt * -.03 + wc * (-.13 + .055 * c1(.06)) + wg * (-.40 + .06 * c1(.05))); hp += mv * (ww * (.06 - .03 * c2(.30)) + wt * -.04 + wc * .05 + wg * .24);
+    const [ww, wt, wc, wg, wo, wp] = ws, c1 = x => C(TAU * (ph - x)), c2 = x => C(2 * TAU * (ph - x)); let y = 0, pitch = 0, pel = 0, n1 = 0, n2 = 0, n3 = 0, hp = 0, roll = 0, dx = 0;
+    y += mv * (ww * (-.010 - .008 * c2(.06)) + wt * (-.026 - .030 * boost * c2(.21)) + wc * (-.036 + .040 * c1(.92)) + wg * (-.075 + .030 * c1(.88)) + wp * (-.060 - .016 * c2(.13)));
+    pitch += mv * (wc * .070 * c1(.04) + wg * .040 * c1(.02) + wt * .008 * c2(.1)); pel += mv * (wc * .10 * c1(.98) + wg * .16 * c1(.96) + ww * .02 * c2(.0)); roll += mv * ((ww * .018 + wt * .010) * S(TAU * ph) + wp * .042 * S(TAU * (ph + .13)));
+    n1 += mv * (ww * (-.13 + .062 * c2(.30)) + wo * (.16 + .018 * c2(.30)) + wt * -.03 + wc * (-.13 + .055 * c1(.06)) + wg * (-.40 + .06 * c1(.05)) + wp * -.16); hp += mv * (ww * (.06 - .03 * c2(.30)) + wt * -.04 + wc * .05 + wg * .24 + wp * .10);
     const br = S(t * 1.35), id = (1 - mv) * (1 - gz); h.relax += ((opt.square ? .02 : S(t * .083 + h.ph * 9) > .05 ? .85 : .22) - h.relax) * Math.min(1, dt * (opt.square ? 3 : .5)); const rx = h.relax * id;
     n1 += -.26 * rx + br * .006 * id + S(t * .31) * .025 * id; n2 += -.05 * rx; hp += .17 * rx + S(t * .47 + 1) * .035 * id; pitch += br * .0015 * id;
     const glance = S(t * .19) * S(t * .113 + 2) * id;
@@ -445,7 +446,7 @@ const Horse3D = (() => {
     const Rw = [J.root[0] + dx, J.root[1] + y], toW = (p, a = pitch) => { const d = rotv(sub(p, J.root), a); return [Rw[0] + d[0], Rw[1] + d[1]]; }, pw = toW(J.pelvis), out = h.out || (h.out = [{}, {}, {}, {}]); let swing = h.ft.filter(f => !f.on).length; h.err.slide = h.err.miss = 0;
     const heel = (th, r = K.huf?.[3] || .062) => [r - r * C(th) - .080 * S(th), -r * S(th) + .080 * C(th) - .080]; // Abrollen über die Zehe
     for (let i = 0; i < 4; i++) {
-      const f = h.ft[i], fore = i < 2, L = fore ? h.F : h.H, sg = i % 2 ? -1 : 1, x0 = L.co[0], cx = (fore ? -.035 : .045) * (1 - .8 * wt * mv), zo = fore ? 0 : sg * mv * (wt * .085 + wc * .07 + wg * .12 + ww * .015) * (1 + K.foal * .35), S2 = stride * P.b / 2; let p = ((ph - P.td[i]) % 1 + 1) % 1;
+      const f = h.ft[i], fore = i < 2, L = fore ? h.F : h.H, sg = i % 2 ? -1 : 1, x0 = L.co[0], cx = (fore ? -.035 : .045) * (1 - .8 * wt * mv), zo = fore ? 0 : sg * mv * (wt * .085 + wc * .07 + wg * .12 + ww * .015 + wp * .06) * (1 + K.foal * .35), S2 = stride * P.b / 2; let p = ((ph - P.td[i]) % 1 + 1) % 1;
       const stand = gz > .5 && fore ? (i ? -.13 : .17) * (1 - h.gz.pitch * 3.4) : opt.square ? 0 : f.st, vxl = (-vm - w * sg * K.zl) * dt; if (f.on) { f.x += vxl; f.z += (w * (x0 + f.x) - vq) * dt; }
       const airborne = rr > .05 && fore, S2l = cx + S2, forced = jt !== null && jt >= JP.off[i] && jt < JP.land[i];
       let X, Y, th = 0, tp = 0, kap = 0;
@@ -489,7 +490,7 @@ const Horse3D = (() => {
     const flick = (a, o) => Math.pow(Math.max(0, S(t * a + o)), 24); b[29].rotation.set(0, -.25 * flick(.9, 1), .10 * S(t * .5) + .35 * flick(1.1, 4) - .28 * mv * (wg + wc * .3)); b[30].rotation.set(0, .25 * flick(.8, 3), .10 * S(t * .43 + 2) + .35 * flick(.7, 0) - .28 * mv * (wg + wc * .3));
     if (h.miAn) { const e = -.75 * Math.max(0, -mi.ohr) + .22 * Math.max(0, mi.ohr); for (const [B, s] of [[29, 1], [30, -1]]) { b[B].rotation.z = b[B].rotation.z * (1 - Math.min(1, Math.abs(mi.ohr) + mi.seit)) + e - .35 * mi.seit; b[B].rotation.x = s * .62 * mi.seit; b[B].rotation.y += s * -.55 * mi.seit; } h.lippe.value.z = mi.lippe * (.85 + .15 * S(t * 9)); h.schlag = mi.schweif; } else { b[29].rotation.x = b[30].rotation.x = 0; h.lippe.value.z = 0; h.schlag = 0; }
     h.U.uBlink.value = Math.max(h.miAn ? mi.lid * .62 : 0, flick(.77, 2) > .86 || flick(1.31, 5) > .92 ? 1 : 0);
-    const T = h.tail, run = mv * (wt * .22 + wc * .55 + wg * .95) + (jt !== null ? .25 : 0) + rr * .1, sway = (h.schlag || 0) * .75 * S(t * 7.5) + S(t * 1.7) * (.05 + .20 * Math.max(0, S(t * .41)) ** 2) + roll * 4, st = 42, dm = 6.5; for (let k = 0, n = Math.max(1, Math.ceil(dt / .017)), d = dt / n; k < n; k++) { T.vz += ((-run - T.z) * st - T.vz * dm - (y - (h.y0 ?? y)) / Math.max(dt, .008) * 3.2 * 0) * d; T.z += T.vz * d; T.vx += ((sway - T.x) * st * .6 - T.vx * dm) * d; T.x += T.vx * d; }
+    const T = h.tail, run = mv * (wt * .22 + wo * .25 + wc * .55 + wp * .75 + wg * .95) + (jt !== null ? .25 : 0) + rr * .1, sway = (h.schlag || 0) * .75 * S(t * 7.5) + S(t * 1.7) * (.05 + .20 * Math.max(0, S(t * .41)) ** 2) + roll * 4, st = 42, dm = 6.5; for (let k = 0, n = Math.max(1, Math.ceil(dt / .017)), d = dt / n; k < n; k++) { T.vz += ((-run - T.z) * st - T.vz * dm - (y - (h.y0 ?? y)) / Math.max(dt, .008) * 3.2 * 0) * d; T.z += T.vz * d; T.vx += ((sway - T.x) * st * .6 - T.vx * dm) * d; T.x += T.vx * d; }
     const lagY = dt ? cl(((h.y0 ?? y) - y) / dt, -3, 3) : 0; h.lag = (h.lag || 0) + (lagY - (h.lag || 0)) * Math.min(1, dt * 9); h.y0 = y; b[26].rotation.set(T.x, 0, T.z - pitch * .5 - h.lag * .05 - .75 * (opt.tief || 0)); b[27].rotation.set(T.x * .7 + S(t * 1.7 - .8) * .04, 0, T.z * .15 + run * .28 - h.lag * .06); b[28].rotation.set(T.x * .5 + S(t * 1.7 - 1.5) * .05, 0, run * .35 - h.lag * .07);
     // Mähne: Luftwiderstand wächst mit dem Quadrat des Tempos, dazu schwingt das Haar gedämpft nach
     const M = h.mane || (h.mane = { x: 0, vx: 0, y: 0, vy: 0 }), wd = Math.min(1.35, (v / 9) ** 2 * 1.1), ax = dt ? cl((v - (h.vp ?? v)) / dt, -8, 8) : 0; h.vp = v; for (let k = 0, n = Math.max(1, Math.ceil(dt / .017)), d = dt / n; k < n; k++) { M.vx += ((wd + ax * .035 - M.x) * 70 - M.vx * 7) * d; M.x += M.vx * d; M.vy += ((h.lag * .16 - M.y) * 90 - M.vy * 8) * d; M.y += M.vy * d; }

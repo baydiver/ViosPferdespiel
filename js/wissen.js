@@ -297,7 +297,10 @@ if (typeof require !== 'undefined' && typeof Game === 'undefined') globalThis.Ga
     ['Königin Elisabeth II. ritt noch mit 96 Jahren aus. Ihre Stute hieß Emma und war ein Fell-Pony.', 'fell'],
     ['Bei der Schweizer Armee tragen Freiberger bis heute Lasten durch die Berge, dorthin, wo kein Auto fährt.', 'freiberger'],
     ['Das Morgan Horse ist seit 1961 das offizielle Staatstier von Vermont in den USA.', 'morgan'],
-    ['Die Trakehnerstute Dalera gewann mit Jessica von Bredow-Werndl vier olympische Goldmedaillen, zwei in Tokio und zwei in Paris.', 'trakehner']
+    ['Die Trakehnerstute Dalera gewann mit Jessica von Bredow-Werndl vier olympische Goldmedaillen, zwei in Tokio und zwei in Paris.', 'trakehner'],
+    ['Beim Passrennen wird im Galopp gestartet. Erst danach legt sich das Pferd in den Rennpass, die langen Rennen gehen über 250 Meter.', 'islaender'],
+    ['Wer den Gangartschalter von beiden Eltern geerbt hat, kann oft Tölt und Pass. Mit nur einer Kopie fallen Trab und Galopp leichter.', 'islaender'],
+    ['Tölt und Schritt haben dieselbe Fußfolge. Im Tölt ist immer mindestens ein Huf am Boden, deshalb sitzt man so ruhig.', 0, 'K']
   ];
   const ALT = ['Einem geschenkten Gaul schaut man nicht ins Maul. Am Gebiss erkennt man nämlich sein Alter.', 'Das Glück der Erde liegt auf dem Rücken der Pferde.', 'Das Pferd, das den Hafer verdient, bekommt ihn nicht.', 'Das Auge des Herrn macht das Vieh fett.', 'Man soll das Pferd nicht beim Schwanz aufzäumen.', 'Immer langsam mit den jungen Pferden!', 'Man hat schon Pferde vor der Apotheke kotzen sehen. In Wahrheit können sie das gar nicht.',
     'Mit guten Freunden kann man Pferde stehlen.', 'Wer gut schmiert, der gut fährt.', 'Übung macht den Meister.', 'Es ist noch kein Meister vom Himmel gefallen.', 'Kräht der Hahn auf dem Mist, ändert sich das Wetter, oder es bleibt, wie es ist.', 'Ist der Mai kühl und nass, füllt es dem Bauern Scheun und Fass.', 'Abendrot, Schönwetterbot. Morgenrot, Schlechtwetter droht.', 'Wenn Schwalben niedrig fliegen, werden wir Regen kriegen.', 'Regnet es am Siebenschläfertag, es noch sieben Wochen regnen mag.'];
