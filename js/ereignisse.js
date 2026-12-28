@@ -2,7 +2,7 @@
    Aufbau wie in besuch.js und uebung.js. Beim Duschen und bei Kunststücken kommt etwa in einem von zehn Fällen etwas dazwischen. Die Besucher selbst zeichnet gaeste.js. Ohne Grafik. */
 if (typeof require !== 'undefined' && typeof Game === 'undefined') { globalThis.Game = require('./besuch.js'); require('./uebung.js'); }
 (G => {
-  const rnd = () => Math.random(), pets = k => G.s.pets.filter(p => p.k === k), nass = () => ['regen', 'matsch', 'gewitter', 'sturm', 'nebel'].includes(G.wx().k);
+  const rnd = () => Math.random(), pets = k => G.zahm(k), nass = () => ['regen', 'matsch', 'gewitter', 'sturm', 'nebel'].includes(G.wx().k);
   Object.assign(D.besuch, {
     katze2: { o: 'ps', w: () => pets('cat').length, g: 'katze', m: { ohr: 1, senk: .3 }, t: '{k} setzt sich genau vor {n} hin und starrt unbeweglich nach oben.', a: [{ n: 'Das Blickduell abwarten', ok: ['{n} blinzelt zuerst. {k} putzt sich zufrieden die Pfote.', 2, { tier: 2, joy: 1 }] }, { n: 'Sanft dazwischengehen', ok: ['Beide tun so, als wäre nichts gewesen.', 1, {}] }] },
     katze3: { o: 'ps', w: () => pets('cat').length, g: 'katze', m: { ohr: .9, seit: .3 }, t: '{k} schleicht geduckt vorbei, immer einer Maus hinterher.', a: [{ n: 'Ganz still zusehen', ok: ['Die Maus ist schneller. {n} schnaubt, es klingt fast wie Lachen.', 2, { mut: 1 }] }, { n: '{k} mit Futter ablenken', ok: ['Für ein Stück Käse vergisst {k} jede Maus.', 0, { tier: 5 }] }] },
