@@ -2,7 +2,7 @@
    Anders als im Training kommen sie hier regelmäßig vor. Die Besucher selbst stehen in putzplatz.js (W.gast). Ohne Grafik. */
 if (typeof require !== 'undefined' && typeof Game === 'undefined') globalThis.Game = require('./fohlenschule.js');
 (G => {
-  const rnd = () => Math.random(), cl = (v, a, b) => Math.max(a, Math.min(b, v)), pick = a => a[Math.floor(rnd() * a.length)], tier = k => G.s.pets.filter(p => p.k === k);
+  const rnd = () => Math.random(), cl = (v, a, b) => Math.max(a, Math.min(b, v)), pick = a => a[Math.floor(rnd() * a.length)], tier = k => G.zahm(k);
   /* o Ort: p Pflege, s Fohlenschule. z Jahreszeiten, w Bedingung, g Besucher im Bild, m Miene des Pferdes, t Text, a Möglichkeiten
      Möglichkeit: n Text, p Chance, ok und no Ergebnis [Text, Vertrauen, Zusatz]; Zusatz: fat Müdigkeit, joy Laune, rep Ansehen, mut Mut in der Schule, c Kosten, tier Bindung des Tieres */
   D.besuch = {
