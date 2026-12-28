@@ -97,8 +97,8 @@ vec3 paint(vec3 c,vec3 N,float sh,float lift,float ao,vec3 gloss,float soft,floa
 float gDepth=-1.;
 // Halme und Blumen melden die Tiefe des Bodens dahinter, so bleiben sie frei von Rändern und Verschattung
 float onGround(){return vD*cameraPosition.y/max(cameraPosition.y-vW.y,.1);}
-uniform vec4 uFog;uniform float uFar,uFogK; // Luftperspektive: Ferne nimmt die Farbe des Horizonts an
-void put(vec3 c,vec3 N){if(vD<440.)c=mix(c,uFog.rgb,uFog.a*(1.-exp(-max(0.,vD-uFar)*uFogK)));oC=vec4(min(c,24.),1.);oN=vec4(N,1./(gDepth>0.?gDepth:vD));} // Kehrwert der Tiefe: Randpunkte gehören so zum nahen Ding
+uniform vec4 uFog;uniform float uFar,uFogK,uKl; // Luftperspektive: Ferne nimmt die Farbe des Horizonts an
+void put(vec3 c,vec3 N){if(vD<440.)c=mix(c,uFog.rgb,uFog.a*(1.-exp(-max(0.,vD-uFar)*uFogK)));oC=vec4(min(c,24.),1.-uKl);oN=vec4(N,1./(gDepth>0.?gDepth:vD));} // Kehrwert der Tiefe: Randpunkte gehören so zum nahen Ding; uKl meldet Tiere, die der Pinselstrich in Ruhe lassen soll
 // Unebenheit aus einem Höhenfeld h: kippt die Normale, ohne Geometrie zu brauchen
 vec3 bump(vec3 N,float h,float k){vec3 dx=dFdx(vW),dy=dFdy(vW);float hx=dFdx(h),hy=dFdy(h);vec3 r1=cross(dy,N),r2=cross(N,dx);float det=dot(dx,r1);vec3 g=sign(det)*(hx*r1+hy*r2);float m=abs(det)+1e-9;vec3 q=g/m*k;float l=length(q);return normalize(N-q/(1.+l*.6));}
 `;
@@ -126,7 +126,7 @@ Ink.mat = function (o = {}) {
     side: o.side ?? THREE.FrontSide, blending: THREE.NoBlending,
     uniforms: Object.assign({
       uL: { value: Ink.light }, uCol: { value: new THREE.Color(o.baked ? 0xffffff : o.color ?? 0xffffff) }, uSky: Ink.sky, uSun: Ink.sun, uBnc: Ink.bounce, uFog: Ink.fog, uFar: Ink.far, uFogK: Ink.fogK, uLn: Ink.lampAn, uLp: Ink.lampen, uWind: Ink.wind, uNz: Ink.nz,
-      uSM0: Ink.smap[0].tex, uSM1: Ink.smap[1].tex, uS0: Ink.smap[0].mat, uS1: Ink.smap[1].mat, uSO: Ink.shadowOn, uT: Ink.time, uSway: { value: o.sway || 0 }
+      uSM0: Ink.smap[0].tex, uSM1: Ink.smap[1].tex, uS0: Ink.smap[0].mat, uS1: Ink.smap[1].mat, uSO: Ink.shadowOn, uT: Ink.time, uSway: { value: o.sway || 0 }, uKl: { value: o.hair || o.klar ? 1 : 0 }
     }, o.uniforms || {})
   });
   m.userData.o = o; return m;
@@ -191,12 +191,14 @@ Ink.Pipeline = class {
       vec3 tone(vec3 c){float x=min(c.r,min(c.g,c.b)),f=x<.08?x-6.25*x*x:.04;c-=f;float p=max(c.r,max(c.g,c.b));const float S=.74;if(p>S){float d=1.-S,n=1.-d*d/(p+d-S);c*=n/p;c=mix(c,vec3(n),1.-1./(.13*(p-n)+1.));}return c;}
       void main(){
        vec2 e=uPx/uR,px=v*uR/uPx; float fw=smoothstep(7.,30.,1./max(texture(tN,v).w,1e-3)); vec2 wob=(texture(uNz,vec3(px*.10,1.)/64.).rg-.5)*1.1*uBrush*fw; vec2 u=v+wob*e;
-       vec4 n=texture(tN,v); float d=1./max(n.w,1e-3); vec3 raw=uFx>.5?smoothEdge(v,1./uR):texture(tC,v).rgb,c=uBrush>.5?mix(raw,brush(u,e),mix(.28,.80,fw)):raw; // In der Nähe bleiben die Formen klar, der Pinselstrich wächst mit der Entfernung
+       vec4 n=texture(tN,v); float d=1./max(n.w,1e-3); vec3 raw=uFx>.5?smoothEdge(v,1./uR):texture(tC,v).rgb,c; float kl=1.-texture(tC,v).a; // In der Nähe bleiben die Formen klar, der Pinselstrich wächst mit der Entfernung. Tiere (kl) bleiben immer klar
+       if(kl>.4){ vec3 m=vec3(0.);float w=0.;for(int k=0;k<4;k++){vec2 s=vec2(k==0?1.:k==1?-1.:0.,k==2?1.:k==3?-1.:0.)/uR;vec4 q=texture(tC,v+s);float g=step(q.a,.6);m+=min(q.rgb,vec3(8.))*g;w+=g;} if(w>0.) raw=max(raw+clamp((raw-m/w)*mix(.12,.30,fw),-.05,.05),0.); }
+       c=uBrush>.5?mix(raw,brush(u,e),mix(.28,.80,fw)*(1.-.80*kl)):raw;
        float ao=uAO>.5?texture(tA,v).r:1.; vec3 aoc=mix(vec3(.16,.12,.17),vec3(1.),ao); c*=mix(aoc,vec3(1.),smoothstep(30.,70.,d)*.8);
        if(uSpd>.01&&!pferd(v,d)){float L=uSpd*(.012+.34/max(d,4.)),j=fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.0671,.00584))))-.5,ws=0.;vec3 a=vec3(0.);for(int i=-4;i<=4;i++){vec2 q=v+vec2((float(i)+j)*.25*L,0.);if(pferd(q,1./max(texture(tN,q).w,1e-3)))continue;a+=min(texture(tC,q).rgb,vec3(6.));ws+=1.;}if(ws>0.)c=mix(c,a/ws,smoothstep(0.,.2,uSpd));} // Fahrtwind: die Landschaft verwischt
        // hauchzarte Kante in der eigenen Farbe, nur wo etwas Nahes vor etwas Fernem steht
        float D=0.;for(int k=0;k<4;k++){vec2 s=vec2(k==0?1.:k==1?-1.:0.,k==2?1.:k==3?-1.:0.)*e*.9;float z=1./max(texture(tN,u+s).w,1e-3);D=max(D,z-d);} c*=1.-.26*smoothstep(.05,.30,D/max(d,1.)*3.)*smoothstep(34.,8.,d);
-       vec4 far=texture(tB,v); float k=smoothstep(uNear,uNear*2.6,d); c=mix(c,far.rgb/max(far.a,1e-4),k*.9*step(1e-3,far.a));
+       vec4 far=texture(tB,v); float k=smoothstep(uNear,uNear*2.6,d); c=mix(c,far.rgb/max(far.a,1e-4),k*.9*(1.-.8*kl)*step(1e-3,far.a));
        c+=texture(tG,v).rgb*.16;
        c=tone(c*1.06); c=pow(max(c,0.),vec3(1./2.2));
        float l=dot(c,vec3(.3,.55,.15)); c=mix(vec3(l),c,.96); c=mix(c,c*c*(3.-2.*c),.24); c+=mix(vec3(-.006,.0,.018),vec3(.014,.006,-.014),smoothstep(.15,.85,l));
