@@ -5,7 +5,7 @@
    Laune (X.laune 0..1): Ein Fohlen ist noch kein fertiges Pferd. Jeder Patzer kostet Laune, von allein kommt sie nicht zurück, und Loben hilft mit jedem Mal weniger. Ist sie aufgebraucht, ist die
    Stunde vorbei, und was erst heute gelernt wurde, kann bei einem großen Schreck wieder verloren gehen.
    Gespeichert in h.schule { Lektion: geschaffte Schritte 0..5 }, h.schT (letzte Stunde), h.schM (Mut zum nächsten Mal). Ohne Grafik.
-   Wer nicht selbst üben mag, lässt üben (G.schAuto): S.schA gilt für alle Fohlen, h.schA (1 ja, 0 nein) geht für ein einzelnes vor. */
+   Wer nicht selbst üben mag, lässt üben (G.schAuto): S.schLass gilt für alle Fohlen, h.schA (1 ja, 0 nein) geht für ein einzelnes vor. S.schA dagegen merkt sich die zuletzt gespielten Handgriffe. */
 if (typeof require !== 'undefined' && typeof Game === 'undefined') globalThis.Game = require('./pflege.js');
 (G => {
   const rnd = () => Math.random(), cl = (v, a, b) => Math.max(a, Math.min(b, v)), pick = a => a[Math.floor(rnd() * a.length)], T = (t, h) => t.replaceAll('{n}', h.name), N = 5;
@@ -185,11 +185,14 @@ if (typeof require !== 'undefined' && typeof Game === 'undefined') globalThis.Ga
   G.schPreis = () => G.autoCost() * 2;
   G.schLasse = h => { const L = ALLE.filter(k => !G.schZu(h, k)), an = L.filter(k => G.schStand(h, k)); return an.find(k => !D.schule[k].kuer) || L.find(k => !D.schule[k].kuer) || an[0] || L[0]; };
   G.schAutoCheck = h => G.schCheck(h, true) || (G.s.money < G.schPreis() ? 'Dafür reichen deine Taler nicht' : '');
-  G.schAuto = h => { const w = G.schAutoCheck(h); if (w) return w; const k = G.schLasse(h), c = G.schPreis(), vor = G.schStand(h, k); if (c) G.pay(c, 'Fohlenschule'); h.schT = G.s.turn; h.schule ||= {}; h.schule[k] = Math.min(N, vor + (rnd() < .5 ? 2 : 1)); h.trust = cl(h.trust + 1, 0, 100); const ganz = G.schFertig(h, k); return { k, c, plus: h.schule[k] - vor, ganz, alle: ganz && abschluss(h, k), text: ganz ? `${h.name} ${D.schule[k].f}.` : '' }; };
-  G.schAutoAn = h => !!(h.schA ?? G.s.schA);
+  G.schAuto = h => { const w = G.schAutoCheck(h); if (w) return w; const k = G.schLasse(h), c = G.schPreis(), vor = G.schStand(h, k); G.s.schLass ??= 0; if (c) G.pay(c, 'Fohlenschule'); h.schT = G.s.turn; h.schule ||= {}; h.schule[k] = Math.min(N, vor + (rnd() < .5 ? 2 : 1)); h.trust = cl(h.trust + 1, 0, 100); const ganz = G.schFertig(h, k); return { k, c, plus: h.schule[k] - vor, ganz, alle: ganz && abschluss(h, k), text: ganz ? `${h.name} ${D.schule[k].f}.` : '' }; };
+  G.schAutoAn = h => !!(h.schA ?? G.s.schLass);
   // wer: 'alle' alle Fohlen, auch künftige; 'eins' nur dieses; 'selbst' dieses nicht; 'keins' bei allen wieder selbst
-  G.schAutoSetz = (h, wer) => { const S = G.s; if (wer === 'alle' || wer === 'keins') { for (const x of S.horses) delete x.schA; if (wer === 'alle') S.schA = 1; else delete S.schA; } else if (wer === 'eins') h.schA = 1; else if (S.schA) h.schA = 0; else delete h.schA; };
-  G.schAutoWahl = h => h.schA === 0 ? 'selbst' : h.schA ? 'eins' : G.s.schA ? 'alle' : 'selbst';
+  G.schAutoSetz = (h, wer) => { const S = G.s; if (wer === 'alle' || wer === 'keins') { for (const x of S.horses) delete x.schA; S.schLass = wer === 'alle' ? 1 : 0; } else if (wer === 'eins') h.schA = 1; else if (S.schLass) h.schA = 0; else delete h.schA; };
+  G.schAutoWahl = h => h.schA === 0 ? 'selbst' : h.schA ? 'eins' : G.s.schLass ? 'alle' : 'selbst';
+  /* Vom 27. auf den 28.12. teilten sich „Alle Fohlen üben lassen“ und die Liste der gespielten Handgriffe dasselbe Feld: Nach einer eigenen Stunde übten ungefragt alle Fohlen.
+     Beim ersten Laden wird das einmal getrennt, und was dafür abgebucht wurde, kommt zurück */
+  const load = G.load; G.load = x => { const S = load.call(G, x); if (S.schLass === undefined) { const alle = S.schA === 1; S.schLass = alle ? 1 : 0; if (S.schA !== undefined && !Array.isArray(S.schA)) delete S.schA; if (!alle && S.schA) { const c = Math.round((S.fin || []).reduce((a, f) => a + Math.max(0, -(f.i?.Fohlenschule || 0)), 0)); if (c > 0) { G.pay(-c, 'Erstattung Fohlenschule'); G.log(`${c} Taler für ungefragte Fohlenstunden zurückbekommen.`); } } } return S; };
   // Am Ende der Jahreszeit kommt dran, wer noch keine Stunde hatte
   const next = G.next; G.next = () => { const L = [], arm = []; for (const h of G.s.horses) { if (h.unfit || !G.schAutoAn(h) || G.schCheck(h, true)) continue; const r = G.schAuto(h); typeof r === 'string' ? arm.push(h.name) : L.push([h, r]); } const ev = next(); if (!Array.isArray(ev)) return ev;
     if (L.length) { const c = L.reduce((a, [, r]) => a + r.c, 0); ev.push({ t: `Fohlenschule: ${L.map(([h, r]) => r.ganz ? r.text.slice(0, -1) : `${h.name} hat ${D.schule[r.k].n} geübt`).join(', ')}${c ? ` (${c} Taler)` : ''}.`, k: 'staff' }); } if (arm.length) ev.push({ t: `Für die Fohlenschule von ${arm.join(', ').replace(/, ([^,]*)$/, ' und $1')} haben die Taler nicht gereicht.`, k: 'staff' }); return ev; };
