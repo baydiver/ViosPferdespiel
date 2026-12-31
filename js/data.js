@@ -1,6 +1,6 @@
 /* Stammdaten: Rassen, Kreuzungen, Merkmale, Disziplinen, Personen, Ausbau. */
 const D = {};
-D.fassung = 2612291234; // Stand des Spiels, gleich in index.html, data.js und ui.js
+D.fassung = 2612311004; // Stand des Spiels, gleich in index.html, data.js und ui.js
 D.stats = [['tempo', 'Tempo'], ['ausd', 'Ausdauer'], ['spr', 'Springkraft'], ['gang', 'Gangwerk'], ['nerv', 'Gelassenheit'], ['ext', 'Exterieur'], ['zug', 'Zugkraft']];
 // Körperbau: h Stockmaß cm, bulk Masse, legs Beinlänge, arch Halsbogen, dish Hechtkopf, mane Langhaar, fea Behang, stand Stehmähne,
 // mealy helles Maul/Bauch, sock Beinabzeichen, face Kopfabzeichen, shade Farbtiefe
@@ -371,8 +371,8 @@ D.dogs = [
   { k: 'bernhard', n: 'Bernhardiner', h: .80, hw: .725, leg: 1, bulk: 1, ear: 'hang', fur: .7, sn: .35, tail: 1, coats: [['weiß mit rotbraunem Mantel', '#94532f', '#f5f1e8', 'mantel']] },
   { k: 'wolfshund', n: 'Irischer Wolfshund', h: .84, hw: .76, leg: 1, bulk: .5, ear: 'hang', fur: .6, sn: .8, tail: .6, coats: [['grau', '#8b8883', '#b7b3ab', 'hell'], ['weizenfarben', '#c0a77e', '#dccbab', 'hell'], ['grau gestromt', '#77716a', '#3b3734', 'streif']] },
   { k: 'dogge', n: 'Deutsche Dogge', h: .84, hw: .77, leg: 1, bulk: .7, ear: 'hang', fur: .03, sn: .7, tail: .2, coats: [['gelb mit schwarzer Maske', '#c29a66', '#1f1a1b', 'maske'], ['blau', '#626b76', '#626b76', 'uni'], ['schwarz', '#1d1a1c', '#1d1a1c', 'uni'], ['gestromt', '#b08b5b', '#2a2320', 'streif'], ['schwarz-weiß gefleckt', '#f1eee7', '#1f1c1e', 'harlekin']] },
-  { k: 'wolf', n: 'Wolf', wild: 1, h: .80, hw: .70, leg: 1, bulk: .55, ear: 'steh', fur: .75, sn: .7, tail: 1, coats: [['graubraun', '#8a7c6b', '#cfc4b0', 'wolf'], ['hellgrau', '#9a958c', '#d8d2c6', 'wolf']] },
-  { k: 'fuchs', n: 'Rotfuchs', wild: 1, h: .385, hw: .36, leg: .98, bulk: .2, ear: 'steh', fur: .8, sn: .6, tail: 1, coats: [['rot', '#a85f2c', '#f1ebe0', 'fuchs']] },
+  { k: 'wolf', n: 'Wolf', wild: 1, h: .80, hw: .70, leg: 1, bulk: .55, ear: 'steh', fur: .75, sn: .7, tail: 1, coats: [['graubraun', '#a3957f', '#d8cdb9', 'wolf'], ['hellgrau', '#c0bdb6', '#e0dacd', 'wolf']] },
+  { k: 'fuchs', n: 'Rotfuchs', wild: 1, h: .385, hw: .36, leg: .98, bulk: .2, ear: 'steh', fur: .8, sn: .6, tail: 1, coats: [['rot', '#b3632c', '#f1ebe0', 'fuchs']] },
   { k: 'misch', n: 'Mischling', h: .45, hw: .42, leg: .95, bulk: .5, ear: 'kipp', fur: .55, sn: .5, tail: .7, coats: [['braun mit weißer Brust', '#7a4a2a', '#f1ebe0', 'collie'], ['sandfarben', '#c2a074', '#e6d3b0', 'hell'], ['schwarz mit Loh', '#231d1d', '#9c6132', 'loh'], ['gestromt', '#5f452f', '#2b2320', 'streif'], ['weiß gefleckt', '#f0ebe1', '#8a5a34', 'platte']] }
 ];
 // Katzenfarben: Glückskatze und Schildpatt gibt es nur bei Kätzinnen, rote Katzen sind meistens Kater, weil Rot auf dem X-Chromosom liegt
@@ -389,8 +389,8 @@ D.catB = [
   { k: 'bkh', n: 'Britisch Kurzhaar', h: .30, hw: .27, fur: .30, coats: [['blau', '#707a87', '#707a87', 'uni'], ['lilac', '#b3a59d', '#b3a59d', 'uni'], ['silber getigert', '#b4b3b0', '#4a4745', 'tabby']] },
   { k: 'bengal', n: 'Bengalkatze', h: .30, hw: .27, fur: .04, coats: [['braun getupft', '#b98c55', '#2b1d15', 'rosette'], ['silber getupft', '#bdbbb6', '#312d2c', 'rosette']] },
   { k: 'manul', n: 'Manul (Pallaskatze)', wild: 1, h: .28, hw: .26, fur: 1, coats: [['steppengrau', '#a39783', '#2b2522', 'manul']] },
-  { k: 'nebel', n: 'Nebelparder', wild: 1, h: .54, hw: .47, fur: .12, coats: [['ockergelb mit Wolkenflecken', '#b0915f', '#2a211c', 'nebel']] },
-  { k: 'luchs', n: 'Luchs', wild: 1, h: .64, hw: .57, fur: .45, coats: [['graubraun getupft', '#a68b66', '#3a2c22', 'luchs']] }
+  { k: 'nebel', n: 'Nebelparder', wild: 1, h: .54, hw: .47, fur: .12, coats: [['ockergelb mit Wolkenflecken', '#c0a573', '#2a211c', 'nebel']] },
+  { k: 'luchs', n: 'Luchs', wild: 1, h: .64, hw: .57, fur: .45, coats: [['graubraun getupft', '#b49a74', '#3a2c22', 'luchs']] }
 ];
 // Fellangabe [Name, Grundfarbe, Zeichnung, Art] einer Katze, mit oder ohne Rasse
 D.catF = p => { const B = p.b && D.catB.find(b => b.k === p.b); return B ? B.coats[p.c] || B.coats[0] : D.cats[p.c]; };
