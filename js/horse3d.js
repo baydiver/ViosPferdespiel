@@ -266,7 +266,7 @@ const Horse3D = (() => {
   function prepare(shape, cb) { const k = keyOf(shape); if (cache.has(k)) return cb?.(); const q = wait.get(k); if (q) { if (cb) q.cb.push(cb); return; } if (!tried) start(); wait.set(k, { s: shape, cb: cb ? [cb] : [] }); if (worker) worker.postMessage({ k, s: shape, c: O.cell }); else setTimeout(() => wait.has(k) && store(k, local.build(shape, O.cell)), 0); }
 
   const FUR = `float rm(vec2 p,vec2 a,vec2 b){ vec2 d=b-a; return length(p-a-d*clamp(dot(p-a,d)/dot(d,d),0.,1.)); }
-uniform vec3 uBase,uPt,uMane,uSkin,uEye,uHal,uBri;uniform vec4 uSock,uFace,uG1,uG2,uG3,uG4,uBein,uHaube,uBrust,uBrL;uniform float uSeed,uBlink,uTack,uWetP,uApf,uHuf,uZaum,uZwei;uniform vec4 uHu;`;
+uniform vec3 uBase,uPt,uMane,uSkin,uEye,uHal,uBri;uniform vec4 uSock,uFace,uG1,uG2,uG3,uG4,uBein,uHaube,uBrust,uBrL;uniform float uSeed,uBlink,uTack,uWetP,uApf,uRab,uHuf,uZaum,uZwei;uniform vec4 uHu;`;
   // uG1: points, mealy, dun, dapple | uG2: roan, tobi, leopard, blanket | uG3: sheen, curly, -, fleck
   const FURMAIN = `
    float part=vP.x,wo=part<.5?clamp((vP.z-.86)*2.2,-1.,1.):0.; ao=min(vP.z,1.); vec3 q=vR+uSeed*3.7; float lt=vC.x, ht=vC.y, hw=vC.w;
@@ -279,7 +279,7 @@ uniform vec3 uBase,uPt,uMane,uSkin,uEye,uHal,uBri;uniform vec4 uSock,uFace,uG1,u
    b*=mix(1.,mix(1.13,.92,smoothstep(.15,.95,up)),tor*lit);
    float fl=smoothstep(.30,.02,length(vec2((vR.x+.30)*.80,(lt-1.12)*.50)))+.6*smoothstep(.20,.02,length(vec2(vR.x-.30,(lt-1.02)*.6))); b=mix(b,b*vec3(1.20,1.15,1.08)+.012,fl*tor*mix(.35,.62,lit));
    if(uG3.z>0.){ float so=uG3.z*smoothstep(.35,.95,up+nz*.35+(fbm(q*3.1)-.5)*.5)*smoothstep(1.15,1.75,lt)*tor; b=mix(b,b*vec3(.42,.38,.38),so*.75); b=mix(b,b*.62,uG3.z*.55*step(.5,hw)*smoothstep(.55,.95,ht+nz*.2)); }
-   if(uApf>0.&&part<.5){ vec2 v=vor(q*vec3(7.,8.2,6.4)+(vec3(vn(q*5.),vn(q*5.+7.),vn(q*5.+13.))-.5)*.8); b*=1.+uApf*.55*(1.-smoothstep(.08,.60,v.x)*2.)*body*(1.-hw)*smoothstep(1.02,1.25,lt); }
+   if(uApf>0.&&part<.5){ vec2 v=vor(q*vec3(11.4,12.8,10.2)+(vec3(vn(q*6.),vn(q*6.+7.),vn(q*6.+13.))-.5)*1.1); float ri=smoothstep(.20,.68,v.x+(v.y-.5)*.16+nz*.14),wo2=uApf*body*(1.-hw)*smoothstep(1.00,1.24,lt)*smoothstep(.84,.42,vR.x)*(.40+.60*smoothstep(.28,.60,fbm(q*1.9+5.))); b=mix(b,b*vec3(.60,.56,.54),ri*.72*wo2); b=mix(b,b*mix(1.9,1.15,lit)+mix(.006,.010,lit),(1.-ri)*.70*wo2); }
    float fur=vn(vec3(vR.x*30.+vR.y*12.,vR.y*88.,vR.z*70.))*.6+vn(vec3(vR.x*80.+vR.y*30.,vR.y*210.,vR.z*170.))*.4; b*=.945+.11*fur; b*=1.+(wo>0.?.16:.12)*wo*(1.-hw)*mix(.55,1.,lit);
    b=mix(b,b*1.13+.03,uG1.y*smoothstep(1.35,.95,lt)*smoothstep(.5,.85,lt));
    if(ht>0.) b=mix(b,mix(b,vec3(.93,.84,.70),.78),uG1.y*smoothstep(.60,.80,ht+nz*.10)*step(.5,hw));
@@ -294,6 +294,8 @@ uniform vec3 uBase,uPt,uMane,uSkin,uEye,uHal,uBri;uniform vec4 uSock,uFace,uG1,u
    if(uG3.w>0.){vec2 v=vor(q*36.); b=mix(b,vec3(.42,.26,.19),.75*smoothstep(.30,.16,v.x)*step(.55,v.y)*uG3.w);}
    float white=0.;
    if(uG2.x>0.){float r=vn(q*vec3(150.,85.,150.))*.55+vn(q*vec3(330.,190.,330.))*.30+vn(q*11.)*.15; float a=smoothstep(.95,1.25,lt)*(1.-hw)*(vR.x>.95?smoothstep(1.25,.95,vR.x):1.); b=mix(b,mix(b,vec3(.95,.93,.92),.50+.34*smoothstep(.36,.64,r)),uG2.x*a);}
+   // Rabicano: weiße Stichelhaare an Flanke, Bauchnaht und Schweifansatz
+   if(uRab>0.&&part<.5){ float r=vn(q*vec3(170.,95.,170.))*.6+vn(q*vec3(340.,190.,340.))*.4, a=smoothstep(.40,.08,length(vec2((vR.x+.20)*.85,(lt-1.02)*.95)))+.7*smoothstep(.16,.04,length(vec2(vR.x+.74,(lt-1.42)*.8)))+.5*smoothstep(1.10,.92,lt)*smoothstep(.86,.95,lt)*smoothstep(.5,.2,abs(vR.x)); b=mix(b,vec3(.90,.87,.84),clamp(a,0.,1.)*uRab*(.22+.62*smoothstep(.42,.62,r))*(1.-hw)); }
    if(uG2.y>0.){float p=fbm(q*vec3(1.75,1.0,1.5)+3.); float t=smoothstep(.485,.505,p+nz*.05+smoothstep(.8,.3,lt)*.4-hw*.5-smoothstep(.2,.0,abs(vR.x-.55))*.05); white=max(white,t*uG2.y);}
    if(uG2.z>0.){float ext=smoothstep(uG2.w+.10,uG2.w-.02,vR.x+nz*.3+(vR.y>1.2?0.:.18)); vec2 v=vor(q*vec3(7.2,7.2,6.));
      float sp=smoothstep(.36,.31,v.x+nz*.05)*step(uG2.z>1.5?.86:.22,v.y); white=max(white,ext*(1.-sp)); }
@@ -359,7 +361,7 @@ uniform vec3 uBase,uPt,uMane,uSkin,uEye,uHal,uBri;uniform vec4 uSock,uFace,uG1,u
   function create(look, shadowMat) {
     const key = keyOf(look.shape); if (!cache.has(key)) store(key, local.build(look.shape, O.cell)); const e = cache.get(key); e.n++; e.used = ++tick;
     const { K } = e, c = look.coat, V4 = (...a) => ({ value: new THREE.Vector4(...a) });
-    const U = { uHu: V4(...K.huf), uBase: { value: col(c.base) }, uPt: { value: col(c.pt) }, uMane: { value: col(c.mane) }, uSkin: { value: col(c.skin) }, uEye: { value: col(c.eye) }, uSock: V4(...c.socks), uFace: V4(c.face.w, c.face.a, c.face.b, c.face.star), uG1: V4(c.points, c.mealy, c.dun, c.dapple), uG2: V4(c.roan, c.tobi, c.lp, c.blanket), uZwei: { value: c.zwei || 0 }, uG3: V4(c.sheen, c.curly, c.sooty || 0, c.fleck), uApf: { value: c.apfel || 0 }, uG4: V4(...(c.white || [0, 0, 0, 0])), uSeed: { value: look.seed }, uBlink: { value: 0 }, uTack: { value: 0 }, uHal: { value: col('#8e2f45') }, uBri: { value: new THREE.Color(.23, .14, .11) }, uZaum: { value: 0 }, uHuf: { value: 0 }, uBein: V4(0, 0, 0, 0), uHaube: V4(0, 0, 0, 0), uBrust: V4(0, 0, 0, 0), uBrL: V4(...K.brust), uWetP: Ink.wet }, flow = { value: new THREE.Vector4() }, kehl = { value: new THREE.Vector3(...K.kehl, 0) }, lippe = { value: new THREE.Vector3(K.hd[0] * .060 - K.hf[0] * .016, K.hd[1] * .060 - K.hf[1] * .016, 0) };
+    const U = { uHu: V4(...K.huf), uBase: { value: col(c.base) }, uPt: { value: col(c.pt) }, uMane: { value: col(c.mane) }, uSkin: { value: col(c.skin) }, uEye: { value: col(c.eye) }, uSock: V4(...c.socks), uFace: V4(c.face.w, c.face.a, c.face.b, c.face.star), uG1: V4(c.points, c.mealy, c.dun, c.dapple), uG2: V4(c.roan, c.tobi, c.lp, c.blanket), uZwei: { value: c.zwei || 0 }, uG3: V4(c.sheen, c.curly, c.sooty || 0, c.fleck), uApf: { value: c.apfel || 0 }, uRab: { value: c.rab || 0 }, uG4: V4(...(c.white || [0, 0, 0, 0])), uSeed: { value: look.seed }, uBlink: { value: 0 }, uTack: { value: 0 }, uHal: { value: col('#8e2f45') }, uBri: { value: new THREE.Color(.23, .14, .11) }, uZaum: { value: 0 }, uHuf: { value: 0 }, uBein: V4(0, 0, 0, 0), uHaube: V4(0, 0, 0, 0), uBrust: V4(0, 0, 0, 0), uBrL: V4(...K.brust), uWetP: Ink.wet }, flow = { value: new THREE.Vector4() }, kehl = { value: new THREE.Vector3(...K.kehl, 0) }, lippe = { value: new THREE.Vector3(K.hd[0] * .060 - K.hf[0] * .016, K.hd[1] * .060 - K.hf[1] * .016, 0) };
     const mat = Ink.mat({ hair: true, pars: FUR, frag: FURMAIN, uniforms: { ...U, uFlow: flow, uKehl: kehl, uLippe: lippe } });
     const bones = [], mk = (par, j, z = 0) => { const b = new THREE.Bone(); b.userData.w = [j[0], j[1], z]; const p = par ? par.userData.w : [0, 0, 0]; b.position.set(j[0] - p[0], j[1] - p[1], z - p[2]); b.userData.r = b.position.clone(); if (par) par.add(b); bones.push(b); return b; }, J = K.J;
     const root = mk(null, J.root), pel = mk(root, J.pelvis); let nk = root; for (const n of J.neck) nk = mk(nk, n); const mid = bones.splice(3, 1)[0]; const hd = mk(nk, J.head);

@@ -305,7 +305,11 @@ if (typeof require !== 'undefined' && typeof Game === 'undefined') globalThis.Ga
     ['Beim Lipizzaner steht die hohe Knieaktion im Zuchtprogramm. Sie gehört zum Paradetritt, für den er gezüchtet wurde.', 'lipizzaner'],
     ['Der Hackney hebt im Trab die Knie so hoch, dass der Unterarm fast waagerecht steht. Früher zog er in England die eleganten Kutschen.', 'hackney'],
     ['Der Berber trabt weich und flach und trägt den Schweif dabei nicht über die Waagerechte. So steht es im Zuchtprogramm.', 'berber'],
-    ['Ein Zentimeter Schweifhaar braucht beim Hauspferd rund 13 Tage, beim Przewalski-Pferd 17. Das haben Forscher in Wien gemessen.', 0, 'K']
+    ['Ein Zentimeter Schweifhaar braucht beim Hauspferd rund 13 Tage, beim Przewalski-Pferd 17. Das haben Forscher in Wien gemessen.', 0, 'K'],
+    ['Pearl und Cream sind zwei Varianten desselben Gens. Trägt ein Pferd von beiden eine, wird es fast so hell wie mit zwei Cream-Genen.', 'pre'],
+    ['Wie hell oder dunkel ein Brauner wird, hängt auch von einer Stelle im Erbgut direkt neben dem Agouti-Gen ab. Das fand man 2020 heraus.', 0, 'K'],
+    ['Manche Pferde tragen einen Aalstrich, obwohl sie keine Falben sind. Dahinter steckt eine alte Genvariante, die es schon vor der Zähmung der Pferde gab.', 0, 'K'],
+    ['Rabicano nennt man weiße Haare an Flanke und Schweifansatz. Bei Arabern werden solche Pferde oft für Stichelhaarige gehalten.', 'araber']
   ];
   const ALT = ['Einem geschenkten Gaul schaut man nicht ins Maul. Am Gebiss erkennt man nämlich sein Alter.', 'Das Glück der Erde liegt auf dem Rücken der Pferde.', 'Das Pferd, das den Hafer verdient, bekommt ihn nicht.', 'Das Auge des Herrn macht das Vieh fett.', 'Man soll das Pferd nicht beim Schwanz aufzäumen.', 'Immer langsam mit den jungen Pferden!', 'Man hat schon Pferde vor der Apotheke kotzen sehen. In Wahrheit können sie das gar nicht.',
     'Mit guten Freunden kann man Pferde stehlen.', 'Wer gut schmiert, der gut fährt.', 'Übung macht den Meister.', 'Es ist noch kein Meister vom Himmel gefallen.', 'Kräht der Hahn auf dem Mist, ändert sich das Wetter, oder es bleibt, wie es ist.', 'Ist der Mai kühl und nass, füllt es dem Bauern Scheun und Fass.', 'Abendrot, Schönwetterbot. Morgenrot, Schlechtwetter droht.', 'Wenn Schwalben niedrig fliegen, werden wir Regen kriegen.', 'Regnet es am Siebenschläfertag, es noch sieben Wochen regnen mag.'];
