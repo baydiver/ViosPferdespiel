@@ -12,8 +12,8 @@ function horseBuilder() {
   // s: {bulk, legs, arch, dish, mane, feather, curl, stand} je 0..1, foal 0..1, dazu ram (Ramskopf) und ohr (gebogene Ohren) 0..1, sx Geschlechtstyp (1 Hengst, -1 Stute), tr hochtragend 0..1, bau: Körperbau der Rasse, zwölf Werte, siehe koerperbau.js
   function shapeOf(s) {
     const f = s.foal, bk = s.bulk, jg = 1 - .65 * f, sx = s.sx || 0, hg = Math.max(0, sx), stu = Math.max(0, -sx), trg = s.tr || 0, /* Hengste: kräftiger Hals mit Kamm, starke Ganaschen, breite Brust. Stuten: feinerer Kopf und Hals, längere Flanke, breiteres Becken */
-      [rl, ti, hAn, hLa, hSt, ks, kg, po, ro, hu, oh, au, hw = 0, ka = 0] = (s.bau || [0, 0, 0, 0, 0, 0, 0, 0, 12.6 + bk * 2.4, 7.8 + bk * bk * 2.8, 0, 0, 0, 0]).map((v, i) => i < 8 || i > 9 ? v * jg : v).map((v, i) => v + ([stu * .30 - hg * .12, 0, hg * .10, 0, hg * .52 * (1 - .65 * Math.max(0, v)) - stu * .28, 0, hg * .16 - stu * .22, hg * .18, hg * .18 - stu * .12][i] || 0)), L = mix(mix(.92, 1.11, s.legs) - bk * .055 - ti * .048, 1.17, f), len = mix(mix(.975, 1.06, bk) * (1 + rl * .082), .76, f);
-    const o = (L - 1) * .9, br = mix(mix(.89, 1.18, bk) * (1 + ti * .070), .73, f), wd = mix(mix(.85, 1.22, bk) * (1 + ti * .05 + po * .035), .80, f), lt = mix(1.03 * Math.pow(ro / 12.8, 1.5), .74 * Math.pow(ro / 12.8, .6), f), nt = mix(mix(.80, 1.46, bk) * (1 + hSt * .15), .70, f), hr = mix(hu * .00765, .048 * Math.pow(hu / 8.4, .6), f), hy = .031 + .45 * hr, pm = 1 + po * .040; // hr halbe Huflänge, hy mittlere Höhe des Kronrands
+      [rl, ti, hAn, hLa, hSt, ks, kg, po, ro, hu, oh, au, hw = 0, ka = 0] = (s.bau || [0, 0, 0, 0, 0, 0, 0, 0, 12.6 + bk * 2.4, 7.8 + bk * bk * 2.8, 0, 0, 0, 0]).map((v, i) => i < 8 || i > 9 ? v * jg : v).map((v, i) => v + ([stu * .30 - hg * .12, 0, hg * .10, 0, hg * .52 * (1 - .65 * Math.max(0, v)) - stu * .28, 0, hg * .16 - stu * .22, hg * .18, hg * .18 - stu * .12][i] || 0)), L = mix(mix(.93, 1.085, s.legs) - bk * .055 - ti * .048, 1.17, f), len = mix(mix(1.025, 1.06, bk) * (1 + rl * .070), .76, f);
+    const o = (L - 1) * .9, br = mix(mix(.89, 1.18, bk) * (1 + ti * .070), .73, f), wd = mix(mix(.85, 1.22, bk) * (1 + ti * .05 + po * .035), .80, f), lt = mix(1.03 * Math.pow(ro / 12.8, 1.5), .74 * Math.pow(ro / 12.8, .6), f), nt = mix(mix(.89, 1.46, bk) * (1 + hSt * .15), .70, f), hr = mix(hu * .00765, .048 * Math.pow(hu / 8.4, .6), f), hy = .031 + .45 * hr, pm = 1 + po * .040; // hr halbe Huflänge, hy mittlere Höhe des Kronrands
     const X = x => x * len, G = y => y * L, P = [], cy = 1.215 + o;
     const add = (bone, a, b, ra, rb, zs, k) => P.push({ bone, a, b, ra, rb, zs, k });
     const Y = y => cy + (y - 1.215) * br; // Rumpfhöhe, skaliert um die Körpermitte
@@ -37,10 +37,11 @@ function horseBuilder() {
     const dock = [X(-.66) - .165 * br, Y(1.392) + .022 * (1 - kr) - .052 * ks];
     add(1, [X(-.62), Y(1.420) - .034 * ks, 0], [dock[0] + .01, dock[1], 0], .095, .044, .9, .08);
     /* Hals: Die Wirbelsäule tritt tief in der Brust aus und schwingt S-förmig nach oben. Vor dem Widerrist liegt
-       die Oberlinie leicht hohl, zum Genick hin wölbt sie sich. Am Ansatz ist der Hals tief, an der Kehle schmal. */
+       die Oberlinie leicht hohl, zum Genick hin wölbt sie sich. Am Ansatz ist der Hals tief, an der Kehle schmal.
+       Länge nach der Faustregel der Exterieurlehre: Vom Widerrist zum Genick sind es rund anderthalb Kopflängen, bei edlen Rassen etwas mehr, bei schweren etwas weniger. */
     /* bo: stolz gebogener Hals der aufgerichteten Rassen. Die Aufrichtung bleibt, aber die Mittellinie wölbt sich vor dem Genick nach oben und neigt sich dann nach vorn;
        der Kopf hängt weiter vorn am Genick, und die Kehle bleibt frei. */
-    const bo = cl((s.arch - .50) / .42) * (1 - f * .55), nl = mix(.90, .67, f) * mix(1.03, .93, bk) * (1 + hLa * .15) * (1 + .055 * bo), na = mix(.80, .97, s.arch) + f * .10 + hAn * .185 + hw * .15 - .085 * bo;
+    const bo = cl((s.arch - .50) / .42) * (1 - f * .55), nl = mix(mix(.850, .835, bk) * (1 + hLa * .105) * (1 + .035 * bo), .67 * mix(1.03, .93, bk) * (1 + hLa * .15) * (1 + .055 * bo), f), na = mix(.80, .97, s.arch) + f * .10 + hAn * .185 + hw * .15 - .085 * bo;
     const N0 = [X(.46) - hAn * .012, Y(1.27) + hAn * .040], P0 = [N0[0] + Math.cos(na) * nl, N0[1] + Math.sin(na) * nl], dir = [Math.cos(na), Math.sin(na)], up = [-dir[1], dir[0]], hump = .022 + s.arch * .050 + hg * .013 + bk * .008 - f * .015 + hSt * .008 + Math.max(0, hAn) * .008 + ka * .030, swan = (.030 + s.arch * .012) * (1 - .55 * bo) * (1 - .55 * Math.max(0, -ka)); // hw Halshaltung, ka Kammlinie: gerader Kamm heißt auch weniger Schwung
     const at = (t, q, z = 0) => { const c = q + Math.sin(cl(t) * Math.PI) * hump - Math.sin(cl(t) * 2 * Math.PI) * swan + Math.sin(cl(t) ** 1.25 * Math.PI) * .055 * bo; return [N0[0] + dir[0] * nl * t + up[0] * c, N0[1] + dir[1] * nl * t + up[1] * c, z]; };
     const NR = [[0, .262 * br], [.20, .208 * mix(br, nt, .5)], [.40, .188 * nt], [.60, .163 * nt], [.80, .122 * nt * (1 - .07 * bo)], [.915, .088 * nt * (1 - .10 * bo)]], NQ = [.010, .020, -.002, -.014, -.002, .010]; // Mitte rückt nach unten, was unten dazukommt
@@ -52,7 +53,7 @@ function horseBuilder() {
     else { add(3, at(.24, .150 * nt), at(.72, .088 * nt), .058 * nt, .050 * nt, .70, .08); add(4, at(.70, .090 * nt), at(.98, .040), .050 * nt, .046 * nt, .70, .07); }
     add(3, at(.78, -.040 * nt, .030), at(.16, -.150 * nt, .082 * nt), .036 * nt, .068 * nt, .80, .022); // Kopf-Arm-Muskel über der Drosselrinne
     // Kopf
-    const hs = mix(mix(.95, 1.07, bk) * (1 + kg * .095), .84, f), ha = -mix(.90, 1.10, s.arch) + .09 * bo, hd = [Math.cos(ha), Math.sin(ha)], hf = [-hd[1], hd[0]];
+    const hs = mix(mix(1.03, 1.07, bk) * (1 + kg * .080), .84, f), ha = -mix(.90, 1.10, s.arch) + .09 * bo, hd = [Math.cos(ha), Math.sin(ha)], hf = [-hd[1], hd[0]];
     const hl = .885; // Kopflänge im Verhältnis zu den Quermaßen
     const H = (t, q, z = 0) => [P0[0] + (hd[0] * t * hl + hf[0] * q) * hs, P0[1] + (hd[1] * t * hl + hf[1] * q) * hs, z * hs];
     const dsh = mix(.010, -.022, s.dish) + bk * .006 - f * .010 + (s.ram || 0) * .026 * (1 - f * .5), hh = q => q * hs, fc = 1 - f * .10, hb = mix(1.04, 1.12, bk);
