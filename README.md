@@ -86,6 +86,7 @@ Bis zu zwölf Spielstände liegen nebeneinander im Browser (localStorage), jeder
 | `js/horse3d.js` | Pferdemodell, Fell und Bewegungen |
 | `js/pets.js` | Hunde und Katzen: Körper, Fell, Bewegungen |
 | `js/langhaar.js` | Mähne und Schweif kürzen oder wachsen lassen |
+| `js/ehemalige.js` | Verkaufte Pferde und ihre Nachkommen bei den neuen Besitzern |
 | `js/wildtiere.js` | Wolf, Rotfuchs, Manul, Nebelparder, Luchs: eigene Maße, Köpfe, Ohren, Augen und Fellzeichnung |
 | `js/wunsch.js` | Wunschfohlen: beste Paarungen für Farbe, Stärke und Rasse |
 | `js/ausritt.js`, `js/gelaende.js` | Ausritt: Begegnungen und Waldlandschaft |

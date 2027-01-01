@@ -180,10 +180,10 @@ const Game = (() => {
   G.rollSearch = k => { const w = S.want || {}; return !!(w.b || w.d || w.c || w.x && (k === 'sale' || k === 'lots')); }; // Geschlecht zählt nur bei Kauf und Auktion
   // Je genauer die Suche, desto teurer; jede weitere in derselben Jahreszeit kostet das Doppelte
   G.rollStart = k => { const w = S.want || {}; return [0, 20, 20, 50, 90][[w.b, w.d, w.c, (k === 'sale' || k === 'lots') && w.x].filter(Boolean).length]; }; G.rollCost = k => G.rollSearch(k) ? G.rollStart(k) * 2 ** (S.roll.t === S.turn ? S.roll.such?.[k] || 0 : 0) : 10;
-  G.reroll = k => { if (k === 'stud' && !G.breedTime()) return 'Im Winter ruht die Deckzeit.'; const c = G.rollCost(k), such = G.rollSearch(k); if (S.money < c) return 'Dafür reichen deine Taler nicht.'; G.pay(c, 'Marktgebühr'); if (S.roll.t !== S.turn) S.roll = { t: S.turn }; if (such) (S.roll.such ||= {})[k] = (S.roll.such[k] || 0) + 1; MK[k](true); return { ok: true, c, next: such ? G.rollCost(k) : 0 }; };
+  G.reroll = k => { if (k === 'stud' && !G.breedTime()) return 'Im Winter ruht die Deckzeit.'; const c = G.rollCost(k), such = G.rollSearch(k); if (S.money < c) return 'Dafür reichen deine Taler nicht.'; G.pay(c, 'Marktgebühr'); if (S.roll.t !== S.turn) S.roll = { t: S.turn }; if (such) (S.roll.such ||= {})[k] = (S.roll.such[k] || 0) + 1; MK[k](true); G.einmischen?.(k); return { ok: true, c, next: such ? G.rollCost(k) : 0 }; };
   G.setWant = (k, v) => { S.want[k] = v || ''; if (k === 'b' && S.want.c && !G.wantColors(S.want.b).some(e => e[0] === S.want.c)) S.want.c = ''; }; G.wantText = () => { const w = S.want; return [w.b ? D.breed[w.b].name : '', w.d ? `stark in ${D.disc[w.d].kurz || D.disc[w.d].name}` : '', w.c && D.farbe(w.c), w.x ? w.x === 's' ? 'Stuten' : 'Hengste' : ''].filter(Boolean).join(', '); }; G.wantHit = h => { const w = S.want; return wantOn() && (!w.b || h.breed === w.b) && (!w.c || cols(h).includes(w.c)) && (!w.x || h.sex === w.x) && (!w.d || G.suit(h).slice(0, 2).some(e => e[0] === w.d)); };
   function market() {
-    mkSale(); mkStud(); mkLease(); mkLots();
+    mkSale(); mkStud(); mkLease(); mkLots(); G.einmischen?.();
     S.cand = [0, 1, 2, 3].map(() => { const role = pick(Object.keys(D.roles)), skill = cl(1 + Math.floor(rnd() * 2.2 + S.rep / 90), 1, 5); return { id: id(), name: pick(D.people.filter(p => !S.staff.some(q => q.name === p))), role, skill, wage: rd(D.roles[role].wage * (.65 + skill * .3) * (.9 + rnd() * .2), 5), xp: 0 }; }).filter((c, i, a) => a.findIndex(x => x.name === c.name) === i);
     if (!S.staff.length && !S.cand.some(c => c.role === 'pfleger')) S.cand[0].role = 'pfleger', S.cand[0].wage = 105, S.cand[0].skill = 1;
   }
@@ -361,7 +361,7 @@ const Game = (() => {
   // Rivalen lernen dazu, werden alt und gehen in Rente
   const rivalsNext = () => { S.fd = {}; for (const x of S.rv) { const a = S.turn - x.born; if (a < 44 && x.l < x.p) x.l = +(x.l + Math.min(.7, (x.p - x.l) * .12) + gauss(.2)).toFixed(1); else if (a > 56) x.l = +(x.l - .5).toFixed(1); } S.rv = S.rv.filter(x => S.turn - x.born < 76 && !(D.disc[x.d].young && S.turn - x.born >= ADULT) && rnd() > .012); };
   // Verkaufte Pferde treten später für ihre neuen Besitzer an
-  const rivalFrom = (h, npc) => { if (!npc || G.age(h) < ADULT) return; const d = G.suit(h)[0][0]; S.rv.push({ i: id(), npc, n: h.name, b: G.breedName(h), k: Object.entries(h.comp).sort((a, b) => b[1] - a[1])[0][0], d, born: h.born, l: +G.showA(h, d).toFixed(1), p: +(G.showA(h, d) + (1 - G.schooled(h)) * 14).toFixed(1), w: 0, me: 1 }); };
+  const rivalFrom = (h, npc, von) => { if (!von) G.verkauft?.(h, npc); if (!npc || G.age(h) < ADULT) return; const d = G.suit(h)[0][0]; S.rv.push({ i: id(), npc, n: h.name, b: G.breedName(h), k: Object.entries(h.comp).sort((a, b) => b[1] - a[1])[0][0], d, born: h.born, l: +G.showA(h, d).toFixed(1), p: +(G.showA(h, d) + (1 - G.schooled(h)) * 14).toFixed(1), w: 0, me: 1, ...(von ? { von } : {}) }); }; G.rivalFrom = rivalFrom; G.buch = h => book(h); G.modern = h => modern(h); // für ehemalige.js
   // Tagesform: meist normal, manchmal ein großer oder ein schwarzer Tag
   const dayForm = sd => { const x = rnd(); return x < .07 ? -(7 + rnd() * 7) : x > .95 ? 5 + rnd() * 4 : gauss(sd); };
   G.formText = f => f < -7 ? 'ein rabenschwarzer Tag' : f < -3.2 ? 'nicht ganz bei der Sache' : f < 3.2 ? 'eine normale Tagesform' : f < 6 ? 'gut aufgelegt' : 'ein Sahnetag';
@@ -612,7 +612,7 @@ const Game = (() => {
     S.horses.forEach(note); S.kraft = G.maxKraft(); S.ran = []; rivalsNext(); G.prune(); return ev;
   };
   // Zuchtbuch klein halten: nur Ahnen (3 Generationen) und direkte Nachkommen lebender Pferde
-  G.prune = () => { const keep = new Set(), up = (i, n) => { if (!i || !S.book[i] || n < 0) return; keep.add(+i); up(S.book[i].s, n - 1); up(S.book[i].d, n - 1); }; for (const h of S.horses) { up(h.id, 3); if (h.preg) up(h.preg.sire.id, 2); } for (const i in S.book) if (S.horses.some(h => h.id === S.book[i].s || h.id === S.book[i].d)) keep.add(+i); for (const i in S.book) if (!keep.has(+i)) delete S.book[i]; };
+  G.prune = () => { const keep = new Set(), up = (i, n) => { if (!i || !S.book[i] || n < 0) return; keep.add(+i); up(S.book[i].s, n - 1); up(S.book[i].d, n - 1); }; for (const h of S.horses) { up(h.id, 3); if (h.preg) up(h.preg.sire.id, 2); } for (const r of S.ex || []) up(r.h.id, 3); for (const k of ['sale', 'lots', 'stud', 'lease']) for (const o of S[k]) { up(o.h.sire, 2); up(o.h.dam, 2); } for (const i in S.book) if (S.horses.some(h => h.id === S.book[i].s || h.id === S.book[i].d)) keep.add(+i); for (const i in S.book) if (!keep.has(+i)) delete S.book[i]; };
   G.npcRel = npcRel; G.setJoy = setJoy; // für ausritt.js
   /* Eine Farbe für alle Wertveränderungen: g gut fürs Pferd oder den Hof, y leicht nachteilig, b deutlich nachteilig, '' unverändert.
      Entscheidend ist der Anteil am Vorhandenen: bei Müdigkeit die übrige Frische, bei Talern das Guthaben, sonst der Wert davor. Ab einem Achtel wird es rot. */
