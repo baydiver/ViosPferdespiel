@@ -457,12 +457,17 @@ const Game = (() => {
 
   // --- Verkaufen, Anfragen, Wünsche
   // Ein Pferd kann nur einmal vergeben werden: Ist es verkauft oder verliehen, entfallen alle anderen Anfragen und Angebote dafür
-  const drop = h => { const n = S.inq.length; S.inq = S.inq.filter(q => q.h !== h.id); h.offer = h.forSale = false; return n - S.inq.length; };
+  const drop = h => { const n = S.inq.length; S.inq = S.inq.filter(q => q.h !== h.id); h.offer = h.forSale = false; delete h.vm; return n - S.inq.length; };
   G.nursing = h => S.horses.find(k => k.dam === h.id && G.age(k) < WEAN);
   G.lendCheck = h => !S.horses.includes(h) ? 'Dieses Pferd gehört dir nicht mehr.' : h.guest ? 'Das ist ein Leihpferd.' : h.away ? `${h.name} ist bis ${G.until(h.away.until)} verliehen.` : G.age(h) < ADULT ? `${h.name} ist noch zu jung.` : G.age(h) > 84 ? `${h.name} ist zu alt für die Zucht.` : G.isIll(h) ? G.ill(h) : h.preg ? `${h.name} ist tragend und kann nur verkauft werden.` : G.nursing(h) ? `${h.name} säugt noch ihr Fohlen, bis ${G.until(G.nursing(h).born + WEAN)}.` : '';
   const leave = h => { const i = S.horses.indexOf(h); if (i < 0) return; for (const k in h.eq || {}) for (const c of h.eq[k].F || [h.eq[k].c || 0]) if (S.tack.length < 40) S.tack.push({ k, s: G.gsize(h), c }); delete h.eq; delete h.an; S.horses.splice(i, 1); drop(h); book(h); S.book[h.id].gone = 1; };
   G.sellCheck = h => !S.horses.includes(h) ? 'Dieses Pferd gehört dir nicht mehr.' : h.guest ? 'Das ist ein Leihpferd.' : h.away ? `${h.name} ist bis ${G.until(h.away.until)} verliehen.` : G.age(h) < WEAN && S.horses.some(m => m.id === h.dam) ? `${h.name || 'Das Fohlen'} trinkt noch bei der Mutter, bis ${G.until(h.born + WEAN)}.` : G.nursing(h) ? `${h.name} säugt noch ihr Fohlen, bis ${G.until(G.nursing(h).born + WEAN)}.` : S.horses.filter(G.own).length <= 1 ? 'Dein letztes Pferd behältst du lieber.' : '';
   G.sell = (h, price, npc) => { const e = G.sellCheck(h); if (e) return e; leave(h); rivalFrom(h, npc); dealt(); G.pay(-price, 'Pferdeverkauf'); if (npc) npcRel(npc, 4, 'Pferdeverkauf'); G.log(`${h.name} für ${price} Taler verkauft.`); return { ok: true }; };
+  /* Vormerken (h.vm): für Pferde, die gerade noch nicht verkauft werden dürfen oder deren Fohlen erst kommen soll. Sobald alles frei ist, werden sie von selbst
+     zum Schätzwert angeboten, über jedes Gebot entscheidet der Spieler. Rückgabe von vmBis: ab welcher Jahreszeit, 0 wenn Vormerken nichts bringt */
+  G.vmBis = h => { if (h.guest || h.forSale || !S.horses.includes(h)) return 0; const k = G.nursing(h); return Math.max(h.preg ? h.preg.due + WEAN : 0, k ? k.born + WEAN : 0, h.away ? h.away.until : 0, G.age(h) < WEAN && S.horses.some(m => m.id === h.dam) ? h.born + WEAN : 0); };
+  G.vmSet = (h, on) => { if (!on) { delete h.vm; return { ok: true }; } if (!G.vmBis(h)) return `${h.name} kann schon jetzt zum Kauf angeboten werden.`; h.vm = 1; return { ok: true }; };
+  const vmFrei = () => { const L = S.horses.filter(h => h.vm && !G.vmBis(h) && !G.sellCheck(h)); for (const h of L) { delete h.vm; h.forSale = true; } return L; };
   G.leave = leave; // für gnadenhof.js
   const fits = (h, c) => (!c.sex || h.sex === c.sex) && (!c.breed || h.breed === c.breed) && (!c.f || Gen.features(h).includes(c.f)) && (!c.hmax || G.cm(h) <= c.hmax) && (!c.hmin || G.cm(h) >= c.hmin) && (!c.stat || G.lvl(h, c.stat) >= c.min) && G.age(h) >= (c.adult ? ADULT : 1);
   G.fits = o => S.horses.filter(h => !h.guest && !h.away && fits(h, o.c));
@@ -470,7 +475,7 @@ const Game = (() => {
   G.deliver = (o, h) => { const p = G.orderPrice(o, h), e = G.sellCheck(h); if (e) return e; leave(h); rivalFrom(h, o.npc); G.pay(-p, 'Pferdeverkauf'); npcRel(o.npc, 14, 'Wunsch erfüllt'); S.rep += 5; S.count.orders++; S.orders.splice(S.orders.indexOf(o), 1); G.log(`Wunsch von ${D.npcBy[o.npc].name} erfüllt: ${h.name}.`); return { p }; };
   // Eigener Preis: k 'buy' (Verkauf) oder 'fee' (Decktaxe, Leihgebühr). 0 oder leer = zum Schätzwert
   G.leaseFee = h => rd(150 + G.value(h) * .22, 5); G.est = (h, k) => k === 'buy' ? G.value(h) : h.sex === 'h' ? G.fee(h) : G.leaseFee(h);
-  G.setAsk = (h, k, on, v) => { if (h.guest) return 'Das ist ein Leihpferd.'; if (on) { const e = k === 'buy' ? G.sellCheck(h) : G.lendCheck(h); if (e) return e; } h.ask = h.ask || {}; if (k === 'buy') h.forSale = on; else h.offer = on; v = Math.round(+v || 0); if (on && v && v < 5) return 'Der Preis ist zu niedrig.'; if (on && v) h.ask[k] = Math.min(v, 999999); else delete h.ask[k]; return { ok: true }; };
+  G.setAsk = (h, k, on, v) => { if (h.guest) return 'Das ist ein Leihpferd.'; if (on) { const e = k === 'buy' ? G.sellCheck(h) : G.lendCheck(h); if (e) return e; } h.ask = h.ask || {}; if (k === 'buy') { h.forSale = on; delete h.vm; } else h.offer = on; v = Math.round(+v || 0); if (on && v && v < 5) return 'Der Preis ist zu niedrig.'; if (on && v) h.ask[k] = Math.min(v, 999999); else delete h.ask[k]; return { ok: true }; };
   G.askOf = (h, k) => h.ask?.[k] || G.est(h, k);
   function inquiries() {
     S.inq = []; const miss = [], bonus = on.station * .15 + skill('kauf') * .05, near = D.npc.filter(n => n.id !== 'rudi').map(n => n.id);
@@ -602,6 +607,7 @@ const Game = (() => {
     if (rnd() < .35) S.feed = cl(S.feed + gauss(.14), .75, 1.4); if (S.turn % 4 === 3) { if (S.feed > 1.12) say('Heu ist knapp, Futter kostet diesen Winter mehr.', 'bad'); else if (S.feed < .9) say('Gute Ernte: Futter ist günstig.', 'good'); }
     if (S.trend && --S.trend.n <= 0) S.trend = null; if (!S.trend && rnd() < .5) { const r = rnd(); S.trend = r < .5 ? { k: 'f', v: pick(['Palomino', 'Schecke', 'Schimmel', 'Volltiger', 'Rappe', 'Buckskin', 'Mausfalbe', 'Locken', 'Stichelhaar']) } : r < .8 ? { k: 'b', v: pick(D.breeds).id } : { k: 's', v: pick(SK) }; S.trend.n = ri(3, 5); say(`Auf dem Markt gerade gefragt: ${G.trendText()}.`, 'good'); }
     /* Wünsche: siehe wuensche.js */
+    { const L = vmFrei(); if (L.length) ev.push({ k: 'inq', t: L.length === 1 ? `${L[0].name || 'Dein Fohlen'} war vorgemerkt und wird jetzt zum Kauf angeboten.` : `Vorgemerkt und jetzt zum Kauf angeboten: ${L.map(h => h.name || 'ein Fohlen').join(', ')}.` }); }
     market(); for (const [h, a, e] of inquiries()) if (a > e * 1.05) ev.push({ t: `Für ${h.name} hat bei ${a} Talern niemand angefragt. Der Schätzwert liegt bei ${e}.`, k: 'inq' }); if (S.inq.length) ev.push({ t: S.inq.length === 1 ? 'Es gibt eine neue Anfrage zu einem deiner Pferde.' : `Es gibt ${S.inq.length} neue Anfragen zu deinen Pferden.`, k: 'inq' });
     S.horses.forEach(note); S.kraft = G.maxKraft(); S.ran = []; rivalsNext(); G.prune(); return ev;
   };
