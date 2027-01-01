@@ -1,6 +1,6 @@
 /* Stammdaten: Rassen, Kreuzungen, Merkmale, Disziplinen, Personen, Ausbau. */
 const D = {};
-D.fassung = 2701011509; // Stand des Spiels, gleich in index.html, data.js und ui.js
+D.fassung = 2701011517; // Stand des Spiels, gleich in index.html, data.js und ui.js
 D.stats = [['tempo', 'Tempo'], ['ausd', 'Ausdauer'], ['spr', 'Springkraft'], ['gang', 'Gangwerk'], ['nerv', 'Gelassenheit'], ['ext', 'Exterieur'], ['zug', 'Zugkraft']];
 // Körperbau: h Stockmaß cm, bulk Masse, legs Beinlänge, arch Halsbogen, dish Hechtkopf, mane Langhaar, fea Behang, stand Stehmähne,
 // mealy helles Maul/Bauch, sock Beinabzeichen, face Kopfabzeichen, shade Farbtiefe
@@ -199,12 +199,12 @@ D.disc = {
   schau: { name: 'Zuchtschau', w: { ext: .55, gang: .3, nerv: .15 }, info: 'Richter bewerten Körperbau und Gang. Ab Landesebene gibt es die Prämierung.', gait: 'trot', v: 2.8, cues: ['Aufstellen', 'Stillstehen', 'Antreten', 'Schritt zeigen', 'Antraben', 'Trab zeigen', 'Freier Trab', 'Durchparieren', 'Aufstellen', 'Mustern'] },
   springen: { name: 'Springen', w: { spr: .65, nerv: .2, tempo: .15 }, n: { ausd: .4, zug: .4, gang: .2 }, info: 'Zehn Hindernisse, null Fehler ist das Ziel.', gait: 'canter', v: 6, ride: true, cues: ['Steilsprung', 'Oxer', 'Mauer', 'Triplebarre', 'Schlusssprung'] },
   dressur: { name: 'Dressur', w: { gang: .65, nerv: .25, ext: .1 }, n: { zug: .5, ausd: .5 }, info: 'Lektionen auf den Punkt reiten.', gait: 'trot', v: 2.2, ride: true },
-  fahren: { name: 'Kutschefahren', w: { zug: .45, nerv: .3, gang: .25 }, n: { ausd: .55, tempo: .45 }, info: 'Mit der Kutsche durch Kegeltore, Wasser und enge Gassen. Die Stunde der Kaltblüter.', gait: 'trot', v: 3.6, drive: true },
+  fahren: { name: 'Kutschefahren', kurz: 'Fahren', w: { zug: .45, nerv: .3, gang: .25 }, n: { ausd: .55, tempo: .45 }, info: 'Mit der Kutsche durch Kegeltore, Wasser und enge Gassen. Die Stunde der Kaltblüter.', gait: 'trot', v: 3.6, drive: true },
   rennen: { name: 'Galopprennen', w: { tempo: .7, ausd: .3 }, n: { nerv: .55, zug: .45 }, info: 'Der Schnellste gewinnt.', gait: 'canter', v: 9, ride: true, cues: ['Start', 'Antritt', 'Einordnen', 'Rhythmus', 'Anschluss halten', 'Luft holen', 'Aufrücken', 'Lücke nutzen', 'Endspurt', 'Ziellinie'] },
   distanz: { name: 'Distanzritt', w: { ausd: .7, nerv: .2, tempo: .1 }, n: { gang: .55, zug: .45 }, info: 'Kräfte einteilen und durchhalten.', gait: 'trot', v: 3.6, ride: true, cues: ['Anreiten', 'Takt finden', 'Gleichmäßig', 'Durchatmen', 'Kräfte sparen', 'Halbzeit', 'Rhythmus', 'Locker bleiben', 'Zulegen', 'Ankunft'] },
   // Gangprüfungen: gang 1 braucht das Gang-Gen von beiden Eltern, gang 2 dazu viel Isländerblut. plus gleicht aus, dass hier nur Gangpferde unter sich sind
-  toelt: { name: 'Töltprüfung', w: { gang: .45, ausd: .35, nerv: .2 }, info: 'Für Gangpferde: langsames Tempo, Verstärkungen und schnelles Tempo im klaren Viertakt. Jede Rasse zeigt ihren eigenen Gang.', gait: 'toelt', v: 3.5, ride: true, gang: 1, plus: 5, cues: ['Antölten', 'Langsames Tempo', 'Takt halten', 'Handwechsel', 'Langsames Tempo', 'Verstärken', 'Zurückführen', 'Verstärken', 'Schnelles Tempo', 'Durchparieren'] },
-  pass: { name: 'Passrennen', w: { tempo: .35, gang: .3, ausd: .2, nerv: .15 }, info: 'Angaloppieren, in den Rennpass legen und bis ins Ziel durchhalten. Wer in den Galopp springt, verliert viel Zeit.', gait: 'pass', v: 8.6, ride: true, gang: 2, plus: 10, cues: ['Start', 'Angaloppieren', 'Geradeaus', 'Sammeln', 'Legen', 'Rennpass', 'Ruhige Hand', 'Takt halten', 'Strecken', 'Ziellinie'] },
+  toelt: { name: 'Töltprüfung', kurz: 'Tölt', w: { gang: .45, ausd: .35, nerv: .2 }, info: 'Für Gangpferde: langsames Tempo, Verstärkungen und schnelles Tempo im klaren Viertakt. Jede Rasse zeigt ihren eigenen Gang.', gait: 'toelt', v: 3.5, ride: true, gang: 1, plus: 5, cues: ['Antölten', 'Langsames Tempo', 'Takt halten', 'Handwechsel', 'Langsames Tempo', 'Verstärken', 'Zurückführen', 'Verstärken', 'Schnelles Tempo', 'Durchparieren'] },
+  pass: { name: 'Passrennen', kurz: 'Rennpass', w: { tempo: .35, gang: .3, ausd: .2, nerv: .15 }, info: 'Angaloppieren, in den Rennpass legen und bis ins Ziel durchhalten. Wer in den Galopp springt, verliert viel Zeit.', gait: 'pass', v: 8.6, ride: true, gang: 2, plus: 10, cues: ['Start', 'Angaloppieren', 'Geradeaus', 'Sammeln', 'Legen', 'Rennpass', 'Ruhige Hand', 'Takt halten', 'Strecken', 'Ziellinie'] },
   fohlen: { name: 'Fohlenschau', w: { ext: .6, gang: .4 }, info: 'Für Jungpferde unter zwei Jahren.', gait: 'trot', v: 2, cues: ['Aufstellen', 'Losgehen', 'Schritt zeigen', 'Antraben', 'Neben der Mutter', 'Freier Trab', 'Trab zeigen', 'Durchparieren', 'Halten', 'Schlussbild'], young: true }
 };
 // Wie der Extragang je Rasse heißt: [ruhig, schnell]. Alle anderen tölten
